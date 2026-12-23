@@ -44,10 +44,11 @@ and `[?]` do not. Recompute the affected header when you retag a row.
 **Maintenance:** edit a status inline when it changes; add rows under the right
 section; keep "Last reviewed" current on a sweep.
 
-Last reviewed: 2026-09-09 (second pass, after a deep read of the legacy viewer
-runtime — `imageCyoaViewer/Row.vue`, `imageCyoaViewer/Object.vue`, `stores/main.js`)
+Last reviewed: 2026-12-23 (re-checked viewer styling, layout and `deselectChoices`
+against the code; the editor column and most other `[Done]` rows were not
+re-audited)
 
-Overall: **viewer 74/103 · editor 21/104**
+Overall: **viewer 71/103 · editor 21/104**
 
 ---
 
@@ -79,7 +80,7 @@ Overall: **viewer 74/103 · editor 21/104**
 - Backpack styling (`Manage Backpack Design`, `backPackWidth`) — viewer: [Partial] · editor: [Missing] — visual, mostly out of scope
 - "Import selected choices from an id list" dialog (`importedChoicesIsOpen` / ActivatedViewer) — viewer: [Done] · editor: [N/A] — superseded by build codes + saved builds
 
-## Choice selection behaviour (viewer: 6/8; editor: 1/8)
+## Choice selection behaviour (viewer: 7/8; editor: 1/8)
 
 - Single-select choice — viewer: [Done] · editor: [Done]
 - Non-selectable choice (`isNotSelectable`) — viewer: [Done] · editor: [Missing]
@@ -88,7 +89,7 @@ Overall: **viewer 74/103 · editor 21/104**
 - Multi-select min / max (`numMultipleTimesMinus` / `numMultipleTimesPluss`) — viewer: [Done] · editor: [Partial] — `minAmount` / `maxAmount`
 - Per-row choice limit (`allowedChoices`), auto-deselecting oldest over the limit — viewer: [Done] · editor: [Partial] — field on `RowRequirements`; enforcement unverified
 - Choice raises/lowers another row's limit on select (`addToAllowChoice` / `idOfAllowChoice` / `numbAddToAllowChoice`) — viewer: [Done] · editor: [Missing]
-- Row auto-deselects its choices when its own requirements stop being met (`deselectChoices`) — viewer: [Missing] · editor: [Missing]
+- Row auto-deselects its choices when its own requirements stop being met (`deselectChoices`) — viewer: [Done] · editor: [Missing] — folded into `clearIncompatibleChoices`'s existing fixed-point loop (`resolveRowDeselectIds` in `rowDeselect.ts`): each iteration drops every selected choice belonging to a `deselectChoices` row whose own `requireds` fail against that iteration's snapshot, alongside the existing per-object requireds prune, so the same loop provides the transitive cascade for free. Runs identically for interactive selects and bulk build/code import, like legacy's per-render `checkIfDeselect` (`imageCyoaViewer/Row.vue`), except that on rows with a choice limit legacy only deselects when the row is at that limit (deliberately not ported). Unlike `cleanACtivatedOnSelect`/belowZero which are legacy interactive-only quirks
 
 ## Choice "functions" (on-select / on-deselect actions) (viewer: 6/8; editor: 0/8)
 
@@ -157,40 +158,40 @@ Overall: **viewer 74/103 · editor 21/104**
 - Project default text fills (`defaultRowText`, `defaultChoiceTitle`, `defaultBeforePoint`, …) — viewer: [N/A] · editor: [Missing] — authoring convenience; values bake into the saved file
 - "Change all ids to titles" bulk authoring helper — viewer: [N/A] · editor: [Missing]
 
-## Layout (viewer: 5/9; editor: 1/9)
+## Layout (viewer: 7/9; editor: 1/9)
 
 - Choice image layout: image top / left / right (`obj.template` 1/2/3) — viewer: [Done] · editor: [Partial] — V2 `header.layout` string; mapping unverified
 - Row layout: image top / right / left / bottom (`row.template` 1/2/3/4) — viewer: [Missing] · editor: [?] — ICC-Neo renders one row layout
-- Force all choices in a row to share one template (`choicesShareTemplate`) — viewer: [Missing] · editor: [Missing]
+- Force all choices in a row to share one template (`choicesShareTemplate`) — viewer: [Done] · editor: [Missing] — forces the image-top template and the row's `objectWidth` on every choice, as legacy does (`rowLayout.ts`)
 - Responsive fallback to single-column below ~1000px — viewer: [Done] · editor: [?]
-- Row flex justification (`rowJustify` left/right/center) — viewer: [Partial] · editor: [Done] — V1→V2 import carries `rowJustify`; V2 `RowLayoutProps.itemAlign`; viewer honouring unverified
-- Half-width rows on wide screens (`row.width`) — viewer: [?] · editor: [?]
+- Row flex justification (`rowJustify` start/center/end/space-around/space-between) — viewer: [Done] · editor: [Done] — V1→V2 import maps it to V2 `RowLayoutProps.itemAlign` (`space-*` fall back to left); viewer maps it to a `justify-*` class on the row's flex container (`rowLayout.ts`)
+- Half-width rows on wide screens (`row.width`) — viewer: [Missing] · editor: [?] — legacy `ImageCyoaViewer.vue` places a flagged row at half width above 1200px
 - Per-choice / per-row width via 60-column grid (`objectWidth`, `col-*` / `w-*` classes) — viewer: [Done] · editor: [Partial] — V2 `itemWidth` is a bare number; class mapping TBD
 - Equalise choice heights within a row (`styling.objectHeight`) — viewer: [Done] · editor: [Missing] — global flag only (matches legacy); `false` disables the row stretch via `.obj-height-natural`
 - Hide all choice text in a row (`textIsRemoved`) — viewer: [Done] · editor: [Missing] — `ViewProjectObj` gates the `.obj-text` body element on `!row.textIsRemoved`, matching `imageCyoaViewer/Object.vue` which hides only that paragraph (title, scores, requirements, addons stay). The "More…" expander is unchanged
 
-## Styling (capability level only — visual fidelity out of scope) (viewer: 11/11; editor: 2/14)
+## Styling (capability level only — visual fidelity out of scope) (viewer: 4/11; editor: 2/14)
 
 - Global project style — viewer: [Done] · editor: [Partial] — V2 redesigned into simple / advanced / CSS frameworks; not a 1:1 port of V1's ~150 properties
 - Per-row / per-choice private styling (`isPrivateStyling` + inline `styling`) — viewer: [Done] · editor: [Partial] — V2 uses shared style rules referenced by id (`styles[]`)
 - Reusable style rules shared by id — viewer: [N/A] · editor: [Done] — Neo improvement
 - Raw CSS / Tailwind class override — viewer: [N/A] · editor: [Done] — Neo `advanced` / `css` style types
-- Backgrounds (colour + image) for project / row / choice — viewer: [Done] · editor: [Partial]
-- Gradient backgrounds, incl. distinct gradient when selected / blocked (`objectGradient*`) — viewer: [Done] · editor: [Missing]
-- Borders, corner radius, overflow (row / choice / row-image / choice-image) — viewer: [Done] · editor: [Partial]
-- Drop shadow (row / choice) — viewer: [Done] · editor: [?]
-- Selected-choice and blocked-choice image filters (blur / brightness / contrast / grayscale / hue / invert / opacity / saturate / sepia + bg colour) — viewer: [Done] · editor: [Missing]
+- Backgrounds (colour + image) for project / row / choice — viewer: [Partial] · editor: [Partial] — viewer applies colours only; `rowBackgroundImage` / `objectBackgroundImage` are parsed but not applied
+- Gradient backgrounds, incl. distinct gradient when selected / blocked (`objectGradient*`) — viewer: [Missing] · editor: [Missing] — no gradient is read by the style engine (`style/engine.ts`)
+- Borders, corner radius, overflow (row / choice / row-image / choice-image) — viewer: [Partial] · editor: [Partial] — viewer lacks choice-image borders (`objectImgBorder*`), choice-image overflow (`objectImgOverflowIsOn`) and choice overflow (`objectOverflowIsOn`)
+- Drop shadow (row / choice) — viewer: [Missing] · editor: [?] — no shadow setting is read by the style engine
+- Selected-choice and blocked-choice image filters (blur / brightness / contrast / grayscale / hue / invert / opacity / saturate / sepia + bg colour) — viewer: [Partial] · editor: [Missing] — viewer applies grayscale and background colour only
 - Per-slot text font / size / colour / alignment (row/choice/addon/score × title/text) — viewer: [Done] · editor: [Partial]
-- Point-bar styling — viewer: [Done] · editor: [?]
-- Multi-choice control styling (`Manage Multi Choice Design`) — viewer: [Done] · editor: [Missing]
+- Point-bar styling — viewer: [Missing] · editor: [?] — legacy `bar*` settings are not applied
+- Multi-choice control styling (`Manage Multi Choice Design`) — viewer: [Missing] · editor: [Missing] — `ProjectObjMulti.vue` is styled with fixed classes; legacy `multiChoice*` settings are not applied
 - Image object-fit / fixed container height (`objectImgObjectFillIsOn` / `objectImgObjectFillHeight`) — viewer: [Done] · editor: [?]
 - Style Templates — one-click preset themes (Fall, Book, Dark, Rainbow, …) — viewer: [N/A] · editor: [Missing]
 
-## Media (viewer: 4/6; editor: 1/7)
+## Media (viewer: 5/6; editor: 1/7)
 
 - Base64-embedded images — viewer: [Done] · editor: [Done] — V2 `media.images` keyed by id
 - Image by URL (`imageIsUrl`) — viewer: [Done] · editor: [?]
-- Image source tooltip / attribution (`imageSourceTooltip`) — viewer: [Missing] · editor: [Missing]
+- Image source tooltip / attribution (`imageSourceTooltip`) — viewer: [Done] · editor: [Missing] — rendered as the native `title` attribute on `ViewImage`'s `<img>`, for row/choice/addon images alike
 - `imageLink` field — viewer: [N/A] · editor: [N/A] — not a runtime property: legacy binds it to a text box in the image-upload form and copies it into `image` on a "Make This The Image" click (`imageCyoa/row/ImageUpload.vue`). When `imageIsUrl` is set, the URL lives in `image`.
 - Addon images — viewer: [Done] · editor: [?] — viewer support added recently (`f566469`)
 - Player image-upload choice (`isImageUpload` — the player attaches their own picture) — viewer: [Missing] · editor: [Missing]
