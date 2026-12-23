@@ -22,6 +22,7 @@ import type {
 } from '~/composables/shared/tables/editor_projects';
 import type { SavedBuildData } from '~/composables/shared/tables/viewer_builds';
 import { resolveDeactivateTargets } from '~/composables/store/deactivate';
+import { resolveRowDeselectIds } from '~/composables/store/rowDeselect';
 import { bufferToHex, stringToBuffer } from '~/composables/utils';
 import { violatesBelowZero } from '~/composables/viewer/belowZero';
 import { usePoints } from '~/composables/viewer/usePoints';
@@ -304,11 +305,26 @@ export const useProjectStore = defineStore('project', () => {
       while (changed && depth < 10) {
         const sel0Ids = R.keys(sel0);
         const sel0Points = pointsForSelection(sel0);
-        sel1 = R.pickBy((_, objectId): boolean => {
+
+        // Drop choices whose own `requireds` no longer hold.
+        const objectPruned = R.pickBy((_, objectId): boolean => {
           const object = getObject.value(objectId);
           const pred = buildConditions(object);
           return pred(sel0Ids, sel0Points);
         }, sel0);
+
+        // Drop every choice belonging to a `deselectChoices` row whose own
+        // requireds no longer hold, evaluated against the same
+        // pre-iteration snapshot as the object prune above.
+        const rowDeselectIds = resolveRowDeselectIds(
+          projectRows.value,
+          sel0Ids,
+          sel0Points,
+        );
+        sel1 = R.pickBy(
+          (_, objectId) => !rowDeselectIds.includes(objectId),
+          objectPruned,
+        );
 
         const diff = R.symmetricDifference(R.keys(sel1), R.keys(sel0));
         changed = R.isNotEmpty(diff);

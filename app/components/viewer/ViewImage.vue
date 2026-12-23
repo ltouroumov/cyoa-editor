@@ -8,6 +8,7 @@
       :loading="alwaysEnable ? `eager` : `lazy`"
       :src="imageSrc"
       :alt="element.title"
+      :title="element.imageSourceTooltip || undefined"
     />
   </div>
 </template>

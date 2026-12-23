@@ -237,6 +237,7 @@ const HasImageSchema = z.toZod<HasImage>()(
     image: z.string(),
     imageIsUrl: z.boolean(),
     imageLink: z.string(),
+    imageSourceTooltip: z.string().optional(),
   }),
 );
 
@@ -308,8 +309,10 @@ const ProjectRowSchema = z.toZod<ProjectRow>()(
     title: z.string(),
     titleText: z.string().optional(),
     objectWidth: z.string(),
-    rowJustify: z.enum(['left', 'right', 'center']).optional(),
+    rowJustify: z.string().optional(),
     textIsRemoved: z.boolean().optional(),
+    choicesShareTemplate: z.boolean().optional(),
+    deselectChoices: z.boolean().optional(),
     resultGroupId: z.string(),
     allowedChoices: z.number(),
     isInfoRow: z.boolean(),

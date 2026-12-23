@@ -33,7 +33,11 @@
         :wrapper="{
           tag: 'div',
           props: {
-            class: ['row g-2', { 'obj-height-natural': !equaliseHeights }],
+            class: [
+              'row g-2',
+              justifyClass,
+              { 'obj-height-natural': !equaliseHeights },
+            ],
           },
         }"
       >
@@ -43,12 +47,13 @@
             :obj="item"
             :row="row"
             :display="display"
+            :template="objTemplateOverride"
           />
         </template>
         <template #loader>
           <div
             class="row g-2"
-            :class="{ 'obj-height-natural': !equaliseHeights }"
+            :class="[justifyClass, { 'obj-height-natural': !equaliseHeights }]"
           >
             <div
               v-for="obj in row.objects"
@@ -76,6 +81,10 @@ import type { ProjectRow } from '~/composables/project/types/v1';
 import { useProjectRefs } from '~/composables/store/project';
 import type { DisplaySettings } from '~/composables/store/settings';
 import { formatText } from '~/composables/text';
+import {
+  resolveObjectTemplate,
+  rowJustifyClass,
+} from '~/composables/viewer/rowLayout';
 import { usePoints } from '~/composables/viewer/usePoints';
 
 const $props = defineProps<{
@@ -100,6 +109,9 @@ const equaliseHeights = computed(
 
 const hasTitle = computed(() => isNotEmpty($props.row.title));
 const hasTitleText = computed(() => isNotEmpty($props.row.titleText));
+
+const justifyClass = computed(() => rowJustifyClass($props.row.rowJustify));
+const objTemplateOverride = computed(() => resolveObjectTemplate($props.row));
 </script>
 
 <style lang="scss">

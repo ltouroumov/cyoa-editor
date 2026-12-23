@@ -41,6 +41,7 @@ import {
   ScoreType,
 } from '~/composables/project/types/v2/score';
 import type { EditorProject } from '~/composables/shared/tables/editor_projects';
+import { rowItemAlign } from '~/composables/viewer/rowLayout';
 
 type ImportResult = {
   project: Omit<EditorProject, 'id'>;
@@ -149,7 +150,7 @@ function convertLegacyProject(legacy: LegacyProject): ImportResult {
         title: row.title,
       },
       layout: {
-        itemAlign: row.rowJustify ?? 'left',
+        itemAlign: rowItemAlign(row.rowJustify),
         itemWidth: classToWidth(row.objectWidth),
       },
       requirements: {

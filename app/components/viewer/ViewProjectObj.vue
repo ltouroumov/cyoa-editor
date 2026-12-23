@@ -122,6 +122,7 @@ import { useViewerStore } from '~/composables/store/viewer';
 import { formatText } from '~/composables/text';
 import { ViewContext } from '~/composables/viewer';
 import { resolveReqFilterVisible } from '~/composables/viewer/reqFilterVisible';
+import { resolveObjectWidth } from '~/composables/viewer/rowLayout';
 import { useObject } from '~/composables/viewer/useObject';
 
 const LazyViewAddon = defineAsyncComponent(() => import('./ViewAddon.vue'));
@@ -153,10 +154,10 @@ const objHeightClass = computed(() => {
   if ($props.allowOverflow) return null;
   if ($props.display?.showObjectOverflow) return null;
 
-  let objectSize = $props.forceWidth ?? $props.row.objectWidth;
-  if ($props.obj.objectWidth) {
-    objectSize = $props.obj.objectWidth;
-  }
+  let objectSize = resolveObjectWidth($props.obj, {
+    ...$props.row,
+    objectWidth: $props.forceWidth ?? $props.row.objectWidth,
+  });
   if ($props.width) {
     objectSize = $props.width;
   }

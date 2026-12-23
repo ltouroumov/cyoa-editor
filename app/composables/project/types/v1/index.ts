@@ -37,6 +37,7 @@ export type HasImage = {
   image: string;
   imageIsUrl: boolean;
   imageLink: string;
+  imageSourceTooltip?: string;
 };
 
 export type Score = {
@@ -54,6 +55,7 @@ export type ObjAddon = {
   image: string;
   imageIsUrl: boolean;
   imageLink: string;
+  imageSourceTooltip?: string;
   requireds: ConditionTerm[];
 };
 
@@ -63,6 +65,7 @@ export type ProjectObj = {
   image: string;
   imageIsUrl: boolean;
   imageLink: string;
+  imageSourceTooltip?: string;
   title: string;
   text: string;
   objectWidth?: string;
@@ -107,12 +110,15 @@ export type ProjectRow = {
   image: string;
   imageIsUrl: boolean;
   imageLink: string;
+  imageSourceTooltip?: string;
   title: string;
   titleText?: string;
 
   objectWidth: string;
-  rowJustify?: 'left' | 'right' | 'center';
+  rowJustify?: string;
   textIsRemoved?: boolean;
+  choicesShareTemplate?: boolean;
+  deselectChoices?: boolean;
 
   resultGroupId: string;
   allowedChoices: number;
