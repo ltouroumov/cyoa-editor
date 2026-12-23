@@ -12,8 +12,7 @@ import type { PointType } from '~/composables/project/types/v1';
 export const applyScoreSign = (
   value: number,
   pointType:
-    | Pick<PointType, 'plussOrMinusAdded' | 'plussOrMinusInverted'>
-    | undefined,
+    Pick<PointType, 'plussOrMinusAdded' | 'plussOrMinusInverted'> | undefined,
 ): string => {
   const magnitude = String(Math.abs(value));
   if (!pointType?.plussOrMinusAdded) return magnitude;

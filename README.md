@@ -28,8 +28,11 @@ The **Editor** is an early-stage prototype intended to eventually replace the or
 ## Quick Start
 
 ```bash
-# Prerequisites: Node.js 24+, Corepack enabled
+# Prerequisites: asdf with the nodejs plugin (see docs/getting-started.md)
+asdf install
+npm install -g corepack
 corepack enable
+asdf reshim nodejs
 
 # Clone and install
 git clone https://github.com/ltouroumov/cyoa-editor.git

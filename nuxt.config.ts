@@ -150,7 +150,7 @@ export default defineNuxtConfig({
         },
       ],
     },
-    workbox: {
+    generateSW: {
       globPatterns: ['**/*.{js,css,html,png,svg,ico}'],
       navigateFallbackDenylist: [/\/export\.html$/],
     },
@@ -167,7 +167,6 @@ export default defineNuxtConfig({
       enabled: true,
       suppressWarnings: true,
       navigateFallback: '/',
-      type: 'module',
     },
   },
 

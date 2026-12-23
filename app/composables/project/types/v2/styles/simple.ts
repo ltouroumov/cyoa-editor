@@ -89,6 +89,4 @@ export interface SimpleChoiceStyle extends SimpleStyle {
 }
 
 export type AnySimpleStyle =
-  | SimplePageStyle
-  | SimpleRowStyle
-  | SimpleChoiceStyle;
+  SimplePageStyle | SimpleRowStyle | SimpleChoiceStyle;

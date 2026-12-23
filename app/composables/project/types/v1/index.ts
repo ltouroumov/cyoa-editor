@@ -195,9 +195,7 @@ export type LoadedProjectStore = {
 };
 
 export type ProjectStore =
-  | EmptyProjectStore
-  | LoadingProjectStore
-  | LoadedProjectStore;
+  EmptyProjectStore | LoadingProjectStore | LoadedProjectStore;
 
 export type ProjectNote = {
   id: string;

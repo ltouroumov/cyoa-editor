@@ -6,25 +6,17 @@ This guide will help you set up the development environment for ICC Neo (Interac
 
 | Tool     | Version  | Notes                              |
 | -------- | -------- | ---------------------------------- |
-| Node.js  | 24+      | Required, see `.node-version`      |
-| Corepack | Built-in | Included with Node.js 16.10+       |
-| Yarn     | 4.9.2    | Managed automatically via Corepack |
+| Node.js  | 26+      | Required, see `.tool-versions`     |
+| Corepack | Latest   | Not bundled since Node.js 25       |
+| Yarn     | 4.19.0   | Managed automatically via Corepack |
 
 ### Installing Node.js
 
-Use a version manager for easier switching between projects:
+The Node.js version is pinned in `.tool-versions` and managed with [asdf](https://asdf-vm.com/):
 
 ```bash
-# Using fnm
-fnm install 24
-fnm use 24
-
-# Using nvm
-nvm install 24
-nvm use 24
-
-# Using volta
-volta install node@24
+asdf plugin add nodejs https://github.com/asdf-vm/asdf-nodejs.git
+asdf install  # run from the repository root
 ```
 
 ### Enabling Corepack
@@ -32,10 +24,12 @@ volta install node@24
 Corepack manages package manager versions automatically:
 
 ```bash
+npm install -g corepack
 corepack enable
+asdf reshim nodejs
 ```
 
-This ensures Yarn 4.9.2 is used (as specified in `package.json`).
+This ensures Yarn 4.19.0 is used (as specified in `package.json`).
 
 ## Installation
 
@@ -49,7 +43,7 @@ yarn install
 ```
 
 > [!NOTE]
-> The `.yarn/releases/yarn-4.9.2.cjs` file is intentionally committed. This is Yarn's "zero-install" pattern ensuring all contributors use the exact same version.
+> The `.yarn/releases/yarn-4.19.0.cjs` file is intentionally committed. This is Yarn's "zero-install" pattern ensuring all contributors use the exact same version.
 
 ## Running the Development Server
 

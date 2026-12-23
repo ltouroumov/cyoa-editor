@@ -89,7 +89,7 @@ const $props = defineProps<{
 }>();
 
 // Define model for selection
-const selectedRows = defineModel<RowInfo[]>('selection', { default: [] });
+const selectedRows = defineModel<RowInfo[]>('selection', { default: () => [] });
 
 const $emit = defineEmits<{
   (e: 'cache', projectId: string, options: CacheOptions): void;
