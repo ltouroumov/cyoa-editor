@@ -1,126 +1,10 @@
-type TextAlignT = 'left' | 'center' | 'right';
+import type {
+  ObjStyles,
+  ProjectStyles,
+  RowStyles,
+} from '~/composables/project/types/v1/styles';
 
-export type ScoreStyles = {
-  scoreText: string;
-  scoreTextAlign: TextAlignT;
-  scoreTextColor: string;
-  scoreTextSize: number;
-};
-
-export type AddonStyles = {
-  addonText: string;
-  addonTextAlign: TextAlignT;
-  addonTextColor: string;
-  addonTextTextSize: number;
-  addonTitle: string;
-  addonTitleAlign: TextAlignT;
-  addonTitleColor: string;
-  addonTitleTextSize: number;
-};
-
-export type ObjStyles = ScoreStyles & {
-  objectTitle: string;
-  objectTitleTextSize: number;
-  objectTitleColor: string;
-  objectTitleAlign: TextAlignT;
-
-  objectText: string;
-  objectTextTextSize: number;
-  objectTextAlign: TextAlignT;
-  objectTextColor: string;
-  objectTextPadding: number;
-
-  objectImageWidth: number;
-  objectImageMarginTop: number;
-  objectImageMarginBottom: number;
-
-  objectBgColorIsOn: boolean;
-  objectBgColor: string;
-  objectBackgroundImage: string;
-
-  objectBorderIsOn: boolean;
-  objectBorderColor: string;
-  objectBorderStyle: string;
-  objectBorderWidth: number;
-  objectBorderRadiusTopLeft: string | number;
-  objectBorderRadiusTopRight: string | number;
-  objectBorderRadiusBottomRight: string | number;
-  objectBorderRadiusBottomLeft: string | number;
-  objectBorderRadiusIsPixels: boolean;
-
-  objectImgBorderColor: string;
-  objectImgBorderIsOn: boolean;
-  objectImgFillIsOn: boolean;
-  objectImgObjectFillStyle: string;
-  objectImgObjectFillHeight: string;
-  objectImgOverflowIsOn: boolean;
-
-  objectMargin: number;
-  objectHeight: boolean;
-  objectOverflowIsOn: boolean;
-
-  selBgColorIsOn: boolean;
-  selFilterBgColor: string;
-
-  reqBgColorIsOn: boolean;
-  reqFilterBgColor: string;
-};
-
-export type RowStyles = ObjStyles &
-  AddonStyles & {
-    rowTitle: string;
-    rowTitleColor: string;
-    rowTitleAlign: TextAlignT;
-    rowTitleTextSize: number;
-
-    rowText: string;
-    rowTextColor: string;
-    rowTextAlign: TextAlignT;
-    rowTextPaddingX: number;
-    rowTextPaddingY: number;
-    rowTextTextSize: number;
-
-    rowBgColor: string;
-    rowBgColorIsOn: boolean;
-    rowBackgroundImage: string;
-
-    rowBodyMarginBottom: number | string;
-    rowBodyMarginSides: number | string;
-    rowBodyMarginTop: number | string;
-
-    rowBorderColor: string;
-    rowBorderIsOn: boolean;
-    rowBorderStyle: string;
-    rowBorderWidth: number;
-    rowOverFlowIsOn: boolean;
-    rowBorderRadiusTopLeft: string | number;
-    rowBorderRadiusTopRight: string | number;
-    rowBorderRadiusBottomRight: string | number;
-    rowBorderRadiusBottomLeft: string | number;
-    rowBorderRadiusIsPixels: boolean;
-
-    rowImageMarginTop: number;
-    rowImageMarginBottom: number;
-    rowImageWidth: number;
-    rowImgBorderColor: string;
-    rowImgBorderIsOn: boolean;
-    rowImgBorderStyle: string;
-    rowImgBorderWidth: number;
-    rowImgOverflowIsOn: boolean;
-
-    rowMargin: number;
-  };
-
-export type BarStyles = {
-  barTextFont: string;
-};
-
-export type ProjectStyles = RowStyles &
-  BarStyles & {
-    backgroundColor: string;
-  };
-
-type _ArbReqId = {
+export type _ArbReqId = {
   // Arbitrary number of reqId properties
   [K in `reqId${number}`]: string;
 };
@@ -153,74 +37,100 @@ export type HasImage = {
   image: string;
   imageIsUrl: boolean;
   imageLink: string;
+  imageSourceTooltip?: string;
 };
 
-export type Score = HasRequirements & {
+export type Score = {
   id: string;
   value: string;
   beforeText: string;
   afterText: string;
+  requireds: ConditionTerm[];
 };
 
-export type ObjAddon = Partial<HasId> &
-  HasRequirements &
-  HasImage & {
-    title: string;
-    text: string;
-  };
+export type ObjAddon = {
+  id?: string;
+  title: string;
+  text: string;
+  image: string;
+  imageIsUrl: boolean;
+  imageLink: string;
+  imageSourceTooltip?: string;
+  requireds: ConditionTerm[];
+};
 
-export type ProjectObj = HasId &
-  HasRequirements &
-  HasImage & {
-    title: string;
-    text: string;
-    objectWidth?: string;
-    scores: Score[];
-    addons: ObjAddon[];
-    activateOtherChoice: boolean;
-    activateThisChoice: string;
-    deactivateOtherChoice: boolean;
-    deactivateThisChoice: string;
-    groups: { id: string }[];
+export type ProjectObj = {
+  id: string;
+  requireds: ConditionTerm[];
+  image: string;
+  imageIsUrl: boolean;
+  imageLink: string;
+  imageSourceTooltip?: string;
+  title: string;
+  text: string;
+  objectWidth?: string;
+  scores: Score[];
+  addons: ObjAddon[];
+  activateOtherChoice: boolean;
+  activateThisChoice: string;
+  deactivateOtherChoice: boolean;
+  deactivateThisChoice: string;
+  cleanACtivatedOnSelect: boolean;
+  groups: { id: string }[];
 
-    isSelectableMultiple: boolean;
-    isNotSelectable: boolean;
-    isVisible: boolean;
-    isImageUpload: boolean;
-    numMultipleTimesMinus: number | string;
-    numMultipleTimesPluss: number | string;
-    multipleUseVariable: number;
-    multipleScoreId: string;
+  multiplyPointtypeIsOn: boolean;
+  multiplyPointtypeIsId: boolean;
+  pointTypeToMultiply: string;
+  multiplyWithThis: number | string;
+  dividePointtypeIsOn: boolean;
+  pointTypeToDivide: string;
+  divideWithThis: number | string;
 
-    addToAllowChoice: boolean;
-    numbAddToAllowChoice: number;
-    idOfAllowChoice: string;
+  isSelectableMultiple: boolean;
+  isNotSelectable: boolean;
+  isVisible: boolean;
+  isImageUpload: boolean;
+  numMultipleTimesMinus: number | string;
+  numMultipleTimesPluss: number | string;
+  multipleUseVariable: number;
+  multipleScoreId: string;
 
-    isPrivateStyling: boolean;
-    styling: ObjStyles | null;
-    template: number;
-  };
+  addToAllowChoice: boolean;
+  numbAddToAllowChoice: number;
+  idOfAllowChoice: string;
 
-export type ProjectRow = HasId &
-  HasRequirements &
-  HasImage & {
-    title: string;
-    titleText?: string;
+  isPrivateStyling: boolean;
+  styling: ObjStyles | null;
+  template: number;
+};
 
-    objectWidth: string;
-    rowJustify?: 'left' | 'right' | 'center';
+export type ProjectRow = {
+  id: string;
+  requireds: ConditionTerm[];
+  image: string;
+  imageIsUrl: boolean;
+  imageLink: string;
+  imageSourceTooltip?: string;
+  title: string;
+  titleText?: string;
 
-    resultGroupId: string;
-    allowedChoices: number;
-    isInfoRow: boolean;
-    isButtonRow: boolean;
-    isResultRow: boolean;
+  objectWidth: string;
+  rowJustify?: string;
+  textIsRemoved?: boolean;
+  choicesShareTemplate?: boolean;
+  deselectChoices?: boolean;
 
-    objects: ProjectObj[];
+  resultGroupId: string;
+  allowedChoices: number;
+  isInfoRow: boolean;
+  isButtonRow: boolean;
+  isResultRow: boolean;
 
-    isPrivateStyling: boolean;
-    styling?: RowStyles;
-  };
+  objects: ProjectObj[];
+
+  isPrivateStyling: boolean;
+  styling?: RowStyles;
+};
 
 export type PointType = {
   id: string;
@@ -229,6 +139,9 @@ export type PointType = {
   activatedId: string;
   afterText: string;
   beforeText: string;
+  belowZeroNotAllowed?: boolean;
+  plussOrMinusAdded?: boolean;
+  plussOrMinusInverted?: boolean;
   iconHeight?: string;
   iconWidth?: string;
   iconIsOn?: boolean;

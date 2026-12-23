@@ -2,14 +2,9 @@
   <div class="flex flex-col gap-2 rounded border border-surface-700 p-2">
     <div class="flex flex-row justify-between items-center">
       <ChoiceMove :choice-id="choiceId" :index="index" />
-      <ChoiceLayout :choice-id="choiceId" :index="index" />
       <div class="flex flex-row gap-2">
-        <Button variant="outlined" size="small" severity="secondary">
-          Clone
-        </Button>
-        <Button variant="outlined" size="small" severity="danger">
-          Delete
-        </Button>
+        <ChoiceLayout :choice-id="choiceId" :index="index" />
+        <CardMenu :object-id="choiceId" :type="EntityType.Object" />
       </div>
     </div>
     <div
@@ -36,7 +31,9 @@
         />
       </div>
       <div class="flex flex-col gap-2">
-        <div class="font-bold">{{ choice.header?.title }}</div>
+        <div v-if="choice.header?.title !== choice.name" class="font-bold">
+          {{ choice.header?.title }}
+        </div>
         <div class="max-h-[10rem] overflow-hidden text-ellipsis">
           {{ choice.header?.text }}
         </div>
@@ -46,20 +43,28 @@
 </template>
 
 <script setup lang="ts">
+import type { MenuItem } from 'primevue/menuitem';
 import { clone, findIndex, isNil, propEq } from 'ramda';
 
 import ChoiceImage from '~/components/editor/screens/content/choice/ChoiceImage.vue';
 import ChoiceMove from '~/components/editor/screens/content/choice/ChoiceMove.vue';
 import { useEditorStore } from '~/composables/editor/useEditorStore';
+import { useProjectWriter } from '~/composables/editor/useProjectWriter';
+import { EntityType } from '~/composables/project/types/v2/base';
 import type {
   ChildObject,
   ChoiceObject,
 } from '~/composables/project/types/v2/objects';
 import { ObjectType } from '~/composables/project/types/v2/objects/base';
+import { useProjectClipboard } from '~/composables/project/useProjectClipboard';
 import { useProjectStore } from '~/composables/project/useProjectStore';
+
+const $confirm = useConfirm();
 
 const editorStore = useEditorStore();
 const projectStore = useProjectStore();
+const projectWriter = useProjectWriter();
+const clipboardUtils = useProjectClipboard();
 
 const props = defineProps<{
   choiceId: string;
@@ -99,6 +104,72 @@ function moveDown() {
     childArr.splice(childIndex + 1, 0, ...moveArr);
     projectStore.children.set(parentId, childArr);
   }
+}
+
+const menu = ref();
+const menuItems: MenuItem[] = [
+  {
+    label: 'Clone',
+    icon: 'iconify solar--copy-line-duotone',
+    command: () => {
+      console.log('Clone command triggered');
+    },
+  },
+  {
+    label: 'Move',
+    icon: 'iconify solar--arrow-right-up-line-duotone',
+    command: () => {
+      console.log('Move command triggered');
+    },
+  },
+  {
+    label: 'Copy',
+    icon: 'iconify solar--clipboard-text-line-duotone',
+    command: () => {
+      const parentId = projectStore.getParent(props.choiceId);
+      clipboardUtils.copyObject(props.choiceId, parentId);
+    },
+  },
+  {
+    label: 'Cut',
+    icon: 'iconify solar--scissors-line-duotone',
+    command: () => {
+      console.log('Cut command triggered');
+    },
+  },
+  { separator: true },
+  {
+    label: 'Delete',
+    icon: 'iconify solar--trash-bin-trash-line-duotone',
+    class: 'text-red-400',
+    command: () => {
+      deleteChoice();
+    },
+  },
+];
+
+const openMenu = ($event: any) => {
+  menu.value.toggle($event);
+};
+
+function deleteChoice() {
+  $confirm.require({
+    group: 'modal',
+    icon: 'pi pi-exclamation-triangle',
+    header: 'Remove Choice',
+    message: 'Are you sure?',
+    rejectProps: {
+      label: 'Cancel',
+      severity: 'secondary',
+      outlined: true,
+    },
+    acceptProps: {
+      label: 'Delete',
+    },
+    accept: () => {
+      projectWriter.removeObject(props.choiceId);
+    },
+  });
 }
 </script>
 

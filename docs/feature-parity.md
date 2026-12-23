@@ -1,0 +1,231 @@
+# Feature Parity Tracker
+
+Tracks functional parity between the **legacy** Interactive CYOA Creator
+(abandoned Vue 2 app; decompiled sources kept locally under `intcyoacreator/`,
+not in this repo) and the **ICC-Neo** project in this repo.
+
+ICC-Neo has two independent sides, tracked separately on every row:
+
+- **viewer** — runtime in `app/components/viewer` / `app/composables/viewer`.
+  Reads the **legacy (V1) format** directly for MeanDelay iCYOA compatibility.
+- **editor** — authoring prototype in `app/components/editor` /
+  `app/composables/project/types/v2`. Uses the **Neo (V2) format**, which is
+  deliberately more expressive than V1 and still unfinalised.
+
+## Scope
+
+- **In scope:** functional capability parity — can a project express the same
+  behaviour, and does the target honour it at runtime / on authoring.
+- **Out of scope:** UI and visual-styling fidelity. Style knobs are tracked only
+  at the "is this class of styling supported at all" level.
+- **Standard (text-adventure) CYOA mode** — the legacy app also had a non-image
+  "Standard CYOA" mode (chapters → pages → children, branching redirects). ICC-Neo
+  and MeanDelay's hosted iCYOA are image-CYOA only. Tracked as one Deferred block
+  at the bottom, not line by line.
+
+## Legend
+
+`- <capability> — viewer: [<status>] · editor: [<status>]`
+
+| Status       | Meaning                                                            |
+|--------------|-------------------------------------------------------------------|
+| `[Done]`     | Fully supported.                                                  |
+| `[Partial]`  | Partly supported; gap noted after the line.                       |
+| `[Missing]`  | Legacy has it, this side does not.                                |
+| `[Deferred]` | Intentionally left out (reason noted).                            |
+| `[N/A]`      | Concept does not apply to this side / format.                     |
+| `[?]`        | Not yet verified against code — confirm and retag.               |
+
+**Progress counters:** each category header shows `viewer: done/in-scope;
+editor: done/in-scope`. *In-scope* = rows for that side that are neither `[N/A]`
+nor `[Deferred]`. Only `[Done]` counts toward *done* — `[Partial]`, `[Missing]`
+and `[?]` do not. Recompute the affected header when you retag a row.
+
+**Maintenance:** edit a status inline when it changes; add rows under the right
+section; keep "Last reviewed" current on a sweep.
+
+Last reviewed: 2026-12-23 (re-checked viewer styling, layout and `deselectChoices`
+against the code; the editor column and most other `[Done]` rows were not
+re-audited)
+
+Overall: **viewer 71/103 · editor 21/104**
+
+---
+
+## Content model (viewer: 4/6; editor: 3/8)
+
+- Rows — viewer: [Done] · editor: [Done]
+- Choices (`objects[]`) — viewer: [Done] · editor: [Done]
+- Addons under a choice (`addons[]`), each with own image + conditions — viewer: [Done] · editor: [Done]
+- Nested choices / sub-choice picking — viewer: [N/A] · editor: [Missing] — not in V1; V2 "planned features" list it
+- Info rows (`isInfoRow`: choices shown but not selectable) — viewer: [Done] · editor: [Missing]
+- Result rows (`isResultRow`: a row that renders every currently-selected choice inline, optionally filtered by `resultGroupId`) — viewer: [Missing] · editor: [Missing] — only `isResultRow` field parsed; ICC-Neo shows selections in the Backpack instead
+- Button rows (`isButtonRow`) — viewer: [Missing] · editor: [Missing] — see "Button rows" section
+- Chapters (`app.chapters`) — viewer: [Deferred] · editor: [Deferred] — Standard-CYOA only, always empty in image projects
+- Pages / multiple screens — viewer: [N/A] · editor: [Partial] — V2 `page` object type exists; "only one page supported" today. Not a V1 concept.
+
+## Groups (viewer: 3/3; editor: 0/3)
+
+- Choice group membership (`obj.groups[]`) — viewer: [Done] · editor: [Missing] — viewer uses the first group id to bucket selections in the Backpack
+- Row result-group id (`row.resultGroupId`) — viewer: [Done] · editor: [Missing] — Backpack rows whose `resultGroupId` matches a group collect that group's selected choices, with per-group score subtotals
+- Group id usable as a target of "deactivate other choice" (deselect a whole group) — viewer: [Done] · editor: [Missing] — `resolveDeactivateTargets` expands a `deactivateThisChoice` token that is a row `resultGroupId` or a declared group id into its member choices
+
+## Backpack (viewer: 6/7; editor: 0/3)
+
+- Backpack view (summary of selected choices, grouped) — viewer: [Done] · editor: [Missing] — `BackpackModal` / `BackpackView`; V2 only has a `BackpackRow {id}` stub
+- Backpack rows authored as normal rows (`backpack[]`, same shape as `rows[]`) — viewer: [Done] · editor: [Missing]
+- Per-group score subtotals in the backpack — viewer: [Done] · editor: [N/A]
+- Export backpack as image (PNG via SVG/canvas) — viewer: [Done] · editor: [N/A]
+- Export backpack as standalone HTML — viewer: [Done] · editor: [N/A]
+- Backpack styling (`Manage Backpack Design`, `backPackWidth`) — viewer: [Partial] · editor: [Missing] — visual, mostly out of scope
+- "Import selected choices from an id list" dialog (`importedChoicesIsOpen` / ActivatedViewer) — viewer: [Done] · editor: [N/A] — superseded by build codes + saved builds
+
+## Choice selection behaviour (viewer: 7/8; editor: 1/8)
+
+- Single-select choice — viewer: [Done] · editor: [Done]
+- Non-selectable choice (`isNotSelectable`) — viewer: [Done] · editor: [Missing]
+- Multi-select choice, point-sum backed (`isSelectableMultiple` + `multipleScoreId`) — viewer: [Done] · editor: [Partial] — V2 `MultiSelectComponent`; backing model differs
+- Multi-select choice, own-counter backed (`isMultipleUseVariable` + `multipleUseVariable`) — viewer: [Partial] · editor: [Missing] — ICC-Neo treats all multi-select the same; the two legacy modes are not distinguished
+- Multi-select min / max (`numMultipleTimesMinus` / `numMultipleTimesPluss`) — viewer: [Done] · editor: [Partial] — `minAmount` / `maxAmount`
+- Per-row choice limit (`allowedChoices`), auto-deselecting oldest over the limit — viewer: [Done] · editor: [Partial] — field on `RowRequirements`; enforcement unverified
+- Choice raises/lowers another row's limit on select (`addToAllowChoice` / `idOfAllowChoice` / `numbAddToAllowChoice`) — viewer: [Done] · editor: [Missing]
+- Row auto-deselects its choices when its own requirements stop being met (`deselectChoices`) — viewer: [Done] · editor: [Missing] — folded into `clearIncompatibleChoices`'s existing fixed-point loop (`resolveRowDeselectIds` in `rowDeselect.ts`): each iteration drops every selected choice belonging to a `deselectChoices` row whose own `requireds` fail against that iteration's snapshot, alongside the existing per-object requireds prune, so the same loop provides the transitive cascade for free. Runs identically for interactive selects and bulk build/code import, like legacy's per-render `checkIfDeselect` (`imageCyoaViewer/Row.vue`), except that on rows with a choice limit legacy only deselects when the row is at that limit (deliberately not ported). Unlike `cleanACtivatedOnSelect`/belowZero which are legacy interactive-only quirks
+
+## Choice "functions" (on-select / on-deselect actions) (viewer: 6/8; editor: 0/8)
+
+- Activate & lock other choices (`activateOtherChoice` / `activateThisChoice`, comma list) — viewer: [Done] · editor: [Missing]
+- Deactivate other choices (`deactivateOtherChoice` / `deactivateThisChoice`, comma list) — viewer: [Done] · editor: [Missing] — matches choice ids, row `resultGroupId`, and declared group ids (`resolveDeactivateTargets`); like legacy, runs on select only
+- Reset all selections on select (`cleanACtivatedOnSelect`) — viewer: [Done] · editor: [Missing] — `setSelected` seeds the pipe from an empty selection when a flagged choice is selected interactively, so only that choice and its `activateOtherChoice` targets survive; derived state (points, allowed-choice deltas, multi-use counts) resets for free. Bulk build/code import bypasses it, matching legacy
+- Multiply a point type on select (`multiplyPointtypeIsOn` + `pointTypeToMultiply` + `multiplyWithThis`, where `multiplyWithThis` may be a constant or another point type id) — viewer: [Done] · editor: [Missing] — folded into `pointsForSelection` as `round((startingSum + gain) · Π multipliers / Π dividers − cost)`: multipliers scale the point *gain* before *costs* subtract, so it composes with additive scores. `collectPointMutators` gathers the ops from selected choices, `resolvePointTotals` (in `pointMutators.ts`) evaluates them; `multiplyPointtypeIsId` refs resolve via DFS/memo in dependency order, a reference cycle falling back to the referenced type's raw starting sum. Rounding hits only point types that carry a multiplier/divider. Pure recompute ⇒ auto-reverses on deselect and on build/code import
+- Divide a point type on select (`dividePointtypeIsOn` + `pointTypeToDivide` + `divideWithThis`) — viewer: [Done] · editor: [Missing] — same `resolvePointTotals` pipeline; `divideWithThis` is a constant only (legacy has no id form), and a `0` / `NaN` divisor is dropped in `collectPointMutators`
+- Set a Word's replacement text on select vs deselect (`textfieldIsOn` / `idOfTheTextfieldWord` / `wordChangeSelect` / `wordChangeDeselect`) — viewer: [Missing] · editor: [Missing]
+- Score-dependency cascade: re-evaluating this choice re-toggles any selected choice whose *score* condition references it ("Scores Updated On …" notice) — viewer: [Done] · editor: [Missing] — covered structurally, not ported literally. Legacy bakes score deltas into `startingSum` at select time, so a later change to a referenced id leaves a stale total; its repair is to *deselect* every choice with an `X`-referencing conditional score (recursively) and pop a snackbar. Neo never bakes: `usePoints.computePointsForSelection` recomputes every total from zero each change, running `buildConditions(score)` against the live selection, and `clearIncompatibleChoices` transitively drops any choice that thereby becomes invalid. The legacy deselect-cascade + toast are deliberately omitted — they exist only to paper over non-reactive scoring and are actively harmful with conditional scores on drawbacks (e.g. a difficulty system where switching difficulty would wipe every drawback)
+- Object-level button (`isButtonObject`) — viewer: [Missing] · editor: [Missing]
+
+## Button rows (viewer: 0/9; editor: 0/9)
+
+- Button row with custom label (`isButtonRow` / `buttonText` / `buttonId`) — viewer: [Missing] · editor: [Missing]
+- Toggleable vs permanent button (`buttonType`) — viewer: [Missing] · editor: [Missing]
+- "Select N random choices" (`buttonRandom` / `buttonRandomNumber`) — viewer: [Missing] · editor: [Missing]
+- Weighted random (`isWeightedRandom` + per-choice `randomWeight`) — viewer: [Missing] · editor: [Missing]
+- Random range (`randomMin` / `randomMax`) — viewer: [Missing] · editor: [Missing]
+- "Only pick from unselected choices" (`onlyUnselectedChoices`) — viewer: [Missing] · editor: [Missing]
+- "Button usable only if the row has no selection" (`onlyIfNoChoices`) — viewer: [Missing] · editor: [Missing]
+- Button adds a sum to a point type (`btnPointAddon` / `pointTypeRandom`) — viewer: [Missing] · editor: [Missing]
+- Button bound to a boolean toggle variable (`variables[]`; `row.buttonRandom` false path) — viewer: [Missing] · editor: [Missing] — the only real "variable" behaviour in the legacy image viewer. A button row names a variable id; clicking the button toggles that id in `activated`, and conditions referencing the id then resolve through the ordinary selected-id check. Legacy's `variables[].isTrue` field is dead (rendered `disabled`, never written, never read) — moved here from "Requirements & conditions". **Neo note:** do not emulate by pushing synthetic ids into the selection set; model toggle variables as their own runtime state that `conditions.ts` can read alongside `selected` / point totals.
+
+## Scoring & points (viewer: 10/10; editor: 5/10)
+
+- Point types with starting sum (`pointTypes[]` / `startingSum`) — viewer: [Done] · editor: [Done] — V2 `ProjectScore.defaultValue`
+- Additive scores on choices (`scores[]` / `value`) — viewer: [Done] · editor: [Done] — V2 `ObjectScore` `type: gain | cost`
+- Absolute "set" score (`type: set`) — viewer: [N/A] · editor: [Done] — Neo extension; V1 is additive only
+- Conditional scores (score-level `requireds`) — viewer: [Done] · editor: [Done] — V2 `activeWhen`
+- Score show / hide (`showScore`) — viewer: [Done] · editor: [Done] — V2 `hidden`
+- Point type shown only once an id is selected (`activatedId`) — viewer: [Done] · editor: [Partial] — approximated by `ProjectScore.activeWhen`; confirm semantics
+- Multi-select scores scale with the pick count — viewer: [Done] · editor: [?]
+- Per-score before/after label text (`beforeText` / `afterText`) — viewer: [Done] · editor: [Partial] — V2 has one `unit`, no per-score text
+- Clamp at zero — block a selection that would push a point type below zero (`belowZeroNotAllowed`, enforced in `checkPoints`) — viewer: [Done] · editor: [Missing] — `violatesBelowZero` guard in `setSelected` rejects an interactive select whose totals would go negative for a flagged point type; bulk import bypasses it, matching legacy
+- `+` / `-` sign prefix and its inversion (`plussOrMinusAdded` / `plussOrMinusInverted`) — viewer: [Done] · editor: [Missing] — `applyScoreSign` in `ViewScore.vue` ports the legacy `ObjectScore` badge: magnitude only, with an optional sign when `plussOrMinusAdded` is set (legacy-default polarity: negative value shows `+`, `plussOrMinusInverted` flips it). Row/point-bar totals keep the real signed value, matching legacy
+- Positive / negative point colours (`pointColorsIsOn` / `positiveColor` / `negativeColor`, plus `barPointPos` / `barPointNeg` on the bar) — viewer: [Deferred] · editor: [Deferred] — visual, out of scope
+- Point type icon / image (`iconIsOn` / `image` / `imageOnSide` / `imageSidePlacement`) — viewer: [Deferred] · editor: [Deferred] — visual, out of scope
+- Fixed point bar showing all (gated) point types — viewer: [Done] · editor: [N/A] — `ViewScoreStatus` / `RowScores`
+
+## Requirements & conditions (viewer: 8/8; editor: 5/8)
+
+- Require selected id, AND of up to four (`type: id`, `required: true`, `reqId`..`reqId3`) — viewer: [Done] · editor: [Done] — V2 `isSelected` / `allOf`
+- Incompatible with id(s) (`type: id`, `required: false`) — viewer: [Done] · editor: [Done] — V2 `isNotSelected`
+- OR group (`type: or` / `orRequired[]`) — viewer: [Done] · editor: [Done] — V2 `anyOf`
+- Nested sub-conditions (`requireds` on a term) — viewer: [Done] · editor: [Done] — V2 `allOf` / `anyOf` nesting
+- Points threshold (`type: points`, operators `> >= == <= <`) — viewer: [Done] · editor: [Missing] — `conditions.ts` compiles a `points` term against live point totals threaded into the condition fn; legacy operator numbering `1:> 2:>= 3:== 4:<= 5:<`, absent operator ⇒ `>=`; `required: false` cleanly inverts the term. V1→V2 import still falls through; V2 has no score predicate
+- Point comparison of two point types (`type: pointCompare`, `reqId` vs `reqId1`) — viewer: [Done] · editor: [Missing] — same mechanism; `pointCompare` uses its own legacy numbering `1:> 2:== 3:>=`
+- Requirement display text (`showRequired` / `beforeText` / `afterText`, resolves ids and point names to titles) — viewer: [Done] · editor: [?]
+- Transitive incompatibility resolution (deselecting A cascades to anything that needed A) — viewer: [Done] · editor: [N/A] — `clearIncompatibleChoices`; a Neo improvement over legacy's ad-hoc handling
+- Split row-display condition vs choice-eligibility condition — viewer: [N/A] · editor: [Done] — Neo improvement (`RowRequirements.display` vs `.choices`); V1 has one list
+
+## Visibility of blocked content (viewer: 3/3; editor: 0/3)
+
+- Blocked choice shown with a "requirement" filter (blur/dim/etc.) — viewer: [Done] · editor: [Missing]
+- Blocked choice hidden entirely (`reqFilterVisibleIsOn`) — viewer: [Done] · editor: [Missing] — `resolveReqFilterVisible` (in `reqFilterVisible.ts`) resolves the styling flag through the same choice → row → project cascade the style engine applies (`StyleObj` / `StyleRow` containers over the global `:not(.hasPrivateStyling)` rules); `ViewProjectObj` drops a blocked choice from the row with `v-if` when it is set. Legacy's buggy top-level `object.reqFilterVisibleIsOn` read (the field is styling-only) is normalised to `obj.styling`. Backpack contexts force `isEnabled`, so nothing hides there
+- Blocked row hidden entirely — viewer: [Done] · editor: [?]
+
+## Text & dynamic content (viewer: 2/5; editor: 1/7)
+
+- Plain / rich (sanitised HTML) text in titles and bodies — viewer: [Done] · editor: [Done]
+- Row body text (`titleText`) distinct from row title — viewer: [Done] · editor: [?]
+- Words — replace a `#xx` token in any title/body with a phrase (`words[]` / `replaceText`) — viewer: [Missing] · editor: [Missing] — V2 "planned features" mentions dynamic content
+- Words — token that is a point type id interpolates that point type's live sum into the text — viewer: [Missing] · editor: [Missing]
+- Words — replacement text changed at runtime by a choice (see Choice "functions") — viewer: [Missing] · editor: [Missing]
+- Project default text fills (`defaultRowText`, `defaultChoiceTitle`, `defaultBeforePoint`, …) — viewer: [N/A] · editor: [Missing] — authoring convenience; values bake into the saved file
+- "Change all ids to titles" bulk authoring helper — viewer: [N/A] · editor: [Missing]
+
+## Layout (viewer: 7/9; editor: 1/9)
+
+- Choice image layout: image top / left / right (`obj.template` 1/2/3) — viewer: [Done] · editor: [Partial] — V2 `header.layout` string; mapping unverified
+- Row layout: image top / right / left / bottom (`row.template` 1/2/3/4) — viewer: [Missing] · editor: [?] — ICC-Neo renders one row layout
+- Force all choices in a row to share one template (`choicesShareTemplate`) — viewer: [Done] · editor: [Missing] — forces the image-top template and the row's `objectWidth` on every choice, as legacy does (`rowLayout.ts`)
+- Responsive fallback to single-column below ~1000px — viewer: [Done] · editor: [?]
+- Row flex justification (`rowJustify` start/center/end/space-around/space-between) — viewer: [Done] · editor: [Done] — V1→V2 import maps it to V2 `RowLayoutProps.itemAlign` (`space-*` fall back to left); viewer maps it to a `justify-*` class on the row's flex container (`rowLayout.ts`)
+- Half-width rows on wide screens (`row.width`) — viewer: [Missing] · editor: [?] — legacy `ImageCyoaViewer.vue` places a flagged row at half width above 1200px
+- Per-choice / per-row width via 60-column grid (`objectWidth`, `col-*` / `w-*` classes) — viewer: [Done] · editor: [Partial] — V2 `itemWidth` is a bare number; class mapping TBD
+- Equalise choice heights within a row (`styling.objectHeight`) — viewer: [Done] · editor: [Missing] — global flag only (matches legacy); `false` disables the row stretch via `.obj-height-natural`
+- Hide all choice text in a row (`textIsRemoved`) — viewer: [Done] · editor: [Missing] — `ViewProjectObj` gates the `.obj-text` body element on `!row.textIsRemoved`, matching `imageCyoaViewer/Object.vue` which hides only that paragraph (title, scores, requirements, addons stay). The "More…" expander is unchanged
+
+## Styling (capability level only — visual fidelity out of scope) (viewer: 4/11; editor: 2/14)
+
+- Global project style — viewer: [Done] · editor: [Partial] — V2 redesigned into simple / advanced / CSS frameworks; not a 1:1 port of V1's ~150 properties
+- Per-row / per-choice private styling (`isPrivateStyling` + inline `styling`) — viewer: [Done] · editor: [Partial] — V2 uses shared style rules referenced by id (`styles[]`)
+- Reusable style rules shared by id — viewer: [N/A] · editor: [Done] — Neo improvement
+- Raw CSS / Tailwind class override — viewer: [N/A] · editor: [Done] — Neo `advanced` / `css` style types
+- Backgrounds (colour + image) for project / row / choice — viewer: [Partial] · editor: [Partial] — viewer applies colours only; `rowBackgroundImage` / `objectBackgroundImage` are parsed but not applied
+- Gradient backgrounds, incl. distinct gradient when selected / blocked (`objectGradient*`) — viewer: [Missing] · editor: [Missing] — no gradient is read by the style engine (`style/engine.ts`)
+- Borders, corner radius, overflow (row / choice / row-image / choice-image) — viewer: [Partial] · editor: [Partial] — viewer lacks choice-image borders (`objectImgBorder*`), choice-image overflow (`objectImgOverflowIsOn`) and choice overflow (`objectOverflowIsOn`)
+- Drop shadow (row / choice) — viewer: [Missing] · editor: [?] — no shadow setting is read by the style engine
+- Selected-choice and blocked-choice image filters (blur / brightness / contrast / grayscale / hue / invert / opacity / saturate / sepia + bg colour) — viewer: [Partial] · editor: [Missing] — viewer applies grayscale and background colour only
+- Per-slot text font / size / colour / alignment (row/choice/addon/score × title/text) — viewer: [Done] · editor: [Partial]
+- Point-bar styling — viewer: [Missing] · editor: [?] — legacy `bar*` settings are not applied
+- Multi-choice control styling (`Manage Multi Choice Design`) — viewer: [Missing] · editor: [Missing] — `ProjectObjMulti.vue` is styled with fixed classes; legacy `multiChoice*` settings are not applied
+- Image object-fit / fixed container height (`objectImgObjectFillIsOn` / `objectImgObjectFillHeight`) — viewer: [Done] · editor: [?]
+- Style Templates — one-click preset themes (Fall, Book, Dark, Rainbow, …) — viewer: [N/A] · editor: [Missing]
+
+## Media (viewer: 5/6; editor: 1/7)
+
+- Base64-embedded images — viewer: [Done] · editor: [Done] — V2 `media.images` keyed by id
+- Image by URL (`imageIsUrl`) — viewer: [Done] · editor: [?]
+- Image source tooltip / attribution (`imageSourceTooltip`) — viewer: [Done] · editor: [Missing] — rendered as the native `title` attribute on `ViewImage`'s `<img>`, for row/choice/addon images alike
+- `imageLink` field — viewer: [N/A] · editor: [N/A] — not a runtime property: legacy binds it to a text box in the image-upload form and copies it into `image` on a "Make This The Image" click (`imageCyoa/row/ImageUpload.vue`). When `imageIsUrl` is set, the URL lives in `image`.
+- Addon images — viewer: [Done] · editor: [?] — viewer support added recently (`f566469`)
+- Player image-upload choice (`isImageUpload` — the player attaches their own picture) — viewer: [Missing] · editor: [Missing]
+- Bulk image compression tool — viewer: [N/A] · editor: [Missing]
+- Symbol / alt-code palette helper — viewer: [N/A] · editor: [Missing]
+- Image caching / offline use — viewer: [Done] · editor: [N/A] — Neo-only
+
+## Import / export / persistence (viewer: 6/10; editor: 2/7)
+
+- Load a legacy (V1) project JSON — viewer: [Done] · editor: [Done] — editor converts V1 → V2 on import
+- Export project JSON — viewer: [?] · editor: [?] — editor exports V2; V1 round-trip export unconfirmed
+- Export "finished" project as a zip with images split into a folder — viewer: [N/A] · editor: [Missing]
+- Save / restore a build (selected choices) — viewer: [Done] · editor: [N/A] — Dexie `builds`
+- Shareable build codes (`ImportCode` / `ExportCode`), incl. multi-select counts and uploaded images — viewer: [Done] · editor: [N/A]
+- Build notes / annotations — viewer: [Done] · editor: [N/A] — Neo-only
+- Download the whole rendered page as an image (`html2canvas`) — viewer: [Partial] · editor: [N/A] — ICC-Neo exports only the backpack as an image
+- Id / name reference list (`IdSearch`) — viewer: [Partial] · editor: [Partial] — covered by viewer `SearchModal` and editor `OmniBar`
+- Free-text search over choices — viewer: [Done] · editor: [?] — Neo improvement (web-worker search)
+- Project stats screen — viewer: [Missing] · editor: [Missing]
+- Multi-project library / project menu — viewer: [Done] · editor: [Done]
+
+## Deferred: Standard (text-adventure) CYOA mode (deferred)
+
+The legacy app had a second mode with its own components (`standardcyoa/`,
+`type: "standard"` branches in `Row.vue`). ICC-Neo does not implement it and it is
+out of scope for parity.
+
+- Chapters → pages → nested child pages, with branching redirects — viewer: [Deferred] · editor: [Deferred]
+- Standard-mode backpack that walks the page tree for active objects — viewer: [Deferred] · editor: [Deferred]
+
+## Neo-only additions (not parity items — listed for context)
+
+- Build notes / annotations; image cache & offline mode (viewer)
+- Free-text web-worker search; transitive incompatibility resolution (viewer)
+- Shared style rules; advanced / raw-CSS style frameworks (editor)
+- `set`-type scores; split row display vs eligibility conditions (editor)
+- Multi-page / multi-screen projects (editor, planned)

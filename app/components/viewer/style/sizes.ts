@@ -1,4 +1,5 @@
 import type { ProjectObj, ProjectRow } from '~/composables/project/types/v1';
+import { resolveObjectWidth } from '~/composables/viewer/rowLayout';
 
 export const ObjectSizes: Record<string, string[]> = {
   'col-12': [],
@@ -46,10 +47,7 @@ export function getSizeClasses(
   row: ProjectRow,
   width?: string,
 ): string[] {
-  let objectSize = row.objectWidth;
-  if (obj.objectWidth) {
-    objectSize = obj.objectWidth;
-  }
+  let objectSize = resolveObjectWidth(obj, row);
   if (width) {
     objectSize = width;
   }

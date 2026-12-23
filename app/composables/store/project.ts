@@ -21,7 +21,11 @@ import type {
   EditorProjectVersion,
 } from '~/composables/shared/tables/editor_projects';
 import type { SavedBuildData } from '~/composables/shared/tables/viewer_builds';
+import { resolveDeactivateTargets } from '~/composables/store/deactivate';
+import { resolveRowDeselectIds } from '~/composables/store/rowDeselect';
 import { bufferToHex, stringToBuffer } from '~/composables/utils';
+import { violatesBelowZero } from '~/composables/viewer/belowZero';
+import { usePoints } from '~/composables/viewer/usePoints';
 
 export type Selections = Record<string, number>;
 type Transform = (sel: Selections) => Selections;
@@ -275,12 +279,22 @@ export const useProjectStore = defineStore('project', () => {
       if (!obj.deactivateOtherChoice || !addToSelected) {
         return R.identity;
       } else {
-        const choices = R.split(',', obj.deactivateThisChoice);
+        const tokens = R.split(',', obj.deactivateThisChoice);
+        const groupIds = new Set(
+          R.map(R.prop('id'), project.value?.data.groups ?? []),
+        );
+        // A token may be a choice id, a row resultGroupId, or a group id
+        const choices = resolveDeactivateTargets(
+          projectRows.value,
+          groupIds,
+          tokens,
+        );
         return addOrRemoveAll(choices, false);
       }
     };
 
     const clearIncompatibleChoices = (): Transform => (sel: Selections) => {
+      const { pointsForSelection } = usePoints();
       let sel0 = R.clone(sel);
       let sel1 = R.clone(sel);
 
@@ -289,11 +303,28 @@ export const useProjectStore = defineStore('project', () => {
       let changed = true;
       let depth = 0;
       while (changed && depth < 10) {
-        sel1 = R.pickBy((_, objectId): boolean => {
+        const sel0Ids = R.keys(sel0);
+        const sel0Points = pointsForSelection(sel0);
+
+        // Drop choices whose own `requireds` no longer hold.
+        const objectPruned = R.pickBy((_, objectId): boolean => {
           const object = getObject.value(objectId);
           const pred = buildConditions(object);
-          return pred(R.keys(sel0));
+          return pred(sel0Ids, sel0Points);
         }, sel0);
+
+        // Drop every choice belonging to a `deselectChoices` row whose own
+        // requireds no longer hold, evaluated against the same
+        // pre-iteration snapshot as the object prune above.
+        const rowDeselectIds = resolveRowDeselectIds(
+          projectRows.value,
+          sel0Ids,
+          sel0Points,
+        );
+        sel1 = R.pickBy(
+          (_, objectId) => !rowDeselectIds.includes(objectId),
+          objectPruned,
+        );
 
         const diff = R.symmetricDifference(R.keys(sel1), R.keys(sel0));
         changed = R.isNotEmpty(diff);
@@ -396,6 +427,11 @@ export const useProjectStore = defineStore('project', () => {
       newSelected0 = clearIncompatibleChoices()(newSelected_);
     } else {
       const obj = getObject.value(selectObj);
+      // Legacy `cleanACtivatedOnSelect`: selecting a flagged choice wipes every
+      // selection first, then this choice (and its `activateOtherChoice`
+      // targets) is re-added on top. Runs on interactive select only.
+      const base: Selections =
+        isSelected && obj?.cleanACtivatedOnSelect ? {} : oldSelected;
       newSelected0 = R.pipe(
         // Add or remove the objectId to the selection array
         addOrRemove(selectObj, isSelected),
@@ -405,7 +441,7 @@ export const useProjectStore = defineStore('project', () => {
         addDeactivateOtherChoice(obj, isSelected),
         // Remove incompatible objects
         clearIncompatibleChoices(),
-      )(oldSelected);
+      )(base);
     }
 
     // Compute which elements were added (if any)
@@ -417,6 +453,18 @@ export const useProjectStore = defineStore('project', () => {
     let newSelected = newSelected0;
     if (addedIds.length > 0) {
       newSelected = enforceRowLimits(addedIds)(newSelected);
+    }
+
+    // Legacy `checkPoints` parity: block an interactive select that would drive
+    // a point type flagged `belowZeroNotAllowed` below zero. Bulk selection
+    // (build/code import) bypasses this, matching the legacy viewer.
+    if (typeof selectObj === 'string' && isSelected) {
+      const { pointsForSelection } = usePoints();
+      if (
+        violatesBelowZero(pointTypes.value, pointsForSelection(newSelected))
+      ) {
+        return;
+      }
     }
     if (removedIds.length > 0) {
       const removedNames = R.map((objId: string): string => {

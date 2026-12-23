@@ -83,6 +83,26 @@ export default defineNuxtConfig({
     },
   },
 
+  vite: {
+    optimizeDeps: {
+      include: [
+        'dexie',
+        'ramda',
+        'yup',
+        'nanoid',
+        'ts-pattern',
+        'rxjs',
+        'quill',
+        'workbox-window',
+        'date-fns',
+        'js-base64',
+        'canvas-size',
+        'dom-to-svg',
+        'handlebars', // CJS
+      ],
+    },
+  },
+
   components: [
     {
       path: '~/components',

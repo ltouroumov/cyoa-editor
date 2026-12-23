@@ -1,30 +1,22 @@
 <template>
-  <div class="grid grid-cols-2 auto-rows-auto">
-    <div v-for="component in components" :key="component.key">
-      <component :is="component.component" v-bind="component.props ?? {}" />
-    </div>
+  <div class="grid grid-cols-2 gap-2 auto-rows-auto">
+    <template v-for="component in components" :key="component.key">
+      <component :is="component.component" v-model="choice" />
+    </template>
   </div>
 </template>
 
 <script setup lang="ts">
 import { filter, isNotNil, map, values } from 'ramda';
 
+import ChoiceScoreForm from '~/components/editor/screens/content/choice/components/ChoiceScoreForm.vue';
 import type { ChoiceObject } from '~/composables/project/types/v2/objects';
-import { ObjectType } from '~/composables/project/types/v2/objects/base';
 import {
   type BaseComponent,
   ComponentType,
 } from '~/composables/project/types/v2/objects/components/choice';
-import { useProjectStore } from '~/composables/project/useProjectStore';
 
-const projectStore = useProjectStore();
-const props = defineProps<{
-  choiceId: string;
-}>();
-
-const choice = computed((): ChoiceObject => {
-  return projectStore.get(props.choiceId, ObjectType.choice)!;
-});
+const choice = defineModel<ChoiceObject>({ required: true });
 
 const components = computed((): ChoiceComponent[] => {
   return filter(
@@ -36,18 +28,20 @@ const components = computed((): ChoiceComponent[] => {
   );
 });
 
-type ChoiceComponent = { key: ComponentType; component: any; props?: any };
+type ChoiceComponent = { key: ComponentType; component: any };
 function dispatchComponent(
   component: BaseComponent<ComponentType>,
 ): ChoiceComponent | undefined {
-  console.log('dispatchComponent', component);
-
   switch (component.type) {
     case ComponentType.Requirements:
       return {
         key: component.type,
         component: ChoiceRequirementsForm,
-        props: { choiceId: props.choiceId },
+      };
+    case ComponentType.Scores:
+      return {
+        key: component.type,
+        component: ChoiceScoreForm,
       };
     default:
       return undefined;

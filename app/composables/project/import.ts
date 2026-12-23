@@ -1,38 +1,28 @@
-import * as R from 'ramda';
 import {
-  chain,
   clone,
   concat,
   filter,
-  head,
-  identity,
   isEmpty,
   isNotEmpty,
   keys,
   map,
   omit,
-  partition,
   prop,
   reject,
   startsWith,
 } from 'ramda';
-import { P, match } from 'ts-pattern';
 
-import { extractReqIds } from '~/composables/conditions';
 import { DefaultProject } from '~/composables/project/defaults';
+import { toConditionTerm } from '~/composables/project/import/condition';
+import {
+  convertChoiceStyles,
+  convertRowStyles,
+} from '~/composables/project/import/style';
 import { V1ProjectSchema } from '~/composables/project/schema/v1-format';
 import { V2ProjectSchema } from '~/composables/project/schema/v2-format';
-import type {
-  ConditionTerm as ConditionTermV1,
-  Project as LegacyProject,
-} from '~/composables/project/types/v1';
+import type { Project as LegacyProject } from '~/composables/project/types/v1';
 import type { Project } from '~/composables/project/types/v2';
-import {
-  type AllOfCondition,
-  type AnyOfCondition,
-  type ConditionTerm,
-  isAlwaysTerm,
-} from '~/composables/project/types/v2/condition';
+import type { ConditionTerm } from '~/composables/project/types/v2/condition';
 import { createId } from '~/composables/project/types/v2/id';
 import type {
   ChoiceObject,
@@ -46,9 +36,17 @@ import {
   type ObjectCondition,
 } from '~/composables/project/types/v2/objects/components/condition';
 import type { LayoutChildProps } from '~/composables/project/types/v2/objects/layout';
+import {
+  type ObjectScore,
+  ScoreType,
+} from '~/composables/project/types/v2/score';
 import type { EditorProject } from '~/composables/shared/tables/editor_projects';
+import { rowItemAlign } from '~/composables/viewer/rowLayout';
 
-type ImportResult = { project: Omit<EditorProject, 'id'>; data: Project };
+type ImportResult = {
+  project: Omit<EditorProject, 'id'>;
+  data: Project;
+};
 
 class ImportError extends Error {}
 
@@ -80,104 +78,19 @@ function classToWidth(widthClass: string): number {
   return ObjectSizeMap[widthClass];
 }
 
-function toConditionTerm(terms: ConditionTermV1[]): ConditionTerm | undefined {
-  const AllOf = (terms: ConditionTerm[]): ConditionTerm => ({ allOf: terms });
-  const AnyOf = (terms: ConditionTerm[]): ConditionTerm => ({ anyOf: terms });
-  const IsSelected = (id: string): ConditionTerm => ({ isSelected: id });
-  const IsNotSelected = (id: string): ConditionTerm => ({ isNotSelected: id });
-
-  function buildCondition(term: ConditionTermV1): ConditionTerm {
-    // Compute the base condition microcode
-    const base = match(term)
-      .with({ type: 'id', required: true }, (): ConditionTerm => {
-        const ids = extractReqIds(term);
-        return AllOf(R.map(IsSelected, ids));
-      })
-      .with({ type: 'id', required: false }, (): ConditionTerm => {
-        const ids = extractReqIds(term);
-        return AllOf(R.map(IsNotSelected, ids));
-      })
-      .with(
-        { type: 'or', required: true, orRequired: P.select() },
-        (orRequired): ConditionTerm => {
-          const ids = R.reject(R.isEmpty, R.map(R.prop('req'), orRequired));
-          return AnyOf(R.map(IsSelected, ids));
-        },
-      )
-      .with(
-        { type: 'or', required: false, orRequired: P.select() },
-        (orRequired): ConditionTerm => {
-          const ids = R.reject(R.isEmpty, R.map(R.prop('req'), orRequired));
-          return AnyOf(R.map(IsNotSelected, ids));
-        },
-      )
-      .otherwise((): ConditionTerm => ({ always: true }));
-
-    if (isEmpty(term.requireds)) {
-      return base;
-    } else {
-      // Handle sub-conditions
-      const inner: ConditionTerm[] = map(buildCondition, term.requireds);
-      return AllOf([base, ...inner]);
-    }
-  }
-
-  function simplify(term: ConditionTerm): ConditionTerm {
-    return match(term)
-      .with({ allOf: P.select() }, (terms: ConditionTerm[]): ConditionTerm => {
-        const [allOfChildren, otherChildren] = partition(
-          (term): term is AllOfCondition => 'allOf' in term,
-          terms,
-        );
-        // Flatten all children of the same type into this level
-        const flatChildren = chain(prop('allOf'), allOfChildren);
-        // Concatenate all children and recursively simplify
-        const simplified = map(simplify, concat(flatChildren, otherChildren));
-        if (simplified.length === 0) {
-          return { always: true };
-        } else if (simplified.length === 1) {
-          return head(simplified)!;
-        } else {
-          return AllOf(simplified);
-        }
-      })
-      .with({ anyOf: P.select() }, (terms: ConditionTerm[]): ConditionTerm => {
-        const [anyOfChildren, otherChildren] = partition(
-          (term): term is AnyOfCondition => 'anyOf' in term,
-          terms,
-        );
-        // Flatten all children of the same type into this level
-        const flatChildren = chain(prop('anyOf'), anyOfChildren);
-        // Concatenate all children and recursively simplify
-        const simplified = map(simplify, concat(flatChildren, otherChildren));
-        if (simplified.length === 0) {
-          return { always: true };
-        } else if (simplified.length === 1) {
-          return head(simplified)!;
-        } else {
-          return AnyOf(simplified);
-        }
-      })
-      .otherwise(identity);
-  }
-
-  const simplified = simplify(AllOf(map(buildCondition, terms)));
-  if (isAlwaysTerm(simplified)) {
-    return undefined;
-  } else {
-    return simplified;
-  }
-}
-
 export async function importProject(inputData: any): Promise<ImportResult> {
-  if (V1ProjectSchema.isValidSync(inputData)) {
-    return convertLegacyProject(inputData as LegacyProject);
-  } else if (V2ProjectSchema.isValidSync(inputData)) {
-    const project = prop('$project', inputData) as EditorProject;
-    const data = omit(['$schema', '$project'], inputData) as Project;
-    return { project, data };
+  const v1ParseResult = V1ProjectSchema.safeParse(inputData);
+  if (v1ParseResult.success) {
+    return convertLegacyProject(v1ParseResult.data);
   } else {
-    throw new ImportError('Invalid Schema');
+    const v2ParseResult = V2ProjectSchema.safeParse(inputData);
+    if (v2ParseResult.success) {
+      const project = prop('$project', inputData) as EditorProject;
+      const data = omit(['$schema', '$project'], inputData) as Project;
+      return { project, data };
+    } else {
+      throw new ImportError('Invalid Schema');
+    }
   }
 }
 
@@ -187,6 +100,7 @@ function convertLegacyProject(legacy: LegacyProject): ImportResult {
     tags: [],
     createdAt: new Date(),
     updatedAt: new Date(),
+    currentVersion: 1,
   };
 
   const data = clone(DefaultProject);
@@ -197,6 +111,34 @@ function convertLegacyProject(legacy: LegacyProject): ImportResult {
     name: 'Default',
   };
 
+  // Convert project-level styles to V2 defaults
+  const defaultRowStyle = convertRowStyles(legacy.styling, 'Default Row Style');
+  const defaultChoiceStyle = convertChoiceStyles(
+    legacy.styling,
+    'Default Choice Style',
+  );
+  data.styles.rules[defaultRowStyle.id] = defaultRowStyle;
+  data.styles.rules[defaultChoiceStyle.id] = defaultChoiceStyle;
+  data.styles.defaults.row = defaultRowStyle.id;
+  data.styles.defaults.choice = defaultChoiceStyle.id;
+
+  if (isNotEmpty(legacy.pointTypes)) {
+    for (const pointType of legacy.pointTypes) {
+      let enabledWhen: ConditionTerm | undefined = undefined;
+      if (pointType.activatedId) {
+        enabledWhen = { isSelected: pointType.activatedId };
+      }
+
+      data.content.scores[pointType.id] = {
+        id: pointType.id,
+        title: pointType.name,
+        unit: pointType.afterText,
+        defaultValue: pointType.startingSum,
+        activeWhen: enabledWhen,
+      };
+    }
+  }
+
   data.content.children['@default'] = [];
   for (const row of legacy.rows) {
     data.content.children['@default'].push({ id: row.id });
@@ -206,10 +148,9 @@ function convertLegacyProject(legacy: LegacyProject): ImportResult {
       name: row.title,
       header: {
         title: row.title,
-        text: row.titleText,
       },
       layout: {
-        itemAlign: row.rowJustify ?? 'left',
+        itemAlign: rowItemAlign(row.rowJustify),
         itemWidth: classToWidth(row.objectWidth),
       },
       requirements: {
@@ -218,15 +159,29 @@ function convertLegacyProject(legacy: LegacyProject): ImportResult {
       },
     };
 
-    if (row.image) {
+    if (isNotEmpty(row.titleText)) {
+      rowObject.header!.text = row.titleText;
+    }
+
+    if (isNotEmpty(row.image)) {
       const mediaId = createId('media');
       data.media.images[mediaId] = {
         id: mediaId,
-        isRemote: row.imageIsUrl,
+        isRemote: startsWith('http', row.image),
         data: row.image,
+        metadata: {
+          title: row.title,
+        },
       };
 
       rowObject.header!.image = mediaId;
+    }
+
+    // Convert row-specific styles if present
+    if (row.isPrivateStyling && row.styling) {
+      const rowStyle = convertRowStyles(row.styling, row.title);
+      data.styles.rules[rowStyle.id] = rowStyle;
+      rowObject.styles = [rowStyle.id];
     }
 
     data.content.objects[row.id] = rowObject;
@@ -255,6 +210,26 @@ function convertLegacyProject(legacy: LegacyProject): ImportResult {
         components: {},
       };
 
+      if (isNotEmpty(object.scores)) {
+        const scores: ObjectScore[] = [];
+
+        for (const score of object.scores) {
+          const value = Number.parseInt(score.value);
+          scores.push({
+            id: createId(),
+            scoreId: score.id,
+            type: value > 0 ? ScoreType.Cost : ScoreType.Gain,
+            value: Math.abs(value),
+            activeWhen: toConditionTerm(score.requireds),
+          });
+        }
+
+        choiceObject.components[ComponentType.Scores] = {
+          type: ComponentType.Scores,
+          scores: scores,
+        };
+      }
+
       if (isNotEmpty(object.requireds)) {
         const requirements: ObjectCondition[] = [];
 
@@ -281,13 +256,14 @@ function convertLegacyProject(legacy: LegacyProject): ImportResult {
             activeWhen: isNotEmpty(required.requireds)
               ? toConditionTerm(required.requireds)
               : undefined,
-            display: required.showRequired,
+            hidden: !required.showRequired,
           });
         }
 
         choiceObject.components[ComponentType.Requirements] = {
           type: ComponentType.Requirements,
           requirements: requirements,
+          mode: ConditionMode.all,
         };
       }
 
@@ -295,11 +271,21 @@ function convertLegacyProject(legacy: LegacyProject): ImportResult {
         const mediaId = createId('media');
         data.media.images[mediaId] = {
           id: mediaId,
-          isRemote: object.imageIsUrl,
+          isRemote: startsWith('http', object.image),
           data: object.image,
+          metadata: {
+            title: object.title,
+          },
         };
 
         choiceObject.header!.image = mediaId;
+      }
+
+      // Convert choice-specific styles if present
+      if (object.isPrivateStyling && object.styling) {
+        const choiceStyle = convertChoiceStyles(object.styling, object.title);
+        data.styles.rules[choiceStyle.id] = choiceStyle;
+        choiceObject.styles = [choiceStyle.id];
       }
 
       data.content.objects[object.id] = choiceObject;

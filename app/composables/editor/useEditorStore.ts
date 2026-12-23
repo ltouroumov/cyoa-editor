@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia';
-import { append, dropLast, take } from 'ramda';
+import { append, dropLast, isNotNil, last, take } from 'ramda';
 
 import type {
   EditorProject,
@@ -8,7 +8,9 @@ import type {
 
 type EditorStatus = 'empty' | 'loading' | 'ready';
 
-type EditorStackRoot = 'content' | 'styles';
+type EditorStackRoot = 'content' | 'media' | 'styles' | 'scores';
+export type AutoSaveInterval = 'off' | 'auto' | number;
+
 export const useEditorStore = defineStore('editor', () => {
   const status = ref<EditorStatus>('empty');
   const project = ref<EditorProject | null>(null);
@@ -19,9 +21,30 @@ export const useEditorStore = defineStore('editor', () => {
   const stack = ref<any[]>([]);
 
   const showOmniBar = ref<boolean>(false);
+  const showClipboard = ref<boolean>(false);
 
-  function pushScreen(screen: any) {
-    stack.value = append(screen, stack.value);
+  const autoSaveInterval = ref<AutoSaveInterval>('auto');
+
+  const toggleOmniBar = (set?: boolean) => {
+    showOmniBar.value = set ?? !showOmniBar.value;
+  };
+  const toggleClipboard = (set?: boolean) => {
+    showClipboard.value = set ?? !showClipboard.value;
+  };
+
+  function pushScreen(screen: any, idempotent?: boolean) {
+    if (idempotent) {
+      const topScreen = last(stack.value);
+      if (isNotNil(topScreen) && topScreen.type === screen.type) {
+        // replace
+        stack.value = append(screen, dropLast(1, stack.value));
+      } else {
+        // push on the stack
+        stack.value = append(screen, stack.value);
+      }
+    } else {
+      stack.value = append(screen, stack.value);
+    }
   }
 
   function clearStack(setRoot?: EditorStackRoot) {
@@ -65,10 +88,14 @@ export const useEditorStore = defineStore('editor', () => {
     root,
     stack,
     showOmniBar,
+    showClipboard,
+    autoSaveInterval,
     // Functions
     pushScreen,
     clearStack,
     popStack,
     withLoadingState,
+    toggleOmniBar,
+    toggleClipboard,
   };
 });

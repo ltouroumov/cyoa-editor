@@ -1,5 +1,5 @@
 <template>
-  <div :id="`obj-${obj.id}`" :class="objClass">
+  <div v-if="!isHidden" :id="`obj-${obj.id}`" :class="objClass">
     <StyleObj
       v-if="obj.isPrivateStyling && obj.styling"
       :styles="obj.styling"
@@ -57,7 +57,7 @@
         >
           <!-- eslint-disable vue/no-v-html -->
           <div
-            v-if="obj.text && !display?.hideObjectText"
+            v-if="obj.text && !display?.hideObjectText && !row.textIsRemoved"
             class="obj-text"
             v-html="formatText(obj.text)"
           ></div>
@@ -121,6 +121,8 @@ import type { DisplaySettings } from '~/composables/store/settings';
 import { useViewerStore } from '~/composables/store/viewer';
 import { formatText } from '~/composables/text';
 import { ViewContext } from '~/composables/viewer';
+import { resolveReqFilterVisible } from '~/composables/viewer/reqFilterVisible';
+import { resolveObjectWidth } from '~/composables/viewer/rowLayout';
 import { useObject } from '~/composables/viewer/useObject';
 
 const LazyViewAddon = defineAsyncComponent(() => import('./ViewAddon.vue'));
@@ -152,10 +154,10 @@ const objHeightClass = computed(() => {
   if ($props.allowOverflow) return null;
   if ($props.display?.showObjectOverflow) return null;
 
-  let objectSize = $props.forceWidth ?? $props.row.objectWidth;
-  if ($props.obj.objectWidth) {
-    objectSize = $props.obj.objectWidth;
-  }
+  let objectSize = resolveObjectWidth($props.obj, {
+    ...$props.row,
+    objectWidth: $props.forceWidth ?? $props.row.objectWidth,
+  });
   if ($props.width) {
     objectSize = $props.width;
   }
@@ -290,6 +292,18 @@ const isInBackpack = computed<boolean>(() => {
     $props.viewObject === ViewContext.BackpackDisabled
   );
 });
+
+// Legacy `reqFilterVisibleIsOn`: a choice that fails its requirements is
+// removed from the row entirely rather than shown with the blocked filter.
+// `isEnabled` is forced true in Backpack contexts, so this never hides there.
+const isHidden = computed<boolean>(() => {
+  if (isEnabled.value) return false;
+  return resolveReqFilterVisible(
+    $props.obj,
+    $props.row,
+    store.project?.data.styling,
+  );
+});
 </script>
 
 <style scoped lang="scss">
@@ -299,6 +313,16 @@ const isInBackpack = computed<boolean>(() => {
 </style>
 
 <style lang="scss">
+// Legacy `styling.objectHeight === false`: don't stretch choices to equal
+// height within a row (see ViewProjectRow `equaliseHeights`).
+.row.obj-height-natural {
+  align-items: flex-start;
+
+  .project-obj.obj-default {
+    height: auto;
+  }
+}
+
 .project-obj.obj-default {
   height: 100%;
   overflow: hidden;

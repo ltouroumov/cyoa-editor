@@ -1,5 +1,7 @@
 <template>
-  <span>{{ termText }}</span>
+  <span class="w-full truncate">
+    {{ termText }}
+  </span>
 </template>
 
 <script setup lang="ts">

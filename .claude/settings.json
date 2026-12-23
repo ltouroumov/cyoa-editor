@@ -1,9 +1,8 @@
 {
-  "permissions": {
-    "allow": [
-      "WebFetch(domain:primevue.org)"
-    ],
-    "deny": [],
-    "ask": []
+  "sandbox": {},
+  "permissions": {},
+  "env": {
+    "DISABLE_TELEMETRY": "1",
+    "DISABLE_ERROR_REPORTING": "1"
   }
 }
