@@ -6,8 +6,7 @@ import type { ProjectObj } from '~/composables/project/types/v1';
  * used as the factor (`multiplyPointtypeIsId`).
  */
 export type MultiplyFactor =
-  | { kind: 'const'; value: number }
-  | { kind: 'ref'; pointTypeId: string };
+  { kind: 'const'; value: number } | { kind: 'ref'; pointTypeId: string };
 
 export type PointMutators = {
   multipliers: MultiplyFactor[];

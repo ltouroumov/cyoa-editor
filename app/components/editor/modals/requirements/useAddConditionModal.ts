@@ -15,8 +15,7 @@ export function useAddConditionModal() {
       data: {},
       onClose: (
         options:
-          | DynamicDialogCloseOptions<{ result: ConditionTerm }>
-          | undefined,
+          DynamicDialogCloseOptions<{ result: ConditionTerm }> | undefined,
       ) => {
         console.log('Add condition modal closed', options);
         const result = options?.data?.result;

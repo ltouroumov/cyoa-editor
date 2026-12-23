@@ -15,7 +15,7 @@ The app has two main modes:
 ## Development Commands
 
 ```bash
-# Install dependencies (requires Node.js 24+)
+# Install dependencies (requires Node.js 26+)
 yarn install
 
 # Run development server

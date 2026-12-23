@@ -51,6 +51,4 @@ export interface AdvancedChoiceStyle extends AdvancedStyle {
 }
 
 export type AnyAdvancedStyle =
-  | AdvancedPageStyle
-  | AdvancedRowStyle
-  | AdvancedChoiceStyle;
+  AdvancedPageStyle | AdvancedRowStyle | AdvancedChoiceStyle;
