@@ -72,7 +72,7 @@ import * as R from 'ramda';
 import { P, match } from 'ts-pattern';
 
 import ParentObj from '~/components/viewer/parents/ParentObj.vue';
-import { useProjectStore } from '~/composables/store/project';
+import { useViewerProjectStore } from '~/composables/viewer/useViewerProjectStore';
 import type {
   ConditionTerm,
   HasRequirements,
@@ -83,7 +83,7 @@ import type {
 import type { Selections } from '~/lib/types/viewer/selection';
 import { ViewContext } from '~/lib/viewer/viewContext';
 
-const store = useProjectStore();
+const store = useViewerProjectStore();
 
 const $props = defineProps<{
   row: ProjectRow;

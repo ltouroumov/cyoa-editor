@@ -17,14 +17,14 @@
 </template>
 
 <script setup lang="ts">
-import { useProjectRefs } from '~/composables/store/project';
 import { usePoints } from '~/composables/viewer/usePoints';
+import { useViewerProjectRefs } from '~/composables/viewer/useViewerProjectStore';
 import type { ObjAddon, ProjectObj } from '~/lib/types/v1';
 import { buildConditions } from '~/lib/viewer/conditions';
 
 const $props = defineProps<{ obj: ProjectObj; addon: ObjAddon }>();
 
-const { selectedIds } = useProjectRefs();
+const { selectedIds } = useViewerProjectRefs();
 const { points } = usePoints();
 const condition = computed(() => buildConditions($props.addon));
 const isEnabled = computed(() =>

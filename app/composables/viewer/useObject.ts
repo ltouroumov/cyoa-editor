@@ -1,8 +1,11 @@
 import * as R from 'ramda';
 import type { ComputedRef } from 'vue';
 
-import { useProjectRefs, useProjectStore } from '~/composables/store/project';
 import { usePoints } from '~/composables/viewer/usePoints';
+import {
+  useViewerProjectRefs,
+  useViewerProjectStore,
+} from '~/composables/viewer/useViewerProjectStore';
 import type { ProjectObj, ProjectRow } from '~/lib/types/v1';
 import { buildConditions } from '~/lib/viewer/conditions';
 export function useObject({
@@ -14,8 +17,8 @@ export function useObject({
   row?: ComputedRef<ProjectRow>;
   canToggle?: ComputedRef<boolean>;
 }) {
-  const store = useProjectStore();
-  const { selectedIds, selected } = useProjectRefs();
+  const store = useViewerProjectStore();
+  const { selectedIds, selected } = useViewerProjectRefs();
   const { points } = usePoints();
 
   const condition = computed(() => buildConditions(obj.value));

@@ -2,13 +2,16 @@ import { Base64 } from 'js-base64';
 import * as R from 'ramda';
 import { isNotEmpty } from 'ramda';
 
-import { useProjectRefs, useProjectStore } from '~/composables/store/project';
 import {
   type PackRow,
   type PackRowChoice,
   useBackpack,
 } from '~/composables/viewer/useBackpack';
 import { usePoints } from '~/composables/viewer/usePoints';
+import {
+  useViewerProjectRefs,
+  useViewerProjectStore,
+} from '~/composables/viewer/useViewerProjectStore';
 import type {
   ConditionTerm,
   PointType,
@@ -27,7 +30,7 @@ type ExportCodeOptions = {
 
 export function useBackpackExport() {
   const { packRows } = useBackpack();
-  const { getObject } = useProjectStore();
+  const { getObject } = useViewerProjectStore();
   const {
     selected,
     buildNotes,
@@ -35,7 +38,7 @@ export function useBackpackExport() {
     pointTypes,
     selectedIds,
     getPointType,
-  } = useProjectRefs();
+  } = useViewerProjectRefs();
   const { points } = usePoints();
 
   const formatObject = (obj: ProjectObj, count: number): string => {

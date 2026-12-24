@@ -18,8 +18,11 @@
 import { isNotEmpty } from 'ramda';
 
 import BackpackView from '~/components/viewer/utils/BackpackView.vue';
-import { useSettingRefs, useSettingStore } from '~/composables/store/settings';
 import { useBuildNotes } from '~/composables/viewer/useBuildNotes';
+import {
+  useSettingRefs,
+  useSettingStore,
+} from '~/composables/viewer/useSettingStore';
 
 const { buildNotes } = useBuildNotes();
 const { resolveDisplaySettings } = useSettingStore();

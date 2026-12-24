@@ -37,8 +37,8 @@
 <script setup lang="ts">
 import ProjectObjMulti from '~/components/viewer/ProjectObjMulti.vue';
 import ViewScores from '~/components/viewer/ViewScores.vue';
-import { useViewerStore } from '~/composables/store/viewer';
 import { useObject } from '~/composables/viewer/useObject';
+import { useViewerStore } from '~/composables/viewer/useViewerStore';
 import type { ProjectObj, ProjectRow } from '~/lib/types/v1';
 import { formatText } from '~/lib/viewer/text';
 

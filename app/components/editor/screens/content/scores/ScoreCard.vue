@@ -42,7 +42,7 @@
 import { isNotNil } from 'ramda';
 
 import { useEditorStore } from '~/composables/editor/useEditorStore';
-import { useProjectStore } from '~/composables/project/useProjectStore';
+import { useProjectStore } from '~/composables/editor/useProjectStore';
 import { EntityType } from '~/lib/types/v2/base';
 import type { ProjectScore } from '~/lib/types/v2/score';
 

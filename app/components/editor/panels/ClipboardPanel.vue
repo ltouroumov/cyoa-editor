@@ -32,7 +32,7 @@
 <script setup lang="ts">
 import ClipboardEntry from '~/components/editor/panels/clipboard/ClipboardEntry.vue';
 import { useEditorStore } from '~/composables/editor/useEditorStore';
-import { useProjectStore } from '~/composables/project/useProjectStore';
+import { useProjectStore } from '~/composables/editor/useProjectStore';
 
 const editorStore = useEditorStore();
 const projectStore = useProjectStore();

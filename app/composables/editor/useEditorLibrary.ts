@@ -4,7 +4,7 @@ import { assoc, clone, isNil } from 'ramda';
 
 import { useEditorRouting } from '~/composables/editor/useEditorRouting';
 import { useEditorStore } from '~/composables/editor/useEditorStore';
-import { useProjectStore } from '~/composables/project/useProjectStore';
+import { useProjectStore } from '~/composables/editor/useProjectStore';
 import { useDexie } from '~/composables/shared/useDexie';
 import { DefaultProject } from '~/lib/editor/defaults';
 import { importProject } from '~/lib/import/project';

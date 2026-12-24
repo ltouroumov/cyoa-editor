@@ -39,7 +39,7 @@
 <script setup lang="ts">
 import { filter, includes, isEmpty, toLower, values } from 'ramda';
 
-import { useProjectStore } from '~/composables/project/useProjectStore';
+import { useProjectStore } from '~/composables/editor/useProjectStore';
 
 const projectStore = useProjectStore();
 

@@ -41,9 +41,9 @@
 import { computed } from 'vue';
 
 import RowScores from '~/components/viewer/utils/RowScores.vue';
-import { useProjectStore } from '~/composables/store/project';
-import type { DisplaySettings } from '~/composables/store/settings';
 import { useBackpack } from '~/composables/viewer/useBackpack';
+import { useViewerProjectStore } from '~/composables/viewer/useViewerProjectStore';
+import type { DisplaySettings } from '~/lib/viewer/displaySettings';
 import { ViewContext } from '~/lib/viewer/viewContext';
 
 const $props = defineProps<{
@@ -53,7 +53,7 @@ const $props = defineProps<{
   display: DisplaySettings;
 }>();
 
-const { project } = useProjectStore();
+const { project } = useViewerProjectStore();
 const { packRows } = useBackpack();
 
 const objectMode = computed(() => {

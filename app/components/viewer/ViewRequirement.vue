@@ -13,8 +13,11 @@
 </template>
 
 <script setup lang="ts">
-import { useProjectRefs, useProjectStore } from '~/composables/store/project';
 import { usePoints } from '~/composables/viewer/usePoints';
+import {
+  useViewerProjectRefs,
+  useViewerProjectStore,
+} from '~/composables/viewer/useViewerProjectStore';
 import type { ConditionTerm } from '~/lib/types/v1';
 import { buildConditions, buildRootCondition } from '~/lib/viewer/conditions';
 
@@ -24,9 +27,9 @@ const $props = defineProps<{
   showActive?: boolean;
 }>();
 
-const { getObject } = useProjectStore();
+const { getObject } = useViewerProjectStore();
 
-const { selectedIds } = useProjectRefs();
+const { selectedIds } = useViewerProjectRefs();
 const { points } = usePoints();
 
 const enabledCond = computed(() => buildConditions($props.req));

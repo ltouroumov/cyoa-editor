@@ -1,6 +1,6 @@
 import { clone } from 'ramda';
 
-import { useProjectStore } from '~/composables/project/useProjectStore';
+import { useProjectStore } from '~/composables/editor/useProjectStore';
 
 export const DRAFT_FLUSH_DELAY = 300;
 

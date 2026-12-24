@@ -41,7 +41,7 @@
 <script setup lang="ts">
 import { assoc, find, isNil, omit } from 'ramda';
 
-import { useProjectStore } from '~/composables/project/useProjectStore';
+import { useProjectStore } from '~/composables/editor/useProjectStore';
 import { GridItemWidths } from '~/lib/editor/const';
 import type { ChildObject } from '~/lib/types/v2/objects';
 import { ObjectType } from '~/lib/types/v2/objects/base';

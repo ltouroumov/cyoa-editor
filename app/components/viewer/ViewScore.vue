@@ -9,15 +9,15 @@ import * as R from 'ramda';
 import { isNotNil } from 'ramda';
 import { computed } from 'vue';
 
-import { useProjectRefs } from '~/composables/store/project';
 import { usePoints } from '~/composables/viewer/usePoints';
+import { useViewerProjectRefs } from '~/composables/viewer/useViewerProjectStore';
 import type { Score } from '~/lib/types/v1';
 import { buildConditions } from '~/lib/viewer/conditions';
 import { applyScoreSign } from '~/lib/viewer/points/scoreSign';
 
 const { score } = defineProps<{ score: Score }>();
 
-const { selectedIds, getPointType } = useProjectRefs();
+const { selectedIds, getPointType } = useViewerProjectRefs();
 const { points } = usePoints();
 
 const displayValue = computed<string>(() => {

@@ -7,7 +7,7 @@ import {
   type AutoSaveInterval,
   useEditorStore,
 } from '~/composables/editor/useEditorStore';
-import { useProjectStore } from '~/composables/project/useProjectStore';
+import { useProjectStore } from '~/composables/editor/useProjectStore';
 import { debounce } from '~/lib/shared/debounce';
 
 // auto-save every 5 seconds

@@ -44,8 +44,8 @@
 import { toString } from 'ramda';
 
 import { useEditorStore } from '~/composables/editor/useEditorStore';
-import { useProjectMoveUtils } from '~/composables/project/useProjectMoveUtils';
-import { useProjectStore } from '~/composables/project/useProjectStore';
+import { useProjectMoveUtils } from '~/composables/editor/useProjectMoveUtils';
+import { useProjectStore } from '~/composables/editor/useProjectStore';
 
 const editorStore = useEditorStore();
 const projectStore = useProjectStore();

@@ -42,7 +42,7 @@
 import { filter, includes, isEmpty, toLower } from 'ramda';
 
 import RowScreenHeader from '~/components/editor/screens/content/RowScreenHeader.vue';
-import { useProjectStore } from '~/composables/project/useProjectStore';
+import { useProjectStore } from '~/composables/editor/useProjectStore';
 import { ObjectType } from '~/lib/types/v2/objects/base';
 
 const projectStore = useProjectStore();

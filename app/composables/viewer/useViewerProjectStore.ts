@@ -48,7 +48,7 @@ type ProjectProvider = (
   setProgress: SetProgressF,
 ) => Promise<LoadProjectData | undefined>;
 
-export const useProjectStore = defineStore('project', () => {
+export const useViewerProjectStore = defineStore('project', () => {
   const store = shallowRef<ProjectStore>({
     status: 'empty',
   });
@@ -534,4 +534,4 @@ export const useProjectStore = defineStore('project', () => {
   };
 });
 
-export const useProjectRefs = () => storeToRefs(useProjectStore());
+export const useViewerProjectRefs = () => storeToRefs(useViewerProjectStore());

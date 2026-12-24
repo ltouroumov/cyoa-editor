@@ -7,9 +7,9 @@
 import { isNotNil } from 'ramda';
 
 import ProjectLoadOverlay from '~/components/viewer/ProjectLoadOverlay.vue';
-import { useProjectRefs } from '~/composables/store/project';
+import { useViewerProjectRefs } from '~/composables/viewer/useViewerProjectStore';
 
-const { project } = useProjectRefs();
+const { project } = useViewerProjectRefs();
 </script>
 
 <style lang="scss" scoped></style>

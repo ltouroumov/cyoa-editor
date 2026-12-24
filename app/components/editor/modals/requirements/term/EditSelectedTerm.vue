@@ -22,7 +22,7 @@
 </template>
 
 <script setup lang="ts">
-import { useProjectStore } from '~/composables/project/useProjectStore';
+import { useProjectStore } from '~/composables/editor/useProjectStore';
 import type {
   ConditionTerm,
   IsSelectedCondition,

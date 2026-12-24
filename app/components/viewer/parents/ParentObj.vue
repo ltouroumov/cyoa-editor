@@ -33,8 +33,8 @@
 
 <script setup lang="ts">
 import ProjectObjMulti from '~/components/viewer/ProjectObjMulti.vue';
-import { useViewerStore } from '~/composables/store/viewer';
 import { useObject } from '~/composables/viewer/useObject';
+import { useViewerStore } from '~/composables/viewer/useViewerStore';
 import type { ProjectObj } from '~/lib/types/v1';
 
 const $props = defineProps<{ obj: ProjectObj }>();

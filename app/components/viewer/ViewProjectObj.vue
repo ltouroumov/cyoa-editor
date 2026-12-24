@@ -114,11 +114,11 @@ import StyleObj from './style/StyleObj.vue';
 
 import ProjectObjMulti from '~/components/viewer/ProjectObjMulti.vue';
 import ViewScores from '~/components/viewer/ViewScores.vue';
-import { useProjectStore } from '~/composables/store/project';
-import type { DisplaySettings } from '~/composables/store/settings';
-import { useViewerStore } from '~/composables/store/viewer';
 import { useObject } from '~/composables/viewer/useObject';
+import { useViewerProjectStore } from '~/composables/viewer/useViewerProjectStore';
+import { useViewerStore } from '~/composables/viewer/useViewerStore';
 import type { ProjectObj, ProjectRow } from '~/lib/types/v1';
+import type { DisplaySettings } from '~/lib/viewer/displaySettings';
 import { resolveReqFilterVisible } from '~/lib/viewer/layout/reqFilterVisible';
 import { resolveObjectWidth } from '~/lib/viewer/layout/rowLayout';
 import { ObjectHeights, getSizeClasses } from '~/lib/viewer/layout/sizes';
@@ -264,7 +264,7 @@ const showParents = () => {
   viewerStore.showObjectDetails = { id: $props.obj.id, tab: 'parents' };
 };
 
-const store = useProjectStore();
+const store = useViewerProjectStore();
 
 const isEnabled = computed<boolean>(() => {
   // Whether the object is always enabled or disabled based on the viewObject

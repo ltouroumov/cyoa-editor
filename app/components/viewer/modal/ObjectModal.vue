@@ -51,9 +51,9 @@
 <script setup lang="ts">
 import { isNotNil } from 'ramda';
 
-import { useProjectStore } from '~/composables/store/project';
-import { useSettingStore } from '~/composables/store/settings';
-import { useViewerStore } from '~/composables/store/viewer';
+import { useSettingStore } from '~/composables/viewer/useSettingStore';
+import { useViewerProjectStore } from '~/composables/viewer/useViewerProjectStore';
+import { useViewerStore } from '~/composables/viewer/useViewerStore';
 
 const ViewDetailsAsync = defineAsyncComponent(
   () => import('../details/ViewDetails.vue'),
@@ -63,7 +63,7 @@ const ViewParentsAsync = defineAsyncComponent(
 );
 
 const vStore = useViewerStore();
-const pStore = useProjectStore();
+const pStore = useViewerProjectStore();
 
 const { resolveDisplaySettings } = useSettingStore();
 

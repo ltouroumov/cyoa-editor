@@ -16,7 +16,7 @@
 <script setup lang="ts">
 import { isNil, isNotNil } from 'ramda';
 
-import { useImageCache } from '~/composables/viewer/cache/useImageCache';
+import { useImageCache } from '~/composables/viewer/useImageCache';
 import type { HasImage } from '~/lib/types/v1';
 
 const { loadImageSrc } = useImageCache();

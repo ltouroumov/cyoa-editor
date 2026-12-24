@@ -20,9 +20,9 @@
 <script setup lang="ts">
 import { isEmpty, isNil } from 'ramda';
 
-import { useProjectRefs } from '~/composables/store/project';
-import { useViewerStore } from '~/composables/store/viewer';
 import { usePoints } from '~/composables/viewer/usePoints';
+import { useViewerProjectRefs } from '~/composables/viewer/useViewerProjectStore';
+import { useViewerStore } from '~/composables/viewer/useViewerStore';
 import type { ObjAddon } from '~/lib/types/v1';
 import { buildConditions } from '~/lib/viewer/conditions';
 import { formatText } from '~/lib/viewer/text';
@@ -33,7 +33,7 @@ const $props = defineProps<{
   addon: ObjAddon;
 }>();
 
-const { selectedIds } = useProjectRefs();
+const { selectedIds } = useViewerProjectRefs();
 const { points } = usePoints();
 
 const condition = computed(() => buildConditions($props.addon));

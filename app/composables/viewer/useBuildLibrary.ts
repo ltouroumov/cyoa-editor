@@ -2,7 +2,10 @@ import * as R from 'ramda';
 import { clone, isNotEmpty } from 'ramda';
 
 import { useDexie } from '~/composables/shared/useDexie';
-import { useProjectRefs, useProjectStore } from '~/composables/store/project';
+import {
+  useViewerProjectRefs,
+  useViewerProjectStore,
+} from '~/composables/viewer/useViewerProjectStore';
 import type {
   SavedBuildData,
   SavedBuildItem,
@@ -18,8 +21,8 @@ type UpdateBuildOptions = Partial<Omit<SavedBuildData, 'id'>> & {
 export function useBuildLibrary() {
   const db = useDexie()!;
 
-  const { setSelected } = useProjectStore();
-  const $store = useProjectRefs();
+  const { setSelected } = useViewerProjectStore();
+  const $store = useViewerProjectRefs();
 
   const loadBuilds = async (): Promise<SavedBuildData[]> => {
     return db.viewer_builds.toArray();

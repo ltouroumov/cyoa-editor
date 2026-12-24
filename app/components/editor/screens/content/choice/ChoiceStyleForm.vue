@@ -72,7 +72,7 @@
 <script setup lang="ts">
 import { append, equals, indexOf, reject, swap, uniq } from 'ramda';
 
-import { useProjectStore } from '~/composables/project/useProjectStore';
+import { useProjectStore } from '~/composables/editor/useProjectStore';
 import type { ChoiceObject } from '~/lib/types/v2/objects';
 import { StyleTarget } from '~/lib/types/v2/styles';
 

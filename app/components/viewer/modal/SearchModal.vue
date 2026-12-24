@@ -199,8 +199,11 @@
 import { debounce } from 'perfect-debounce';
 import { isEmpty, range } from 'ramda';
 
-import { useViewerRefs, useViewerStore } from '~/composables/store/viewer';
 import { type SearchResult, useSearch } from '~/composables/viewer/useSearch';
+import {
+  useViewerRefs,
+  useViewerStore,
+} from '~/composables/viewer/useViewerStore';
 import type { ProjectObj } from '~/lib/types/v1';
 import { ViewContext } from '~/lib/viewer/viewContext';
 

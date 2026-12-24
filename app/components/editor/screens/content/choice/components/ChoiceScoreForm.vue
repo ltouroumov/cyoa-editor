@@ -86,7 +86,7 @@ import {
 } from 'ramda';
 
 import IconButton from '~/components/utils/IconButton.vue';
-import { useProjectStore } from '~/composables/project/useProjectStore';
+import { useProjectStore } from '~/composables/editor/useProjectStore';
 import { ScoreTypes } from '~/lib/editor/const';
 import { createId } from '~/lib/types/v2/id';
 import type { ChoiceObject } from '~/lib/types/v2/objects';

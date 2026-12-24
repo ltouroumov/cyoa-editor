@@ -24,8 +24,8 @@
 import * as R from 'ramda';
 import { computed } from 'vue';
 
-import { useProjectRefs } from '~/composables/store/project';
 import { usePoints } from '~/composables/viewer/usePoints';
+import { useViewerProjectRefs } from '~/composables/viewer/useViewerProjectStore';
 import type { PointType } from '~/lib/types/v1';
 
 const $props = defineProps<{
@@ -33,7 +33,7 @@ const $props = defineProps<{
   short?: boolean;
 }>();
 
-const { selected, pointTypes } = useProjectRefs();
+const { selected, pointTypes } = useViewerProjectRefs();
 const { points } = usePoints();
 
 const activeScores = computed<{ score: PointType; value: number }[]>(() => {

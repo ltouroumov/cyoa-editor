@@ -24,9 +24,9 @@ import type { MenuItem } from 'primevue/menuitem';
 import { filter } from 'ramda';
 import { match } from 'ts-pattern';
 
+import { useProjectClipboard } from '~/composables/editor/useProjectClipboard';
+import { useProjectStore } from '~/composables/editor/useProjectStore';
 import { useProjectWriter } from '~/composables/editor/useProjectWriter';
-import { useProjectClipboard } from '~/composables/project/useProjectClipboard';
-import { useProjectStore } from '~/composables/project/useProjectStore';
 import { ObjectTypeNames } from '~/lib/editor/const';
 import { EntityType } from '~/lib/types/v2/base';
 import type { AnyObject } from '~/lib/types/v2/objects';

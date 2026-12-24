@@ -19,9 +19,9 @@ import { onScopeDispose } from 'vue';
 
 import { useDexie } from '~/composables/shared/useDexie';
 import { useLiveQuery } from '~/composables/shared/useLiveQuery';
-import { useProjectStore } from '~/composables/store/project';
-import { useViewerRefs } from '~/composables/store/viewer';
-import { useCacheWorker } from '~/composables/viewer/cache/useCacheWorker';
+import { useCacheWorker } from '~/composables/viewer/useCacheWorker';
+import { useViewerProjectStore } from '~/composables/viewer/useViewerProjectStore';
+import { useViewerRefs } from '~/composables/viewer/useViewerStore';
 import { bufferToString } from '~/lib/shared/buffer';
 import { readFileContents } from '~/lib/shared/file';
 import type {
@@ -65,7 +65,7 @@ export function useViewerLibrary() {
   const dexie = useDexie();
   const worker = useCacheWorker();
   const { librarySettings, remoteProjectList } = useViewerRefs();
-  const $store = useProjectStore();
+  const $store = useViewerProjectStore();
 
   const cacheOperations = ref<CacheOperation[]>([]);
   const subscriptions: Subscription[] = [];

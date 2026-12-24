@@ -45,7 +45,7 @@ import { isNil } from 'ramda';
 import AddonMove from '~/components/editor/screens/content/addon/AddonMove.vue';
 import ChoiceImage from '~/components/editor/screens/content/choice/ChoiceImage.vue';
 import { useEditorStore } from '~/composables/editor/useEditorStore';
-import { useProjectStore } from '~/composables/project/useProjectStore';
+import { useProjectStore } from '~/composables/editor/useProjectStore';
 import { EntityType } from '~/lib/types/v2/base';
 import type { AddonObject } from '~/lib/types/v2/objects';
 import { ObjectType } from '~/lib/types/v2/objects/base';

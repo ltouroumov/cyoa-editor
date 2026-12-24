@@ -27,7 +27,7 @@
 </template>
 
 <script setup lang="ts">
-import { useProjectClipboard } from '~/composables/project/useProjectClipboard';
+import { useProjectClipboard } from '~/composables/editor/useProjectClipboard';
 import type { ClipboardItem } from '~/lib/types/v2/clipboard';
 
 const clipboardUtils = useProjectClipboard();

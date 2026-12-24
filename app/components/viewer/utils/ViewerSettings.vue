@@ -145,11 +145,9 @@
 import type { SelectChangeEvent } from 'primevue';
 import { append, clone, isEmpty, isNil, map, omit, prepend } from 'ramda';
 
-import {
-  DisplaySettingsPresets,
-  useSettingRefs,
-} from '~/composables/store/settings';
+import { useSettingRefs } from '~/composables/viewer/useSettingStore';
 import { useViewerLibrary } from '~/composables/viewer/useViewerLibrary';
+import { DisplaySettingsPresets } from '~/lib/viewer/displaySettings';
 
 const { projectList, librarySettings } = useViewerLibrary();
 const {

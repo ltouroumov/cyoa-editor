@@ -2,7 +2,7 @@ import { reject } from 'ramda';
 import { match } from 'ts-pattern';
 
 import { useEditorStore } from '~/composables/editor/useEditorStore';
-import { useProjectStore } from '~/composables/project/useProjectStore';
+import { useProjectStore } from '~/composables/editor/useProjectStore';
 import { createId } from '~/lib/types/v2/id';
 import type {
   AddonObject,

@@ -63,7 +63,7 @@ import { clone, includes, isEmpty, isNotEmpty, length, toLower } from 'ramda';
 
 import { buildStackFromObjectId } from '~/components/editor/screens/useScreenDispatch';
 import { useEditorStore } from '~/composables/editor/useEditorStore';
-import { useProjectStore } from '~/composables/project/useProjectStore';
+import { useProjectStore } from '~/composables/editor/useProjectStore';
 import type { ObjectType } from '~/lib/types/v2/objects/base';
 
 const editorStore = useEditorStore();

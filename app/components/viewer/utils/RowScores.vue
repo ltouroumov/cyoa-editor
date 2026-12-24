@@ -13,10 +13,10 @@
 <script setup lang="ts">
 import { join, map, toPairs } from 'ramda';
 
-import { useProjectStore } from '~/composables/store/project';
 import type { ScoreAcc } from '~/composables/viewer/usePoints';
+import { useViewerProjectStore } from '~/composables/viewer/useViewerProjectStore';
 
-const store = useProjectStore();
+const store = useViewerProjectStore();
 
 const props = defineProps<{
   scores: Record<string, ScoreAcc>;

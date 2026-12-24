@@ -67,12 +67,12 @@
 <script setup lang="ts">
 import ProjectMenu from '~/components/viewer/ProjectMenu.vue';
 import ViewerSettings from '~/components/viewer/utils/ViewerSettings.vue';
-import { useProjectRefs } from '~/composables/store/project';
-import { useViewerRefs } from '~/composables/store/viewer';
 import { useViewerLibrary } from '~/composables/viewer/useViewerLibrary';
+import { useViewerProjectRefs } from '~/composables/viewer/useViewerProjectStore';
+import { useViewerRefs } from '~/composables/viewer/useViewerStore';
 
 const { isProjectMenuVisible } = useViewerRefs();
-const { store } = useProjectRefs();
+const { store } = useViewerProjectRefs();
 const { librarySettings } = useViewerLibrary();
 </script>
 

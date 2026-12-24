@@ -2,7 +2,7 @@ import { defineStore, storeToRefs } from 'pinia';
 import * as R from 'ramda';
 import { computed } from 'vue';
 
-import { useProjectStore } from '~/composables/store/project';
+import { useViewerProjectStore } from '~/composables/viewer/useViewerProjectStore';
 import type { PointType, ProjectObj, Score } from '~/lib/types/v1';
 import type { Selections } from '~/lib/types/viewer/selection';
 import { buildConditions } from '~/lib/viewer/conditions';
@@ -17,7 +17,7 @@ type ScoreRes = { id: string } & ScoreAcc;
 // A store so that the totals are computed once and shared: every choice, score
 // and requirement reads them.
 const usePointsStore = defineStore('points', () => {
-  const store = useProjectStore();
+  const store = useViewerProjectStore();
 
   const startingSums = (): Record<string, number> =>
     R.pipe(

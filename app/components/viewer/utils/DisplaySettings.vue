@@ -160,7 +160,7 @@
 </template>
 
 <script setup lang="ts">
-import { useSettingRefs } from '~/composables/store/settings';
+import { useSettingRefs } from '~/composables/viewer/useSettingStore';
 
 const { displaySettings } = useSettingRefs();
 </script>

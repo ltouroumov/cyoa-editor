@@ -13,8 +13,11 @@ import {
 } from 'ramda';
 import { computed } from 'vue';
 
-import { useProjectRefs, useProjectStore } from '~/composables/store/project';
 import { type ScoreAcc, usePoints } from '~/composables/viewer/usePoints';
+import {
+  useViewerProjectRefs,
+  useViewerProjectStore,
+} from '~/composables/viewer/useViewerProjectStore';
 import type { ObjAddon, ProjectObj, ProjectRow } from '~/lib/types/v1';
 import type { IndexMapT, Selections } from '~/lib/types/viewer/selection';
 import { buildConditions } from '~/lib/viewer/conditions';
@@ -32,8 +35,8 @@ export type PackRow = {
 };
 
 export function useBackpack() {
-  const { getObject, getObjectRow, getRow } = useProjectStore();
-  const { selected, selectedIds, backpack, indexMap } = useProjectRefs();
+  const { getObject, getObjectRow, getRow } = useViewerProjectStore();
+  const { selected, selectedIds, backpack, indexMap } = useViewerProjectRefs();
   const { points, computePointsForSelection } = usePoints();
 
   const packRows = computed(() => {

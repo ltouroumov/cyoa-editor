@@ -18,7 +18,10 @@
 </template>
 
 <script setup lang="ts">
-import { useViewerRefs, useViewerStore } from '~/composables/store/viewer';
+import {
+  useViewerRefs,
+  useViewerStore,
+} from '~/composables/viewer/useViewerStore';
 
 const { toggleNotes } = useViewerStore();
 const { isNotesVisible } = useViewerRefs();

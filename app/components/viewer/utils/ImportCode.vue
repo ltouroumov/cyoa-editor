@@ -21,13 +21,16 @@ import { useToast } from 'primevue/usetoast';
 import { isNotEmpty } from 'ramda';
 import { ref } from 'vue';
 
-import { useProjectRefs, useProjectStore } from '~/composables/store/project';
 import { useBackpackImport } from '~/composables/viewer/useBackpackImport';
+import {
+  useViewerProjectRefs,
+  useViewerProjectStore,
+} from '~/composables/viewer/useViewerProjectStore';
 
 const $confirm = useConfirm();
 const $toast = useToast();
-const { selected, buildNotes } = useProjectRefs();
-const { setSelected } = useProjectStore();
+const { selected, buildNotes } = useViewerProjectRefs();
+const { setSelected } = useViewerProjectStore();
 const { readImportCode: parseImportCode } = useBackpackImport();
 const importCode = ref<string>();
 

@@ -2,7 +2,10 @@ import { map } from 'ramda';
 import { Subject } from 'rxjs';
 import { match } from 'ts-pattern';
 
-import { useProjectRefs, useProjectStore } from '~/composables/store/project';
+import {
+  useViewerProjectRefs,
+  useViewerProjectStore,
+} from '~/composables/viewer/useViewerProjectStore';
 import { sleep } from '~/lib/shared/sleep';
 import type { ObjAddon, ProjectObj, ProjectRow } from '~/lib/types/v1';
 import type {
@@ -12,8 +15,8 @@ import type {
 import SearchWorker from '~/lib/viewer/search/worker?worker';
 
 export function useSearch() {
-  const { getRow, getObject, getObjectAddon } = useProjectStore();
-  const { project } = useProjectRefs();
+  const { getRow, getObject, getObjectAddon } = useViewerProjectStore();
+  const { project } = useViewerProjectRefs();
   const searchText = ref<string>('');
   const searchResults = ref<SearchResult[]>([]);
   const searchResultCount = ref<number>(0);

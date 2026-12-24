@@ -63,13 +63,13 @@ import { useToast } from 'primevue/usetoast';
 import { isNotNil } from 'ramda';
 
 import ViewScoreStatus from '~/components/viewer/ViewScoreStatus.vue';
-import { useProjectRefs } from '~/composables/store/project';
-import { useViewerStore } from '~/composables/store/viewer';
 import { useBuildLibrary } from '~/composables/viewer/useBuildLibrary';
+import { useViewerProjectRefs } from '~/composables/viewer/useViewerProjectStore';
+import { useViewerStore } from '~/composables/viewer/useViewerStore';
 
 const { toggleBackpack, toggleSearch, toggleProjectMenu, toggleNotes } =
   useViewerStore();
-const { buildData, buildModified } = useProjectRefs();
+const { buildData, buildModified } = useViewerProjectRefs();
 const $lib = useBuildLibrary();
 const $confirm = useConfirm();
 const $toast = useToast();

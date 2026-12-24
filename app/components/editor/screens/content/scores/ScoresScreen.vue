@@ -32,7 +32,7 @@ import { last, prop } from 'ramda';
 
 import ScoreCard from '~/components/editor/screens/content/scores/ScoreCard.vue';
 import { useEditorStore } from '~/composables/editor/useEditorStore';
-import { useProjectStore } from '~/composables/project/useProjectStore';
+import { useProjectStore } from '~/composables/editor/useProjectStore';
 import type { ProjectScore } from '~/lib/types/v2/score';
 
 const editorStore = useEditorStore();

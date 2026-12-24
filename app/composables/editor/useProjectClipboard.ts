@@ -1,6 +1,6 @@
 import { clone, isNil } from 'ramda';
 
-import { useProjectStore } from '~/composables/project/useProjectStore';
+import { useProjectStore } from '~/composables/editor/useProjectStore';
 import { EntityType } from '~/lib/types/v2/base';
 import { createId } from '~/lib/types/v2/id';
 

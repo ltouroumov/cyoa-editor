@@ -3,7 +3,7 @@ import { has, isEmpty, isNil, last } from 'ramda';
 
 import BlankScreen from '~/components/editor/screens/BlankScreen.vue';
 import { useEditorStore } from '~/composables/editor/useEditorStore';
-import { useProjectStore } from '~/composables/project/useProjectStore';
+import { useProjectStore } from '~/composables/editor/useProjectStore';
 import { mapWithIndex } from '~/lib/shared/mapWithIndex';
 import { ObjectType } from '~/lib/types/v2/objects/base';
 

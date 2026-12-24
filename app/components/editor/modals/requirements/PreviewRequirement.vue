@@ -63,7 +63,7 @@
 <script setup lang="ts">
 import { find, isNotEmpty, isNotNil } from 'ramda';
 
-import { useProjectStore } from '~/composables/project/useProjectStore';
+import { useProjectStore } from '~/composables/editor/useProjectStore';
 import { ConditionTypes } from '~/lib/editor/const';
 import { ObjectType } from '~/lib/types/v2/objects/base';
 import type {
