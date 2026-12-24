@@ -31,7 +31,7 @@ yarn test && yarn check && yarn build
 yarn lint
 ```
 
-Expected: tests, type check and build succeed. Lint reports no new problems. The baseline today is 3 errors and 40 warnings; Task 1 records the new numbers.
+Expected: tests, type check and build succeed. Lint reports no new problems. The baseline after Task 1 is 3 errors and 39 warnings (3 and 40 before it).
 
 ## Review Focus
 

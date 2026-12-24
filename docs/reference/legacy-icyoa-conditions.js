@@ -1,3 +1,6 @@
+// Reference only: copied from the legacy ICYOA viewer/editor that this project
+// replaces. It is not part of the app and is not linted or built.
+
 // FROM: https://github.com/ltouroumov/intcyoacreator/blob/main/src/stores/main.js
 // Reference requirements evaluation for the v1 (MeanDelay) format
 // Here be Dragons

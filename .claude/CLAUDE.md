@@ -155,6 +155,14 @@ Supports remote project lists via the `remote` field for fetching additional pro
 
 Import logic handles format detection in `app/composables/project/import.ts`. When working on the viewer, use V1 format exclusively.
 
+## Code layout rules
+
+- Logic goes in `app/lib`; composables and stores only wrap it.
+- Viewer code (`lib/viewer`, `composables/viewer`, `components/viewer`) and editor code (the `editor` counterparts) never import from each other.
+- `lib/shared` imports from neither side.
+- `lib/types` may be imported by anyone; `lib` never imports from `composables`.
+- `lib/import` is the only place that knows both V1 and V2.
+
 ## Linting and Code Style
 
 ESLint configuration (`eslint.config.mjs`) enforces:
