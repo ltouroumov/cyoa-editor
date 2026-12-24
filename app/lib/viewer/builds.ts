@@ -1,6 +1,8 @@
+import * as R from 'ramda';
 import { chain, groupBy, head, map, prop, toPairs } from 'ramda';
 
 import type {
+  SavedBuildData,
   SavedBuildGroup,
   SavedBuildItem,
   SavedBuildProject,
@@ -60,3 +62,30 @@ export const getSelectedItems = (
     }
   }, backpack);
 };
+
+export const selectionsFromBuild = (build: SavedBuildData): Selections =>
+  build.selected ??
+  R.reduceRight(
+    (item: SavedBuildItem, acc: Selections) =>
+      R.assoc(item.objId, item.count, acc),
+    {},
+    R.chain(R.prop('items'), build.groups),
+  );
+
+export const createBuildBackup = (
+  builds: SavedBuildData[],
+  exportedAt: Date,
+) => ({
+  version: 1 as const,
+  exportedAt: exportedAt.toISOString(),
+  builds,
+});
+
+/** An imported build replaces a saved one only when it is newer. */
+export const shouldReplaceBuild = (
+  existing: SavedBuildData | undefined,
+  incoming: SavedBuildData,
+): boolean =>
+  !existing ||
+  new Date(incoming.updatedAt).getTime() >
+    new Date(existing.updatedAt).getTime();

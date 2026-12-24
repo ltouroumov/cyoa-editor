@@ -6,12 +6,15 @@ import {
   useViewerProjectRefs,
   useViewerProjectStore,
 } from '~/composables/viewer/useViewerProjectStore';
-import type {
-  SavedBuildData,
-  SavedBuildItem,
-} from '~/lib/shared/tables/viewer_builds';
-import type { Selections } from '~/lib/types/viewer/selection';
-import { getProjectInfo, getSelectedItems } from '~/lib/viewer/builds';
+import { downloadBlob } from '~/lib/shared/download';
+import type { SavedBuildData } from '~/lib/shared/tables/viewer_builds';
+import {
+  createBuildBackup,
+  getProjectInfo,
+  getSelectedItems,
+  selectionsFromBuild,
+  shouldReplaceBuild,
+} from '~/lib/viewer/builds';
 
 type UpdateBuildOptions = Partial<Omit<SavedBuildData, 'id'>> & {
   $choices?: boolean;
@@ -87,17 +90,7 @@ export function useBuildLibrary() {
   };
 
   const loadBuild = (build: SavedBuildData) => {
-    if (build.selected) {
-      setSelected(build.selected, true, true);
-    } else {
-      const selections: Selections = R.reduceRight(
-        (sel: SavedBuildItem, acc: Selections) =>
-          R.assoc(sel.objId, sel.count, acc),
-        {},
-        R.chain(R.prop('items'), build.groups),
-      );
-      setSelected(selections, true, true);
-    }
+    setSelected(selectionsFromBuild(build), true, true);
 
     $store.buildNotes.value = build.notes ?? {};
     $store.buildData.value = build;
@@ -106,24 +99,12 @@ export function useBuildLibrary() {
 
   const exportBuilds = async () => {
     const allBuilds = await db.viewer_builds.toArray();
-    const envelope = {
-      version: 1,
-      exportedAt: new Date().toISOString(),
-      builds: allBuilds,
-    };
-    const json = JSON.stringify(envelope);
-    const blob = new Blob([json], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-
+    const json = JSON.stringify(createBuildBackup(allBuilds, new Date()));
     const date = new Date().toISOString().slice(0, 10);
-    const link = document.createElement('a');
-    link.style.display = 'none';
-    link.download = `cyoa-builds-backup-${date}.json`;
-    link.href = url;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    URL.revokeObjectURL(url);
+    downloadBlob(
+      new Blob([json], { type: 'application/json' }),
+      `cyoa-builds-backup-${date}.json`,
+    );
   };
 
   const importBuilds = async (
@@ -138,18 +119,11 @@ export function useBuildLibrary() {
       build.updatedAt = new Date(build.updatedAt);
 
       const existing = await db.viewer_builds.get(build.id);
-      if (existing) {
-        const existingUpdated = new Date(existing.updatedAt).getTime();
-        const importedUpdated = build.updatedAt.getTime();
-        if (importedUpdated > existingUpdated) {
-          await db.viewer_builds.put(build);
-          imported++;
-        } else {
-          skipped++;
-        }
-      } else {
+      if (shouldReplaceBuild(existing, build)) {
         await db.viewer_builds.put(build);
         imported++;
+      } else {
+        skipped++;
       }
     }
 
