@@ -22,12 +22,12 @@
 </template>
 
 <script setup lang="ts">
+import { useProjectStore } from '~/composables/editor/useProjectStore';
 import type {
   ConditionTerm,
   IsNotSelectedCondition,
-} from '~/composables/project/types/v2/condition';
-import { ObjectType } from '~/composables/project/types/v2/objects/base';
-import { useProjectStore } from '~/composables/project/useProjectStore';
+} from '~/lib/types/v2/condition';
+import { ObjectType } from '~/lib/types/v2/objects/base';
 
 const $project = useProjectStore();
 

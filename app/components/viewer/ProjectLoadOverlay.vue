@@ -20,16 +20,23 @@
 import * as R from 'ramda';
 import { isEmpty, isNotNil, map, reverse, sortBy, sum } from 'ramda';
 
-import { useProjectRefs, useProjectStore } from '~/composables/store/project';
-import { useSettingRefs, useSettingStore } from '~/composables/store/settings';
-import { sleep } from '~/composables/utils/sleep';
-import type { ViewerProject } from '~/composables/viewer/types';
+import {
+  useSettingRefs,
+  useSettingStore,
+} from '~/composables/viewer/useSettingStore';
 import { useViewerLibrary } from '~/composables/viewer/useViewerLibrary';
+import {
+  useViewerProjectRefs,
+  useViewerProjectStore,
+} from '~/composables/viewer/useViewerProjectStore';
+import { bufferToString } from '~/lib/shared/buffer';
+import { sleep } from '~/lib/shared/sleep';
+import type { ViewerProject } from '~/lib/types/viewer/library';
 
-const { store } = useProjectRefs();
+const { store } = useViewerProjectRefs();
 const config = useRuntimeConfig();
 const { projectList, librarySettings } = useViewerLibrary();
-const { loadProject } = useProjectStore();
+const { loadProject } = useViewerProjectStore();
 const { hasPreference } = useSettingStore();
 const { loadProjectOnStartup } = useSettingRefs();
 

@@ -5,8 +5,8 @@
 </template>
 
 <script setup lang="ts">
-import type { ProjectImage } from '~/composables/project/types/v2/media';
-import { useProjectStore } from '~/composables/project/useProjectStore';
+import { useProjectStore } from '~/composables/editor/useProjectStore';
+import type { ProjectImage } from '~/lib/types/v2/media';
 
 const projectStore = useProjectStore();
 const props = defineProps<{

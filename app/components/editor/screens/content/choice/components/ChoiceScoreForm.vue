@@ -86,18 +86,15 @@ import {
 } from 'ramda';
 
 import IconButton from '~/components/utils/IconButton.vue';
-import { ScoreTypes } from '~/composables/editor/const';
-import { createId } from '~/composables/project/types/v2/id';
-import type { ChoiceObject } from '~/composables/project/types/v2/objects';
+import { useProjectStore } from '~/composables/editor/useProjectStore';
+import { ScoreTypes } from '~/lib/editor/const';
+import { createId } from '~/lib/types/v2/id';
+import type { ChoiceObject } from '~/lib/types/v2/objects';
 import {
   ComponentType,
   type ScoresComponent,
-} from '~/composables/project/types/v2/objects/components/choice';
-import {
-  type ObjectScore,
-  ScoreType,
-} from '~/composables/project/types/v2/score';
-import { useProjectStore } from '~/composables/project/useProjectStore';
+} from '~/lib/types/v2/objects/components/choice';
+import { type ObjectScore, ScoreType } from '~/lib/types/v2/score';
 
 const LazyEditScoreModal = defineAsyncComponent(
   () => import('~/components/editor/modals/EditScoreModal.vue'),

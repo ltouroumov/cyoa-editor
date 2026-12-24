@@ -63,13 +63,13 @@
 <script setup lang="ts">
 import { find, isNotEmpty, isNotNil } from 'ramda';
 
-import { ConditionTypes } from '~/composables/editor/const';
-import { ObjectType } from '~/composables/project/types/v2/objects/base';
+import { useProjectStore } from '~/composables/editor/useProjectStore';
+import { ConditionTypes } from '~/lib/editor/const';
+import { ObjectType } from '~/lib/types/v2/objects/base';
 import type {
   ConditionType,
   ObjectCondition,
-} from '~/composables/project/types/v2/objects/components/condition';
-import { useProjectStore } from '~/composables/project/useProjectStore';
+} from '~/lib/types/v2/objects/components/condition';
 
 const projectStore = useProjectStore();
 

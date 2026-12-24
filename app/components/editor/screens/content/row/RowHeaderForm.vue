@@ -64,7 +64,7 @@
 import { isNil } from 'ramda';
 
 import RowImage from '~/components/editor/screens/content/row/RowImage.vue';
-import type { RowObject } from '~/composables/project/types/v2/objects';
+import type { RowObject } from '~/lib/types/v2/objects';
 
 const row = defineModel<RowObject>({ required: true });
 </script>

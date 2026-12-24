@@ -8,9 +8,9 @@
 import { isNotNil, join, map } from 'ramda';
 import { P, match } from 'ts-pattern';
 
-import type { ConditionTerm } from '~/composables/project/types/v2/condition';
-import { ObjectType } from '~/composables/project/types/v2/objects/base';
-import { useProjectStore } from '~/composables/project/useProjectStore';
+import { useProjectStore } from '~/composables/editor/useProjectStore';
+import type { ConditionTerm } from '~/lib/types/v2/condition';
+import { ObjectType } from '~/lib/types/v2/objects/base';
 
 const projectStore = useProjectStore();
 

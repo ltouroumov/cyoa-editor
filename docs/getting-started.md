@@ -88,7 +88,8 @@ yarn dev
 cyoa-editor/
 ├── app/                    # Application source code
 │   ├── components/         # Vue components (viewer/, editor/, utils/)
-│   ├── composables/        # Business logic and state
+│   ├── lib/                # Plain TypeScript logic (viewer/, editor/, shared/, ...)
+│   ├── composables/        # Stores and composables wrapping lib
 │   ├── pages/              # Route pages (index, editor)
 │   ├── assets/             # CSS and static assets
 │   └── plugins/            # Nuxt plugins

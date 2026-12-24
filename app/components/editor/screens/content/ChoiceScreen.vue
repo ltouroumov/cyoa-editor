@@ -75,8 +75,8 @@ import { filter, includes, isEmpty, toLower } from 'ramda';
 
 import ChoiceComponentsForm from '~/components/editor/screens/content/choice/ChoiceComponentsForm.vue';
 import { useDraftObject } from '~/composables/editor/draft/useDraftObject';
-import { ObjectType } from '~/composables/project/types/v2/objects/base';
-import { useProjectStore } from '~/composables/project/useProjectStore';
+import { useProjectStore } from '~/composables/editor/useProjectStore';
+import { ObjectType } from '~/lib/types/v2/objects/base';
 
 const projectStore = useProjectStore();
 const props = defineProps<{

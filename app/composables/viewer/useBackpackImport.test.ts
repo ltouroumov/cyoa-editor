@@ -1,0 +1,31 @@
+import { describe, expect, it, vi } from 'vitest';
+
+import { useBackpackImport } from '~/composables/viewer/useBackpackImport';
+
+describe('useBackpackImport', () => {
+  vi.spyOn(console, 'log').mockImplementation(() => {});
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  const read = (code: string) => useBackpackImport().readImportCode(code);
+
+  it('reads legacy codes, ignoring stray separators', () => {
+    expect(read(',a,b/ON#3,')).toEqual({
+      selections: { a: 1, b: 3 },
+      notes: undefined,
+    });
+  });
+
+  it('reads new codes', () => {
+    expect(read('a;b:2')).toEqual({
+      selections: { a: 1, b: 2 },
+      notes: undefined,
+    });
+  });
+
+  it('reads nothing from a blank code', () => {
+    expect(read('   ')).toBeNull();
+  });
+
+  it('keeps the choices when the notes are damaged', () => {
+    expect(read('a;notes=%%%')?.selections).toEqual({ a: 1 });
+  });
+});

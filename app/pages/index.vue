@@ -11,11 +11,11 @@
 <script setup lang="ts">
 import { definePageMeta } from '#imports';
 import ProjectViewWrapper from '~/components/viewer/ProjectViewWrapper.vue';
-import { useProjectRefs } from '~/composables/store/project';
-import { useSettingRefs } from '~/composables/store/settings';
+import { useSettingRefs } from '~/composables/viewer/useSettingStore';
 import { setupLibrary } from '~/composables/viewer/useViewerLibrary';
+import { useViewerProjectRefs } from '~/composables/viewer/useViewerProjectStore';
 
-const { store, buildModified } = useProjectRefs();
+const { store, buildModified } = useViewerProjectRefs();
 const { lightThemeUI } = useSettingRefs();
 
 definePageMeta({

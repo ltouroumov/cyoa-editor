@@ -1,16 +1,10 @@
 import { reject } from 'ramda';
-import { match } from 'ts-pattern';
 
 import { useEditorStore } from '~/composables/editor/useEditorStore';
-import { createId } from '~/composables/project/types/v2/id';
-import type {
-  AddonObject,
-  ChoiceObject,
-  PageObject,
-  RowObject,
-} from '~/composables/project/types/v2/objects';
-import { ObjectType } from '~/composables/project/types/v2/objects/base';
-import { useProjectStore } from '~/composables/project/useProjectStore';
+import { useProjectStore } from '~/composables/editor/useProjectStore';
+import { createObject, insertChild } from '~/lib/editor/tree';
+import { createId } from '~/lib/types/v2/id';
+import type { ObjectType } from '~/lib/types/v2/objects/base';
 
 export function useProjectWriter() {
   const editorStore = useEditorStore();
@@ -18,56 +12,13 @@ export function useProjectWriter() {
 
   function addObject(type: ObjectType, parentId: string) {
     const objectId = createId(type);
-    match(type)
-      .with(ObjectType.page, () => {
-        projectStore.objects.set(objectId, {
-          id: objectId,
-          type,
-          name: 'New Page',
-        } as PageObject);
-        addChild(parentId, objectId);
-      })
-      .with(ObjectType.row, () => {
-        projectStore.objects.set(objectId, {
-          id: objectId,
-          type,
-          name: 'New Row',
-          layout: {
-            itemAlign: 'left',
-            itemWidth: 4,
-          },
-          requirements: {},
-        } as RowObject);
-        addChild(parentId, objectId);
-      })
-      .with(ObjectType.choice, () => {
-        projectStore.objects.set(objectId, {
-          id: objectId,
-          type,
-          name: 'New Choice',
-          header: {},
-          components: {},
-        } as ChoiceObject);
-        addChild(parentId, objectId);
-      })
-      .with(ObjectType.addon, () => {
-        projectStore.objects.set(objectId, {
-          id: objectId,
-          type,
-          name: 'New Addon',
-          header: {},
-          components: {},
-        } as AddonObject);
-        addChild(parentId, objectId);
-      })
-      .exhaustive();
-
+    projectStore.objects.set(objectId, createObject(type, objectId));
+    addChild(parentId, objectId);
     projectStore.markDirty();
   }
 
   function addChild(parentId: string, childId: string) {
-    const childObjects = projectStore.children.get(parentId) ?? [];
-    childObjects.push({ id: childId });
+    insertChild(projectStore.children, parentId, childId);
     projectStore.markDirty();
   }
 

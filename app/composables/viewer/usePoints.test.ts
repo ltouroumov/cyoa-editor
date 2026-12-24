@@ -2,9 +2,9 @@ import { createPinia, setActivePinia } from 'pinia';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ref, shallowRef } from 'vue';
 
-import type { ProjectFile, ProjectStore } from '~/composables/project/types/v1';
-import { useProjectStore } from '~/composables/store/project';
 import { usePoints } from '~/composables/viewer/usePoints';
+import { useViewerProjectStore } from '~/composables/viewer/useViewerProjectStore';
+import type { ProjectFile, ProjectStore } from '~/lib/types/v1';
 
 // The project store relies on Nuxt auto-imports.
 vi.stubGlobal('ref', ref);
@@ -39,7 +39,7 @@ const project = {
 describe('usePoints', () => {
   beforeEach(() => {
     setActivePinia(createPinia());
-    useProjectStore().store = {
+    useViewerProjectStore().store = {
       status: 'loaded',
       file: project,
     } as ProjectStore;
@@ -48,7 +48,7 @@ describe('usePoints', () => {
   // Every choice, score and requirement calls usePoints(), so a computation per
   // caller makes a single toggle cost (components × selections).
   it('computes the totals once, however many callers read them', () => {
-    const store = useProjectStore();
+    const store = useViewerProjectStore();
     const callers = [usePoints(), usePoints(), usePoints()];
     store.selected = { a: 1 };
 
@@ -60,7 +60,7 @@ describe('usePoints', () => {
   });
 
   it('follows selection changes', () => {
-    const store = useProjectStore();
+    const store = useViewerProjectStore();
     const { points } = usePoints();
 
     expect(points.value).toEqual({ p: 10 });

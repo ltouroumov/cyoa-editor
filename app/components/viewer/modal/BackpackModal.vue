@@ -94,13 +94,16 @@
 </template>
 
 <script setup lang="ts">
-import BackpackView from '~/components/viewer/utils/BackpackView.vue';
-import ExportCode from '~/components/viewer/utils/ExportCode.vue';
-import ImportCode from '~/components/viewer/utils/ImportCode.vue';
-import { useSettingRefs, useSettingStore } from '~/composables/store/settings';
-import { useViewerRefs } from '~/composables/store/viewer';
+import BackpackView from '~/components/viewer/backpack/BackpackView.vue';
+import ExportCode from '~/components/viewer/backpack/ExportCode.vue';
+import ImportCode from '~/components/viewer/backpack/ImportCode.vue';
 import { useBackpackExport } from '~/composables/viewer/useBackpackExport';
 import { useBackpackRender } from '~/composables/viewer/useBackpackRender';
+import {
+  useSettingRefs,
+  useSettingStore,
+} from '~/composables/viewer/useSettingStore';
+import { useViewerRefs } from '~/composables/viewer/useViewerStore';
 
 const { resolveDisplaySettings } = useSettingStore();
 const { isBackpackVisible } = useViewerRefs();

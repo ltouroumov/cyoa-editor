@@ -1,9 +1,9 @@
 import { assoc, dissoc, filter, has, startsWith, values, where } from 'ramda';
 
-import { useProjectRefs } from '~/composables/store/project';
+import { useViewerProjectRefs } from '~/composables/viewer/useViewerProjectStore';
 
 export function useBuildNotes() {
-  const { buildNotes } = useProjectRefs();
+  const { buildNotes } = useViewerProjectRefs();
 
   const hasNote = (noteId: string): boolean => {
     return has(noteId, buildNotes.value);

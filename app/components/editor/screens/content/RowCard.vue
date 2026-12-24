@@ -53,12 +53,12 @@ import { isNil } from 'ramda';
 import ChoiceImage from '~/components/editor/screens/content/choice/ChoiceImage.vue';
 import RowMove from '~/components/editor/screens/content/row/RowMove.vue';
 import { useEditorStore } from '~/composables/editor/useEditorStore';
+import { useProjectClipboard } from '~/composables/editor/useProjectClipboard';
+import { useProjectStore } from '~/composables/editor/useProjectStore';
 import { useProjectWriter } from '~/composables/editor/useProjectWriter';
-import { EntityType } from '~/composables/project/types/v2/base';
-import type { RowObject } from '~/composables/project/types/v2/objects';
-import { ObjectType } from '~/composables/project/types/v2/objects/base';
-import { useProjectClipboard } from '~/composables/project/useProjectClipboard';
-import { useProjectStore } from '~/composables/project/useProjectStore';
+import { EntityType } from '~/lib/types/v2/base';
+import type { RowObject } from '~/lib/types/v2/objects';
+import { ObjectType } from '~/lib/types/v2/objects/base';
 
 const $confirm = useConfirm();
 

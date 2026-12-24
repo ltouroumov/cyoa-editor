@@ -113,17 +113,22 @@ import { isEmpty, isNotEmpty, isNotNil, length } from 'ramda';
 import StyleObj from './style/StyleObj.vue';
 
 import ProjectObjMulti from '~/components/viewer/ProjectObjMulti.vue';
-import { ObjectHeights, getSizeClasses } from '~/components/viewer/style/sizes';
 import ViewScores from '~/components/viewer/ViewScores.vue';
-import type { ProjectObj, ProjectRow } from '~/composables/project/types/v1';
-import { useProjectStore } from '~/composables/store/project';
-import type { DisplaySettings } from '~/composables/store/settings';
-import { useViewerStore } from '~/composables/store/viewer';
-import { formatText } from '~/composables/text';
-import { ViewContext } from '~/composables/viewer';
-import { resolveReqFilterVisible } from '~/composables/viewer/reqFilterVisible';
-import { resolveObjectWidth } from '~/composables/viewer/rowLayout';
 import { useObject } from '~/composables/viewer/useObject';
+import { useViewerProjectStore } from '~/composables/viewer/useViewerProjectStore';
+import { useViewerStore } from '~/composables/viewer/useViewerStore';
+import type { ProjectObj, ProjectRow } from '~/lib/types/v1';
+import {
+  hasDetails,
+  objectBackgroundColor,
+  objectHeightClass,
+  objectTemplateClass,
+} from '~/lib/viewer/choiceView';
+import type { DisplaySettings } from '~/lib/viewer/displaySettings';
+import { resolveReqFilterVisible } from '~/lib/viewer/layout/reqFilterVisible';
+import { getSizeClasses } from '~/lib/viewer/layout/sizes';
+import { formatText } from '~/lib/viewer/text';
+import { ViewContext } from '~/lib/viewer/viewContext';
 
 const LazyViewAddon = defineAsyncComponent(() => import('./ViewAddon.vue'));
 
@@ -150,24 +155,14 @@ const objClass = computed(() => {
   if ($props.forceWidth) return [$props.forceWidth];
   return getSizeClasses($props.obj, $props.row, $props.width);
 });
-const objHeightClass = computed(() => {
-  if ($props.allowOverflow) return null;
-  if ($props.display?.showObjectOverflow) return null;
-
-  let objectSize = resolveObjectWidth($props.obj, {
-    ...$props.row,
-    objectWidth: $props.forceWidth ?? $props.row.objectWidth,
-  });
-  if ($props.width) {
-    objectSize = $props.width;
-  }
-
-  if (objectSize in ObjectHeights) {
-    return ObjectHeights[objectSize];
-  } else {
-    return 'mh-3';
-  }
-});
+const objHeightClass = computed(() =>
+  objectHeightClass($props.obj, $props.row, {
+    width: $props.width,
+    forceWidth: $props.forceWidth,
+    allowOverflow: $props.allowOverflow,
+    showObjectOverflow: $props.display?.showObjectOverflow,
+  }),
+);
 const objHideOverflow = computed(() => {
   if ($props.allowOverflow) return false;
   if ($props.display?.showObjectOverflow) return false;
@@ -179,40 +174,15 @@ const objShowAddons = computed(() => {
   return false;
 });
 
-const objTemplateClass = computed(() => {
-  // Allow to override the template
-  // Used in the search results since the object view is always single-column
-  switch ($props.template ?? $props.obj.template) {
-    case '1':
-      return 'obj-template-top';
-    case '2':
-      return 'obj-template-left';
-    case '3':
-      return 'obj-template-right';
-  }
+// Allow to override the template
+// Used in the search results since the object view is always single-column
+const objTemplateClass = computed(() =>
+  objectTemplateClass($props.template ?? $props.obj.template),
+);
 
-  return 'obj-template-top';
-});
-
-const objBgColor = computed(() => {
-  if ($props.obj.isPrivateStyling) {
-    if ($props.obj.styling?.objectBgColorIsOn) {
-      return $props.obj.styling.objectBgColor;
-    } else {
-      return 'transparent';
-    }
-  } else if ($props.row.styling?.objectBgColorIsOn) {
-    return $props.row.styling.objectBgColor;
-  } else if (isNotNil(store.project)) {
-    if (store.project.data.styling.objectBgColorIsOn) {
-      return store.project.data.styling.objectBgColor;
-    } else {
-      return 'transparent';
-    }
-  } else {
-    return 'transparent';
-  }
-});
+const objBgColor = computed(() =>
+  objectBackgroundColor($props.obj, $props.row, store.project?.data.styling),
+);
 
 const objContentRef = useTemplateRef('objContentRef');
 const objContentSize = useElementSize(objContentRef);
@@ -226,10 +196,10 @@ const hasOverflow = computed<boolean>(() => {
 });
 const showControls = computed<boolean>(() => {
   if ($props.display?.showObjectControls === 'always') {
-    return isNotEmpty($props.obj.text) || isNotEmpty($props.obj.addons);
+    return hasDetails($props.obj);
   } else if ($props.display?.showObjectControls === 'never') {
     return false;
-  } else if (isNotEmpty($props.obj.text) || isNotEmpty($props.obj.addons)) {
+  } else if (hasDetails($props.obj)) {
     // showObjectControls is 'auto'
     // Access these properties to trigger reactivity on changes
     const _ = [objContentSize.height.value, objContentSize.width.value];
@@ -264,7 +234,7 @@ const showParents = () => {
   viewerStore.showObjectDetails = { id: $props.obj.id, tab: 'parents' };
 };
 
-const store = useProjectStore();
+const store = useViewerProjectStore();
 
 const isEnabled = computed<boolean>(() => {
   // Whether the object is always enabled or disabled based on the viewObject

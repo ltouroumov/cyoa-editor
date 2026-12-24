@@ -72,9 +72,9 @@
 <script setup lang="ts">
 import { append, equals, indexOf, reject, swap, uniq } from 'ramda';
 
-import type { ChoiceObject } from '~/composables/project/types/v2/objects';
-import { StyleTarget } from '~/composables/project/types/v2/styles';
-import { useProjectStore } from '~/composables/project/useProjectStore';
+import { useProjectStore } from '~/composables/editor/useProjectStore';
+import type { ChoiceObject } from '~/lib/types/v2/objects';
+import { StyleTarget } from '~/lib/types/v2/styles';
 
 const projectStore = useProjectStore();
 const choice = defineModel<ChoiceObject>({ required: true });

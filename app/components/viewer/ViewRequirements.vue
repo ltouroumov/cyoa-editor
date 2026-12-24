@@ -25,7 +25,7 @@
 import { any } from 'ramda';
 
 import ViewRequirement from '~/components/viewer/ViewRequirement.vue';
-import type { ConditionTerm } from '~/composables/project/types/v1';
+import type { ConditionTerm } from '~/lib/types/v1';
 
 const $props = defineProps<{
   requireds: ConditionTerm[];

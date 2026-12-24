@@ -36,16 +36,16 @@ cyoa-editor/
 │   │   ├── viewer/               # Viewer mode components
 │   │   ├── editor/               # Editor mode components
 │   │   └── utils/                # Shared utility components
-│   ├── composables/              # Business logic and state
-│   │   ├── project/              # Project data model and types
-│   │   │   ├── types/v1/         # V1 format types (viewer)
-│   │   │   ├── types/v2/         # V2 format types (editor)
-│   │   │   ├── schema/           # Yup validation schemas
-│   │   │   └── import.ts         # Format detection and conversion
-│   │   ├── store/                # Pinia stores
-│   │   ├── viewer/               # Viewer-specific logic
-│   │   ├── editor/               # Editor-specific logic
-│   │   └── shared/               # Database tables, utilities
+│   ├── lib/                      # Plain TypeScript logic
+│   │   ├── viewer/               # Viewer logic (selection, points, library, ...)
+│   │   ├── editor/               # Editor logic (object tree, routing, ...)
+│   │   ├── import/               # V1 schema and V1 → V2 conversion
+│   │   ├── shared/               # Database tables, utilities
+│   │   └── types/                # v1/, v2/, viewer/, editor/
+│   ├── composables/              # Stores and composables wrapping lib
+│   │   ├── viewer/               # Viewer stores and composables
+│   │   ├── editor/               # Editor stores and composables
+│   │   └── shared/               # Dexie access
 │   ├── pages/                    # Route pages
 │   │   ├── index.vue             # Viewer (home page)
 │   │   ├── editor.vue            # Editor page
@@ -64,12 +64,22 @@ cyoa-editor/
 
 ### Pinia Stores
 
-| Store             | File                       | Purpose                     |
-| ----------------- | -------------------------- | --------------------------- |
-| `useProjectStore` | `store/project.ts`         | Project data, loading state |
-| `useViewerStore`  | `store/viewer.ts`          | Viewer UI state, modals     |
-| `useSettingStore` | `store/settings.ts`        | User preferences            |
-| `useEditorStore`  | `editor/useEditorStore.ts` | Editor mode state           |
+| Store                   | File                              | Purpose                        |
+| ----------------------- | --------------------------------- | ------------------------------ |
+| `useViewerProjectStore` | `viewer/useViewerProjectStore.ts` | Loaded V1 project, selections  |
+| `useViewerStore`        | `viewer/useViewerStore.ts`        | Viewer UI state, modals        |
+| `useSettingStore`       | `viewer/useSettingStore.ts`       | User preferences               |
+| `useProjectStore`       | `editor/useProjectStore.ts`       | V2 project being edited        |
+| `useEditorStore`        | `editor/useEditorStore.ts`        | Editor mode state              |
+
+Paths are relative to `app/composables/`.
+
+### Code layout rules
+
+- Logic goes in `app/lib`; composables and stores only wrap it.
+- Viewer and editor code never import from each other.
+- `lib/shared` imports from neither side; `lib` never imports from `composables`.
+- `lib/import` is the only place that knows both V1 and V2.
 
 ### Data Flow
 
@@ -80,7 +90,7 @@ graph TD
     B --> E[useViewerLibrary.projectList]
     D --> E
     E -->|displayed in| F[ProjectMenu.vue]
-    F -->|loadProject| G[useProjectStore]
+    F -->|loadProject| G[useViewerProjectStore]
     G -->|project.data| H[Viewer Components]
     H -->|save build| I[Dexie: viewer_builds]
 ```

@@ -13,7 +13,7 @@
 
 <script setup lang="ts">
 import { useEditorLibrary } from '~/composables/editor/useEditorLibrary';
-import { readFileContents } from '~/composables/utils';
+import { readFileContents } from '~/lib/shared/file';
 
 const { importProjectFile } = useEditorLibrary();
 

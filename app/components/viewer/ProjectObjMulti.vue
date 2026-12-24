@@ -69,8 +69,8 @@
 </template>
 
 <script setup lang="ts">
-import type { ProjectObj } from '~/composables/project/types/v1';
 import { useObject } from '~/composables/viewer/useObject';
+import type { ProjectObj } from '~/lib/types/v1';
 
 const $props = defineProps<{ obj: ProjectObj; canToggle?: boolean }>();
 const {

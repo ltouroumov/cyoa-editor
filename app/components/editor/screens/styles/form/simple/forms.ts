@@ -1,6 +1,6 @@
 import { isNotNil } from 'ramda';
 
-import { StyleTarget } from '~/composables/project/types/v2/styles';
+import { StyleTarget } from '~/lib/types/v2/styles';
 
 type FormFieldBase = { key: string; label: string; prop: string[] };
 export type FormField = FormFieldBase &

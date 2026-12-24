@@ -34,9 +34,10 @@
 import { assoc, chain, filter, has, isEmpty, isNotEmpty } from 'ramda';
 
 import RowNote from '~/components/viewer/notes/RowNote.vue';
-import RowScores from '~/components/viewer/utils/RowScores.vue';
-import { type PackRow, useBackpack } from '~/composables/viewer/useBackpack';
+import RowScores from '~/components/viewer/RowScores.vue';
+import { useBackpack } from '~/composables/viewer/useBackpack';
 import { useBuildNotes } from '~/composables/viewer/useBuildNotes';
+import type { PackRow } from '~/lib/types/viewer/backpack';
 
 const { buildNotes } = useBuildNotes();
 const { packRows } = useBackpack();

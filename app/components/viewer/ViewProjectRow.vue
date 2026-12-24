@@ -73,26 +73,26 @@
 import { isNotEmpty } from 'ramda';
 import { computed } from 'vue';
 
-import { getSizeClasses } from '~/components/viewer/style/sizes';
 import StyleRow from '~/components/viewer/style/StyleRow.vue';
 import CollectionLoader from '~/components/viewer/utils/CollectionLoader.vue';
-import { buildConditions } from '~/composables/conditions';
-import type { ProjectRow } from '~/composables/project/types/v1';
-import { useProjectRefs } from '~/composables/store/project';
-import type { DisplaySettings } from '~/composables/store/settings';
-import { formatText } from '~/composables/text';
+import { usePoints } from '~/composables/viewer/usePoints';
+import { useViewerProjectRefs } from '~/composables/viewer/useViewerProjectStore';
+import type { ProjectRow } from '~/lib/types/v1';
+import { buildConditions } from '~/lib/viewer/conditions';
+import type { DisplaySettings } from '~/lib/viewer/displaySettings';
 import {
   resolveObjectTemplate,
   rowJustifyClass,
-} from '~/composables/viewer/rowLayout';
-import { usePoints } from '~/composables/viewer/usePoints';
+} from '~/lib/viewer/layout/rowLayout';
+import { getSizeClasses } from '~/lib/viewer/layout/sizes';
+import { formatText } from '~/lib/viewer/text';
 
 const $props = defineProps<{
   row: ProjectRow;
   display?: DisplaySettings;
 }>();
 
-const { project, selectedIds } = useProjectRefs();
+const { project, selectedIds } = useViewerProjectRefs();
 const { points } = usePoints();
 
 const condition = computed(() => buildConditions($props.row));

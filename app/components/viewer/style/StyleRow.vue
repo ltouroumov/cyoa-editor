@@ -4,12 +4,12 @@
 
 <script setup lang="ts">
 import DynamicStyles from '~/components/utils/DynamicStyles.vue';
+import type { RowStyles } from '~/lib/types/v1/styles';
 import {
   ObjStylesGen,
   RowStylesGen,
   createStyles,
-} from '~/components/viewer/style/engine';
-import type { RowStyles } from '~/composables/project/types/v1/styles';
+} from '~/lib/viewer/style/engine';
 
 const { styles, rowId } = defineProps<{ styles: RowStyles; rowId: string }>();
 

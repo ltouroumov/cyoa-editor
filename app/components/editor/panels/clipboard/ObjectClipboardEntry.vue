@@ -35,8 +35,8 @@
 import { isNil } from 'ramda';
 
 import ChoiceImage from '~/components/editor/screens/content/choice/ChoiceImage.vue';
-import type { AnyObject } from '~/composables/project/types/v2/objects';
-import { useProjectStore } from '~/composables/project/useProjectStore';
+import { useProjectStore } from '~/composables/editor/useProjectStore';
+import type { AnyObject } from '~/lib/types/v2/objects';
 
 const $project = useProjectStore();
 

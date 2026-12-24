@@ -1,59 +1,56 @@
 import {
   append,
   clone,
-  concat,
-  indexBy,
   isNil,
   isNotNil,
-  keys,
-  mergeLeft,
   mergeRight,
   omit,
-  prop,
   propEq,
-  uniq,
-  values,
 } from 'ramda';
 import { match } from 'ts-pattern';
 import { onScopeDispose } from 'vue';
 
-import type { Project } from '~/composables/project/types/v1';
+import { useDexie } from '~/composables/shared/useDexie';
+import { useLiveQuery } from '~/composables/shared/useLiveQuery';
+import { useCacheWorker } from '~/composables/viewer/useCacheWorker';
+import { useViewerProjectStore } from '~/composables/viewer/useViewerProjectStore';
+import { useViewerRefs } from '~/composables/viewer/useViewerStore';
+import { bufferToString } from '~/lib/shared/buffer';
+import { readFileContents } from '~/lib/shared/file';
 import type {
   CacheItem,
   ViewerProjectCache,
-} from '~/composables/shared/tables/viewer_projects';
-import { useDexie } from '~/composables/shared/useDexie';
-import { useLiveQuery } from '~/composables/shared/useLiveQuery';
-import { useProjectStore } from '~/composables/store/project';
-import { useViewerRefs } from '~/composables/store/viewer';
-import { bufferToString, readFileContents } from '~/composables/utils';
-import { resolveUrl } from '~/composables/utils/url';
+} from '~/lib/shared/tables/viewer_projects';
+import { resolveUrl } from '~/lib/shared/url';
+import type { Project } from '~/lib/types/v1';
 import type {
+  CacheOperation,
+  CacheOperationStatus,
   CacheOptions,
   CacheResult,
   ClearOptions,
   ClearResult,
-} from '~/composables/viewer/cache/types';
-import { useCacheWorker } from '~/composables/viewer/cache/useCacheWorker';
-import { downloadFile, formatBytes } from '~/composables/viewer/cache/utils';
+} from '~/lib/types/viewer/cache';
 import type {
   LibraryData,
   ProjectListEntry,
   ViewerProject,
-} from '~/composables/viewer/types';
-
-type CacheOperationStatus =
-  | { status: 'running'; progress?: string }
-  | { status: 'completed' }
-  | { status: 'cancelled' }
-  | { status: 'failure'; error: string };
-
-export type CacheOperation = {
-  projectId: string;
-  taskId: string;
-  keys: string[];
-  name: string;
-} & CacheOperationStatus;
+} from '~/lib/types/viewer/library';
+import { downloadFile, formatBytes } from '~/lib/viewer/cache/utils';
+import {
+  cacheKeys,
+  hasActiveOperation,
+  mergeCachedItems,
+  pruneCachedItems,
+} from '~/lib/viewer/library/cacheState';
+import { buildLocalProjectEntry } from '~/lib/viewer/library/localProject';
+import {
+  readProjectFile,
+  removeProjectDir,
+  writeProjectFile,
+} from '~/lib/viewer/library/projectFiles';
+import { mergeProjectLists } from '~/lib/viewer/library/projectList';
+import { fetchLibrary } from '~/lib/viewer/library/remote';
 
 type Subscription = { unsubscribe: () => void };
 
@@ -64,7 +61,7 @@ export function useViewerLibrary() {
   const dexie = useDexie();
   const worker = useCacheWorker();
   const { librarySettings, remoteProjectList } = useViewerRefs();
-  const $store = useProjectStore();
+  const $store = useViewerProjectStore();
 
   const cacheOperations = ref<CacheOperation[]>([]);
   const subscriptions: Subscription[] = [];
@@ -142,8 +139,8 @@ export function useViewerLibrary() {
       clearOperation(taskId);
     }, delay);
   };
-  const hasActiveOperation = (projectId: string, key: string) => {
-    return hasActiveOperation0(cacheOperations.value, projectId, key);
+  const isOperationActive = (projectId: string, key: string) => {
+    return hasActiveOperation(cacheOperations.value, projectId, key);
   };
 
   const localProjectList = useLiveQuery<ViewerProject[]>(() => {
@@ -151,50 +148,10 @@ export function useViewerLibrary() {
   });
 
   const projectList = computed(() => {
-    // index the projects by ID
-    const localProjectList0 = localProjectList.value || [];
-    const remoteProjectList0 = remoteProjectList.value || [];
-    const localProjects = indexBy(prop('id'), localProjectList0);
-    const remoteProjects = indexBy(prop('id'), remoteProjectList0);
-    // compute the union of the two indexes
-    const allProjectIds = uniq(
-      concat(keys(localProjects), keys(remoteProjects)),
+    return mergeProjectLists(
+      localProjectList.value || [],
+      remoteProjectList.value || [],
     );
-    // build the list of projects
-    return allProjectIds
-      .map((id): ProjectListEntry => {
-        const localProject = localProjects[id];
-        const remoteProject = remoteProjects[id];
-        if (isNil(remoteProject)) {
-          return mergeLeft(localProject, { source: 'local' as const });
-        } else if (isNil(localProject)) {
-          return mergeLeft(remoteProject, { source: 'remote' as const });
-        } else {
-          const projectInfo = mergeLeft(remoteProject, localProject);
-          return mergeLeft(projectInfo, { source: 'cached' as const });
-        }
-      })
-      .toSorted((a, b) => {
-        // local-only projects should be listed first
-        if (a.source === 'local' && b.source !== 'local') return -1;
-        if (a.source !== 'local' && b.source === 'local') return 1;
-        // cached projects should be listed next
-        if (a.source === 'cached' && b.source !== 'cached') return -1;
-        if (a.source !== 'cached' && b.source === 'cached') return 1;
-        // remote-only projects should be listed last
-        if (a.source === 'remote' && b.source !== 'remote') return 1;
-        if (a.source !== 'remote' && b.source === 'remote') return -1;
-
-        if (a.source === b.source && a.source === 'remote') {
-          const aIndex = remoteProjectList0?.findIndex(propEq(a.id, 'id'));
-          const bIndex = remoteProjectList0?.findIndex(propEq(b.id, 'id'));
-          // preserve the order of the remote projects in the list
-          return aIndex - bIndex;
-        } else {
-          // sort by title when the sources are the same
-          return a.title.localeCompare(b.title);
-        }
-      });
   });
 
   const getProject = (id: string): ProjectListEntry | undefined => {
@@ -208,47 +165,22 @@ export function useViewerLibrary() {
     const projectId = projectData.$projectId ?? `local-${crypto.randomUUID()}`;
     const projectTitle = projectData.rows[0].title;
 
-    let project0 = await dexie.viewer_projects_cache.get(projectId);
-    if (isNil(project0)) {
-      project0 = await dexie.viewer_projects_cache
+    let existing = await dexie.viewer_projects_cache.get(projectId);
+    if (isNil(existing)) {
+      existing = await dexie.viewer_projects_cache
         .where({ title: projectTitle, origin: 'local' })
         .first();
     }
 
-    let project: ViewerProjectCache;
-    if (isNil(project0)) {
-      project = {
-        id: projectId,
-        title: projectTitle,
-        file_url: `file://${projectId}.json`,
-        cachedAt: new Date(),
-        origin: 'local',
-      };
-    } else {
-      // Update the date
-      project = mergeRight(project0, {
-        title: projectTitle,
-        cachedAt: new Date(),
-      });
-    }
-
+    const project = buildLocalProjectEntry(
+      projectData,
+      existing,
+      projectId,
+      new Date(),
+    );
     await dexie.viewer_projects_cache.put(project);
-
-    const fsHandle = await navigator.storage.getDirectory();
-    const projectDir = await fsHandle.getDirectoryHandle(project.id, {
-      create: true,
-    });
-    const projectFile = await projectDir.getFileHandle('project.json', {
-      create: true,
-    });
     // Write the project file contents to the cache directory
-    const projectFileHandle = await projectFile.createWritable();
-    try {
-      await projectFileHandle.truncate(0);
-      await projectFileHandle.write(data);
-    } finally {
-      await projectFileHandle.close();
-    }
+    await writeProjectFile(project.id, data);
 
     return project;
   };
@@ -312,13 +244,7 @@ export function useViewerLibrary() {
       baseUrl: document.baseURI,
     });
 
-    const keys = [
-      (options.project ?? true) ? 'project' : null,
-      options.images === true ? 'images' : null,
-      ...(Array.isArray(options.images)
-        ? options.images.map((i) => `images.${i}`)
-        : []),
-    ].filter(isNotNil) as string[];
+    const keys = cacheKeys(options);
 
     const name =
       (options.project ?? true) ? 'Download project' : 'Download images';
@@ -333,14 +259,7 @@ export function useViewerLibrary() {
         .where('id')
         .equals(projectId)
         .modify((p) => {
-          const baseCachedItems = p.cachedItems ?? [];
-          const mergedCachedItems = values(
-            mergeRight(
-              indexBy(prop('rowId'), baseCachedItems),
-              indexBy(prop('rowId'), newItems),
-            ),
-          );
-          p.cachedItems = mergedCachedItems;
+          p.cachedItems = mergeCachedItems(p.cachedItems ?? [], newItems);
           p.cachedAt = new Date();
         });
 
@@ -419,10 +338,7 @@ export function useViewerLibrary() {
 
     if (project.source === 'local' && options.project) {
       await dexie.viewer_projects_cache.delete(project.id);
-      const fsHandle = await navigator.storage.getDirectory();
-      await fsHandle.removeEntry(project.id, { recursive: true }).catch((e) => {
-        // ignore
-      });
+      await removeProjectDir(project.id);
     } else if (
       project.source === 'cached' ||
       (project.source === 'local' && options.images)
@@ -436,13 +352,7 @@ export function useViewerLibrary() {
         options,
         baseUrl: document.baseURI,
       });
-      const keys = [
-        (options.project ?? true) ? 'project' : null,
-        options.images === true ? 'images' : null,
-        ...(Array.isArray(options.images)
-          ? options.images.map((i) => `images.${i}`)
-          : []),
-      ].filter(isNotNil) as string[];
+      const keys = cacheKeys(options);
       const name = (options.project ?? true) ? 'Clear project' : 'Clear images';
       startOperation(taskId, project.id, keys, name);
       // read the stream of messages from the worker until the cache operation is complete
@@ -467,24 +377,11 @@ export function useViewerLibrary() {
                 .where('id')
                 .equals(id)
                 .modify((p) => {
-                  if (deletedAllImages) {
-                    // Remove all image entries
-                    p.cachedItems = (p.cachedItems || []).filter(
-                      (item) => item.type !== 'images.row',
-                    );
-                  } else if (deletedCacheItems) {
-                    // Remove specific images
-                    p.cachedItems = (p.cachedItems || [])
-                      .map((item) => {
-                        if (
-                          item.type === 'images.row' &&
-                          deletedCacheItems.includes(item.rowId)
-                        ) {
-                          return { ...item, count: 0, size: 0 };
-                        }
-                        return item;
-                      })
-                      .filter((item) => item.count > 0);
+                  if (deletedAllImages || deletedCacheItems) {
+                    p.cachedItems = pruneCachedItems(p.cachedItems || [], {
+                      deletedAllImages,
+                      deletedCacheItems,
+                    });
                   }
                 });
             }
@@ -552,29 +449,15 @@ export function useViewerLibrary() {
     });
   };
 
-  const loadCachedData = async (project: ViewerProject) => {
-    const fsHandle = await navigator.storage.getDirectory();
-    // Create a directory to cache the project files
-    const projectDir = await fsHandle.getDirectoryHandle(project.id, {
-      create: true,
-    });
-
-    const projectFile = await projectDir.getFileHandle('project.json', {
-      create: true,
-    });
-
-    const handle = await projectFile.getFile();
-    const buffer = await handle.arrayBuffer();
-
-    return bufferToString(buffer);
-  };
+  const loadCachedData = (project: ViewerProject) =>
+    readProjectFile(project.id);
 
   return {
     projectList,
     remoteProjectList,
     librarySettings,
     cacheOperations,
-    hasActiveOperation,
+    hasActiveOperation: isOperationActive,
     clearOperation,
     // methods
     getProject,
@@ -593,26 +476,7 @@ export async function setupLibrary() {
   const _config = useRuntimeConfig();
   const { data: response } = await useAsyncData(
     'projects',
-    async (): Promise<LibraryData> => {
-      // Fetch the local project list
-      const library = await $fetch<LibraryData>(
-        `${_config.app.baseURL}config/viewer/projects.json`,
-      );
-
-      // Fetch the remote project list
-      if (library.remote) {
-        const remote = await $fetch<LibraryData>(library.remote);
-        library.items = concat(library.items, remote.items);
-      }
-
-      // Fetch the remote project lists
-      for (const remoteUrl of library.remotes || []) {
-        const remote = await $fetch<LibraryData>(remoteUrl);
-        library.items = concat(library.items, remote.items);
-      }
-
-      return library;
-    },
+    (): Promise<LibraryData> => fetchLibrary(_config.app.baseURL, $fetch),
   );
 
   if (isNotNil(response.value)) {
@@ -620,16 +484,3 @@ export async function setupLibrary() {
     library.librarySettings.value = omit(['items'], response.value);
   }
 }
-
-export const hasActiveOperation0 = (
-  cacheOperations: CacheOperation[],
-  projectId: string,
-  key: string,
-) => {
-  return cacheOperations.some(
-    (op) =>
-      op.projectId === projectId &&
-      op.keys.includes(key) &&
-      op.status === 'running',
-  );
-};

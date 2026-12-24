@@ -97,15 +97,18 @@ import type { ComputedRef } from 'vue';
 
 import AddonDetails from '~/components/viewer/details/AddonDetails.vue';
 import MainDetails from '~/components/viewer/details/MainDetails.vue';
-import { buildConditions } from '~/composables/conditions';
-import type { ProjectObj, ProjectRow } from '~/composables/project/types/v1';
-import { useProjectRefs, useProjectStore } from '~/composables/store/project';
-import type { DisplaySettings } from '~/composables/store/settings';
-import { useImageCache } from '~/composables/viewer/cache/useImageCache';
+import { useImageCache } from '~/composables/viewer/useImageCache';
 import { usePoints } from '~/composables/viewer/usePoints';
+import {
+  useViewerProjectRefs,
+  useViewerProjectStore,
+} from '~/composables/viewer/useViewerProjectStore';
+import type { ProjectObj, ProjectRow } from '~/lib/types/v1';
+import { isAddonEnabled } from '~/lib/viewer/addons';
+import type { DisplaySettings } from '~/lib/viewer/displaySettings';
 
-const store = useProjectStore();
-const { selectedIds, selected } = useProjectRefs();
+const store = useViewerProjectStore();
+const { selectedIds, selected } = useViewerProjectRefs();
 const { loadImageSrc } = useImageCache();
 const { points } = usePoints();
 
@@ -143,9 +146,8 @@ const addonStates = computed(() => {
   const states: Record<number, ComputedRef<boolean>> = {};
   for (let idx = 0; idx < R.length($props.obj.addons); idx++) {
     const addon = $props.obj.addons[idx];
-    const condition = buildConditions(addon);
     const isEnabled = computed(() =>
-      condition(selectedIds.value, points.value),
+      isAddonEnabled(addon, selectedIds.value, points.value),
     );
     states[idx] = isEnabled;
   }

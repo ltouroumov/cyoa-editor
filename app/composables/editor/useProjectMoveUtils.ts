@@ -1,0 +1,32 @@
+import { useProjectStore } from '~/composables/editor/useProjectStore';
+import {
+  moveRelative as moveBy,
+  moveAbsolute as moveTo,
+} from '~/lib/editor/tree';
+import type { ChildObject } from '~/lib/types/v2/objects';
+
+export function useProjectMoveUtils() {
+  const projectStore = useProjectStore();
+
+  function reorder(
+    objectId: string,
+    order: (siblings: ChildObject[]) => ChildObject[] | null,
+  ) {
+    const parentId: string = projectStore.getParent(objectId)!;
+    const siblings = order(projectStore.children.get(parentId)!);
+    if (siblings) {
+      projectStore.children.set(parentId, siblings);
+    }
+  }
+
+  const moveRelative = (objectId: string, offset: number) =>
+    reorder(objectId, (siblings) => moveBy(siblings, objectId, offset));
+
+  const moveAbsolute = (objectId: string, position: number) =>
+    reorder(objectId, (siblings) => moveTo(siblings, objectId, position));
+
+  return {
+    moveRelative,
+    moveAbsolute,
+  };
+}

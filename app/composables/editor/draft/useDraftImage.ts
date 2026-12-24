@@ -1,8 +1,8 @@
 import type { MaybeRefOrGetter } from 'vue';
 
 import { useDraft } from '~/composables/editor/draft/useDraft';
-import type { ProjectImage } from '~/composables/project/types/v2/media';
-import { useProjectStore } from '~/composables/project/useProjectStore';
+import { useProjectStore } from '~/composables/editor/useProjectStore';
+import type { ProjectImage } from '~/lib/types/v2/media';
 
 export function useDraftImage(
   source: MaybeRefOrGetter<string>,

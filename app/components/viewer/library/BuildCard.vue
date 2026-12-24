@@ -83,15 +83,18 @@
 import { useConfirm } from 'primevue/useconfirm';
 import { useToast } from 'primevue/usetoast';
 import * as R from 'ramda';
-import { isNotEmpty, join, map, toPairs } from 'ramda';
+import { isNotEmpty } from 'ramda';
 
 import BuildChoices from '~/components/viewer/library/BuildChoices.vue';
-import { ProjectMatch } from '~/components/viewer/utils/types';
-import type { SavedBuildData } from '~/composables/shared/tables/viewer_builds';
-import { type Selections, useProjectRefs } from '~/composables/store/project';
 import { useBuildLibrary } from '~/composables/viewer/useBuildLibrary';
+import { useViewerProjectRefs } from '~/composables/viewer/useViewerProjectStore';
+import type { SavedBuildData } from '~/lib/shared/tables/viewer_builds';
+import { ProjectMatch } from '~/lib/types/viewer/builds';
+import type { Selections } from '~/lib/types/viewer/selection';
+import { matchBuild } from '~/lib/viewer/builds';
+import { formatExportCode } from '~/lib/viewer/export';
 
-const { selected, project } = useProjectRefs();
+const { selected, project } = useViewerProjectRefs();
 const $confirm = useConfirm();
 const $toast = useToast();
 
@@ -108,26 +111,12 @@ const toggleChoices = () => {
   showChoices.value = !showChoices.value;
 };
 
-const buildCode = (selected: Selections) =>
-  join(
-    ';',
-    map(([id, amt]) => (amt > 1 ? `${id}:${amt}` : id), toPairs(selected)),
-  );
+// Saved builds keep their notes apart from the code
+const buildCode = (selected: Selections = {}) => formatExportCode(selected, {});
 
 const isCompatible = computed(() => {
   const _project = project.value;
-  if (!_project) return false;
-
-  if (
-    _project.projectId === $props.build.project.projectId ||
-    _project.projectHash === $props.build.project.hash
-  ) {
-    return ProjectMatch.Hash;
-  } else if (_project.projectName === $props.build.project.name) {
-    return ProjectMatch.Name;
-  } else {
-    return ProjectMatch.None;
-  }
+  return _project ? matchBuild(_project, $props.build) : false;
 });
 
 const $lib = useBuildLibrary();

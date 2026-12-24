@@ -44,8 +44,8 @@
 
 <script setup lang="ts">
 import { useEditorStore } from '~/composables/editor/useEditorStore';
-import { EntityType } from '~/composables/project/types/v2/base';
-import type { ProjectImage } from '~/composables/project/types/v2/media';
+import { EntityType } from '~/lib/types/v2/base';
+import type { ProjectImage } from '~/lib/types/v2/media';
 
 const editorStore = useEditorStore();
 

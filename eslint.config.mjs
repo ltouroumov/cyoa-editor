@@ -17,6 +17,7 @@ export default withNuxt(
         '.nuxt/',
         'eslint.config.mjs',
         'tailwind.config.mjs',
+        'docs/reference/**',
       ],
     },
     eslint.configs.recommended,

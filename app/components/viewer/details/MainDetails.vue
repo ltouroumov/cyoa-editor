@@ -37,10 +37,10 @@
 <script setup lang="ts">
 import ProjectObjMulti from '~/components/viewer/ProjectObjMulti.vue';
 import ViewScores from '~/components/viewer/ViewScores.vue';
-import type { ProjectObj, ProjectRow } from '~/composables/project/types/v1';
-import { useViewerStore } from '~/composables/store/viewer';
-import { formatText } from '~/composables/text';
 import { useObject } from '~/composables/viewer/useObject';
+import { useViewerStore } from '~/composables/viewer/useViewerStore';
+import type { ProjectObj, ProjectRow } from '~/lib/types/v1';
+import { formatText } from '~/lib/viewer/text';
 
 const $props = defineProps<{
   row: ProjectRow;

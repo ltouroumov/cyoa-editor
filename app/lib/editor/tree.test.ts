@@ -1,0 +1,39 @@
+import { describe, expect, it } from 'vitest';
+
+import {
+  createObject,
+  insertChild,
+  moveAbsolute,
+  moveRelative,
+} from '~/lib/editor/tree';
+import { ObjectType } from '~/lib/types/v2/objects/base';
+
+const kids = () => [{ id: 'a' }, { id: 'b' }];
+
+describe('object tree', () => {
+  it('creates named objects', () => {
+    expect(createObject(ObjectType.page, 'p1')).toEqual({
+      id: 'p1',
+      type: ObjectType.page,
+      name: 'New Page',
+    });
+  });
+
+  it('moves a sibling without changing the input', () => {
+    const siblings = kids();
+
+    expect(moveRelative(siblings, 'a', 1)).toEqual([{ id: 'b' }, { id: 'a' }]);
+    expect(moveRelative(siblings, 'a', -1)).toBeNull();
+    expect(moveAbsolute(siblings, 'b', 0)).toEqual([{ id: 'b' }, { id: 'a' }]);
+    expect(moveAbsolute(siblings, 'zzz', 0)).toBeNull();
+    expect(siblings).toEqual(kids());
+  });
+
+  it('appends to the children of a parent that has some', () => {
+    const children = new Map([['p', kids()]]);
+
+    insertChild(children, 'p', 'c');
+
+    expect(children.get('p')).toEqual([...kids(), { id: 'c' }]);
+  });
+});

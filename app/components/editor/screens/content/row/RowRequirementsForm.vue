@@ -67,8 +67,8 @@
 import type { DynamicDialogCloseOptions } from 'primevue/dynamicdialogoptions';
 import { P, match } from 'ts-pattern';
 
-import type { ConditionTerm } from '~/composables/project/types/v2/condition';
-import type { RowObject } from '~/composables/project/types/v2/objects';
+import type { ConditionTerm } from '~/lib/types/v2/condition';
+import type { RowObject } from '~/lib/types/v2/objects';
 
 const LazyEditConditionModal = defineAsyncComponent(
   () => import('~/components/editor/modals/EditConditionModal.vue'),

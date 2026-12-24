@@ -1,8 +1,8 @@
 import type { MaybeRefOrGetter } from 'vue';
 
 import { useDraft } from '~/composables/editor/draft/useDraft';
-import type { AnyStyle } from '~/composables/project/types/v2/styles';
-import { useProjectStore } from '~/composables/project/useProjectStore';
+import { useProjectStore } from '~/composables/editor/useProjectStore';
+import type { AnyStyle } from '~/lib/types/v2/styles';
 
 export function useDraftStyle(source: MaybeRefOrGetter<string>): Ref<AnyStyle> {
   const $project = useProjectStore();

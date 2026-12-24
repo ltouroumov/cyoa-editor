@@ -11,7 +11,7 @@
 </template>
 
 <script setup lang="ts">
-import { useViewerStore } from '~/composables/store/viewer';
+import { useViewerStore } from '~/composables/viewer/useViewerStore';
 
 const { toggleSearch } = useViewerStore();
 </script>

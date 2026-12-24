@@ -74,7 +74,7 @@
 <script setup lang="ts">
 import { filter, includes, isEmpty, toLower } from 'ramda';
 
-import { useProjectStoreRefs } from '~/composables/project/useProjectStore';
+import { useProjectStoreRefs } from '~/composables/editor/useProjectStore';
 
 const { media } = useProjectStoreRefs();
 

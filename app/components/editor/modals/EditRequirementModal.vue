@@ -116,16 +116,16 @@
 import type { DynamicDialogCloseOptions } from 'primevue/dynamicdialogoptions';
 import { append, find, isNil, isNotNil, reject } from 'ramda';
 
-import { useModalClient } from '~/components/editor/utils/useModalClient';
-import { ConditionTypes } from '~/composables/editor/const';
-import type { ConditionTerm } from '~/composables/project/types/v2/condition';
-import { ObjectType } from '~/composables/project/types/v2/objects/base';
+import { useModalClient } from '~/composables/editor/useModalClient';
+import { useProjectStore } from '~/composables/editor/useProjectStore';
+import { ConditionTypes } from '~/lib/editor/const';
+import type { ConditionTerm } from '~/lib/types/v2/condition';
+import { ObjectType } from '~/lib/types/v2/objects/base';
 import {
   ConditionMode,
   ConditionType,
   type ObjectCondition,
-} from '~/composables/project/types/v2/objects/components/condition';
-import { useProjectStore } from '~/composables/project/useProjectStore';
+} from '~/lib/types/v2/objects/components/condition';
 
 const $dialog = useDialog();
 const projectStore = useProjectStore();
