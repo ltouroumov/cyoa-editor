@@ -1,7 +1,7 @@
 import type { DynamicDialogCloseOptions } from 'primevue/dynamicdialogoptions';
 import { isNotNil } from 'ramda';
 
-import type { ConditionTerm } from '~/composables/project/types/v2/condition';
+import type { ConditionTerm } from '~/lib/types/v2/condition';
 
 export function useAddConditionModal() {
   const $dialog = useDialog();

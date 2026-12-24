@@ -1,8 +1,8 @@
 import { includes, isEmpty, toLower } from 'ramda';
 
-import type { ChoiceObject } from '~/composables/project/types/v2/objects';
-import { ObjectType } from '~/composables/project/types/v2/objects/base';
 import { useProjectStore } from '~/composables/project/useProjectStore';
+import type { ChoiceObject } from '~/lib/types/v2/objects';
+import { ObjectType } from '~/lib/types/v2/objects/base';
 
 type SearchResults = { choices: ChoiceObject[]; count: number };
 

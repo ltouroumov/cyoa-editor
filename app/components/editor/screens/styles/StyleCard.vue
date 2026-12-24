@@ -36,8 +36,8 @@
 
 <script setup lang="ts">
 import { useEditorStore } from '~/composables/editor/useEditorStore';
-import { EntityType } from '~/composables/project/types/v2/base';
-import type { AnyStyle } from '~/composables/project/types/v2/styles';
+import { EntityType } from '~/lib/types/v2/base';
+import type { AnyStyle } from '~/lib/types/v2/styles';
 
 const editorStore = useEditorStore();
 

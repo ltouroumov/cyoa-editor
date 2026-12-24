@@ -4,12 +4,12 @@ import { assoc, clone, isNil } from 'ramda';
 
 import { useEditorRouting } from '~/composables/editor/useEditorRouting';
 import { useEditorStore } from '~/composables/editor/useEditorStore';
-import { DefaultProject } from '~/composables/project/defaults';
-import { importProject } from '~/composables/project/import';
-import type { Project } from '~/composables/project/types/v2';
 import { useProjectStore } from '~/composables/project/useProjectStore';
-import type { EditorProjectVersion } from '~/composables/shared/tables/editor_projects';
 import { useDexie } from '~/composables/shared/useDexie';
+import { DefaultProject } from '~/lib/editor/defaults';
+import { importProject } from '~/lib/import/project';
+import type { EditorProjectVersion } from '~/lib/shared/tables/editor_projects';
+import type { Project } from '~/lib/types/v2';
 
 // at most, create a new version every 5 minutes
 const UPDATE_DELTA_SECS = 300;

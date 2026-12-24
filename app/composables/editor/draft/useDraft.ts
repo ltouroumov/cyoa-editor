@@ -1,7 +1,7 @@
 import { clone } from 'ramda';
 
 import { useProjectStore } from '~/composables/project/useProjectStore';
-import { type DebouncedFn, debounce } from '~/composables/utils/debounce';
+import { type DebouncedFn, debounce } from '~/lib/shared/debounce';
 
 export const DRAFT_FLUSH_DELAY = 300;
 

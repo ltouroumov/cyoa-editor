@@ -8,7 +8,7 @@ import {
   useEditorStore,
 } from '~/composables/editor/useEditorStore';
 import { useProjectStore } from '~/composables/project/useProjectStore';
-import { debounce } from '~/composables/utils/debounce';
+import { debounce } from '~/lib/shared/debounce';
 
 // auto-save every 5 seconds
 const AUTO_SAVE_DEFAULT_DELAY = 1000 * 5;

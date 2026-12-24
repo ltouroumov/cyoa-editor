@@ -4,7 +4,13 @@ import { findIndex, isNil } from 'ramda';
 import type { ComputedRef } from 'vue';
 import { computed } from 'vue';
 
-import { buildConditions } from '~/composables/conditions';
+import { usePoints } from '~/composables/viewer/usePoints';
+import { bufferToHex, stringToBuffer } from '~/lib/shared/buffer';
+import type {
+  EditorProject,
+  EditorProjectVersion,
+} from '~/lib/shared/tables/editor_projects';
+import type { SavedBuildData } from '~/lib/shared/tables/viewer_builds';
 import type {
   LoadingProjectStore,
   ObjAddon,
@@ -15,19 +21,13 @@ import type {
   ProjectObj,
   ProjectRow,
   ProjectStore,
-} from '~/composables/project/types/v1';
-import type {
-  EditorProject,
-  EditorProjectVersion,
-} from '~/composables/shared/tables/editor_projects';
-import type { SavedBuildData } from '~/composables/shared/tables/viewer_builds';
-import { resolveDeactivateTargets } from '~/composables/store/deactivate';
-import { resolveRowDeselectIds } from '~/composables/store/rowDeselect';
-import { bufferToHex, stringToBuffer } from '~/composables/utils';
-import { violatesBelowZero } from '~/composables/viewer/belowZero';
-import { usePoints } from '~/composables/viewer/usePoints';
+} from '~/lib/types/v1';
+import type { IndexMapT, Selections } from '~/lib/types/viewer/selection';
+import { buildConditions } from '~/lib/viewer/conditions';
+import { violatesBelowZero } from '~/lib/viewer/points/belowZero';
+import { resolveDeactivateTargets } from '~/lib/viewer/selection/deactivate';
+import { resolveRowDeselectIds } from '~/lib/viewer/selection/rowDeselect';
 
-export type Selections = Record<string, number>;
 type Transform = (sel: Selections) => Selections;
 
 export type LoadProjectData =
@@ -47,11 +47,6 @@ type SetProgressF = (progress: string) => Promise<void>;
 type ProjectProvider = (
   setProgress: SetProgressF,
 ) => Promise<LoadProjectData | undefined>;
-
-export type IndexMapT = Record<
-  string,
-  { index: number; objects: Record<string, number> }
->;
 
 export const useProjectStore = defineStore('project', () => {
   const store = shallowRef<ProjectStore>({

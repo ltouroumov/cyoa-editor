@@ -2,7 +2,7 @@ import { isEmpty, last } from 'ramda';
 
 import { useEditorStore } from '~/composables/editor/useEditorStore';
 import { useProjectWriter } from '~/composables/editor/useProjectWriter';
-import { ObjectType } from '~/composables/project/types/v2/objects/base';
+import { ObjectType } from '~/lib/types/v2/objects/base';
 
 type ActionItem = {
   label?: string;

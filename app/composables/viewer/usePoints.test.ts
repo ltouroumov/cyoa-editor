@@ -2,9 +2,9 @@ import { createPinia, setActivePinia } from 'pinia';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ref, shallowRef } from 'vue';
 
-import type { ProjectFile, ProjectStore } from '~/composables/project/types/v1';
 import { useProjectStore } from '~/composables/store/project';
 import { usePoints } from '~/composables/viewer/usePoints';
+import type { ProjectFile, ProjectStore } from '~/lib/types/v1';
 
 // The project store relies on Nuxt auto-imports.
 vi.stubGlobal('ref', ref);

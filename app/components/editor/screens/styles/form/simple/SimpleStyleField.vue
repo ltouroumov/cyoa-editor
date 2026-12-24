@@ -42,7 +42,7 @@ import {
   type FormField,
   makeKey,
 } from '~/components/editor/screens/styles/form/simple/forms';
-import type { AnySimpleStyle } from '~/composables/project/types/v2/styles';
+import type { AnySimpleStyle } from '~/lib/types/v2/styles';
 
 const props = defineProps<{
   style: AnySimpleStyle;

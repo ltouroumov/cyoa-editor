@@ -3,7 +3,7 @@ import { defineStore, storeToRefs } from 'pinia';
 import type {
   LibrarySettings,
   ViewerProject,
-} from '~/composables/viewer/types';
+} from '~/lib/types/viewer/library';
 
 type ShowDetails =
   | {

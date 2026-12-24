@@ -17,10 +17,10 @@
 </template>
 
 <script setup lang="ts">
-import { buildConditions } from '~/composables/conditions';
-import type { ObjAddon, ProjectObj } from '~/composables/project/types/v1';
 import { useProjectRefs } from '~/composables/store/project';
 import { usePoints } from '~/composables/viewer/usePoints';
+import type { ObjAddon, ProjectObj } from '~/lib/types/v1';
+import { buildConditions } from '~/lib/viewer/conditions';
 
 const $props = defineProps<{ obj: ProjectObj; addon: ObjAddon }>();
 

@@ -1,8 +1,8 @@
 import { clone, isNil } from 'ramda';
 
-import { EntityType } from '~/composables/project/types/v2/base';
-import { createId } from '~/composables/project/types/v2/id';
 import { useProjectStore } from '~/composables/project/useProjectStore';
+import { EntityType } from '~/lib/types/v2/base';
+import { createId } from '~/lib/types/v2/id';
 
 export function useProjectClipboard() {
   const $project = useProjectStore();

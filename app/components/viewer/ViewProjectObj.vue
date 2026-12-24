@@ -113,17 +113,17 @@ import { isEmpty, isNotEmpty, isNotNil, length } from 'ramda';
 import StyleObj from './style/StyleObj.vue';
 
 import ProjectObjMulti from '~/components/viewer/ProjectObjMulti.vue';
-import { ObjectHeights, getSizeClasses } from '~/components/viewer/style/sizes';
 import ViewScores from '~/components/viewer/ViewScores.vue';
-import type { ProjectObj, ProjectRow } from '~/composables/project/types/v1';
 import { useProjectStore } from '~/composables/store/project';
 import type { DisplaySettings } from '~/composables/store/settings';
 import { useViewerStore } from '~/composables/store/viewer';
-import { formatText } from '~/composables/text';
-import { ViewContext } from '~/composables/viewer';
-import { resolveReqFilterVisible } from '~/composables/viewer/reqFilterVisible';
-import { resolveObjectWidth } from '~/composables/viewer/rowLayout';
 import { useObject } from '~/composables/viewer/useObject';
+import type { ProjectObj, ProjectRow } from '~/lib/types/v1';
+import { resolveReqFilterVisible } from '~/lib/viewer/layout/reqFilterVisible';
+import { resolveObjectWidth } from '~/lib/viewer/layout/rowLayout';
+import { ObjectHeights, getSizeClasses } from '~/lib/viewer/layout/sizes';
+import { formatText } from '~/lib/viewer/text';
+import { ViewContext } from '~/lib/viewer/viewContext';
 
 const LazyViewAddon = defineAsyncComponent(() => import('./ViewAddon.vue'));
 

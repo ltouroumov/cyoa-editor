@@ -36,12 +36,9 @@
 import { isNil, isNotNil } from 'ramda';
 
 import { useModalClient } from '~/components/editor/utils/useModalClient';
-import type { ConditionTerm } from '~/composables/project/types/v2/condition';
-import type {
-  ObjectScore,
-  ProjectScore,
-} from '~/composables/project/types/v2/score';
 import { useProjectStore } from '~/composables/project/useProjectStore';
+import type { ConditionTerm } from '~/lib/types/v2/condition';
+import type { ObjectScore, ProjectScore } from '~/lib/types/v2/score';
 
 const projectStore = useProjectStore();
 

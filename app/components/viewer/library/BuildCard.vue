@@ -86,10 +86,11 @@ import * as R from 'ramda';
 import { isNotEmpty, join, map, toPairs } from 'ramda';
 
 import BuildChoices from '~/components/viewer/library/BuildChoices.vue';
-import { ProjectMatch } from '~/components/viewer/utils/types';
-import type { SavedBuildData } from '~/composables/shared/tables/viewer_builds';
-import { type Selections, useProjectRefs } from '~/composables/store/project';
+import { useProjectRefs } from '~/composables/store/project';
 import { useBuildLibrary } from '~/composables/viewer/useBuildLibrary';
+import type { SavedBuildData } from '~/lib/shared/tables/viewer_builds';
+import { ProjectMatch } from '~/lib/types/viewer/builds';
+import type { Selections } from '~/lib/types/viewer/selection';
 
 const { selected, project } = useProjectRefs();
 const $confirm = useConfirm();

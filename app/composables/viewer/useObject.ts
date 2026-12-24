@@ -1,10 +1,10 @@
 import * as R from 'ramda';
 import type { ComputedRef } from 'vue';
 
-import { buildConditions } from '~/composables/conditions';
-import type { ProjectObj, ProjectRow } from '~/composables/project/types/v1';
 import { useProjectRefs, useProjectStore } from '~/composables/store/project';
 import { usePoints } from '~/composables/viewer/usePoints';
+import type { ProjectObj, ProjectRow } from '~/lib/types/v1';
+import { buildConditions } from '~/lib/viewer/conditions';
 export function useObject({
   obj,
   row,

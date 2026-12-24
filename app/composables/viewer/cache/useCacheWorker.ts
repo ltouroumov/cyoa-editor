@@ -1,15 +1,14 @@
 import type { Observable } from 'rxjs';
 import { Subject, filter } from 'rxjs';
 
-import CacheWorker from './worker?worker';
-
 import type {
   CacheEvent,
   CacheResult,
   CacheTask,
   ClearResult,
   ClearTask,
-} from '~/composables/viewer/cache/types';
+} from '~/lib/types/viewer/cache';
+import CacheWorker from '~/lib/viewer/cache/worker?worker';
 
 export function useCacheWorker() {
   // WebWorker infrastructure

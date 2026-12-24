@@ -103,20 +103,20 @@ import {
 } from 'ramda';
 
 import IconButton from '~/components/utils/IconButton.vue';
-import { ConditionTypes } from '~/composables/editor/const';
-import { createId } from '~/composables/project/types/v2/id';
-import type { ChoiceObject } from '~/composables/project/types/v2/objects';
-import { ObjectType } from '~/composables/project/types/v2/objects/base';
+import { useProjectStore } from '~/composables/project/useProjectStore';
+import { ConditionTypes } from '~/lib/editor/const';
+import { createId } from '~/lib/types/v2/id';
+import type { ChoiceObject } from '~/lib/types/v2/objects';
+import { ObjectType } from '~/lib/types/v2/objects/base';
 import {
   ComponentType,
   type RequirementsComponent,
-} from '~/composables/project/types/v2/objects/components/choice';
+} from '~/lib/types/v2/objects/components/choice';
 import {
   ConditionMode,
   ConditionType,
   type ObjectCondition,
-} from '~/composables/project/types/v2/objects/components/condition';
-import { useProjectStore } from '~/composables/project/useProjectStore';
+} from '~/lib/types/v2/objects/components/condition';
 
 const LazyEditRequirementModal = defineAsyncComponent(
   () => import('~/components/editor/modals/EditRequirementModal.vue'),

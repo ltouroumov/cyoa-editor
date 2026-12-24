@@ -77,9 +77,9 @@
 import { assoc, includes, isEmpty, isNotNil, omit, pipe } from 'ramda';
 
 import { useEditorLibrary } from '~/composables/editor/useEditorLibrary';
-import type { EditorProject } from '~/composables/shared/tables/editor_projects';
 import { useDexie } from '~/composables/shared/useDexie';
 import { useLiveQuery } from '~/composables/shared/useLiveQuery';
+import type { EditorProject } from '~/lib/shared/tables/editor_projects';
 
 const { loadProject } = useEditorLibrary();
 const dexie = useDexie();

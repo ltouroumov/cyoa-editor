@@ -2,17 +2,14 @@ import { defineStore, storeToRefs } from 'pinia';
 import * as R from 'ramda';
 import { computed } from 'vue';
 
-import { buildConditions } from '~/composables/conditions';
-import type {
-  PointType,
-  ProjectObj,
-  Score,
-} from '~/composables/project/types/v1';
-import { type Selections, useProjectStore } from '~/composables/store/project';
+import { useProjectStore } from '~/composables/store/project';
+import type { PointType, ProjectObj, Score } from '~/lib/types/v1';
+import type { Selections } from '~/lib/types/viewer/selection';
+import { buildConditions } from '~/lib/viewer/conditions';
 import {
   collectPointMutators,
   resolvePointTotals,
-} from '~/composables/viewer/pointMutators';
+} from '~/lib/viewer/points/pointMutators';
 
 export type ScoreAcc = { cost: number; gain: number };
 type ScoreRes = { id: string } & ScoreAcc;

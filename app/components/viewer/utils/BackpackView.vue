@@ -43,8 +43,8 @@ import { computed } from 'vue';
 import RowScores from '~/components/viewer/utils/RowScores.vue';
 import { useProjectStore } from '~/composables/store/project';
 import type { DisplaySettings } from '~/composables/store/settings';
-import { ViewContext } from '~/composables/viewer';
 import { useBackpack } from '~/composables/viewer/useBackpack';
+import { ViewContext } from '~/lib/viewer/viewContext';
 
 const $props = defineProps<{
   showTitle: boolean;

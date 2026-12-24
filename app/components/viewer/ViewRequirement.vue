@@ -13,10 +13,10 @@
 </template>
 
 <script setup lang="ts">
-import { buildConditions, buildRootCondition } from '~/composables/conditions';
-import type { ConditionTerm } from '~/composables/project/types/v1';
 import { useProjectRefs, useProjectStore } from '~/composables/store/project';
 import { usePoints } from '~/composables/viewer/usePoints';
+import type { ConditionTerm } from '~/lib/types/v1';
+import { buildConditions, buildRootCondition } from '~/lib/viewer/conditions';
 
 const $props = defineProps<{
   req: ConditionTerm;

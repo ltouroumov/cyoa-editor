@@ -50,14 +50,11 @@ import ChoiceImage from '~/components/editor/screens/content/choice/ChoiceImage.
 import ChoiceMove from '~/components/editor/screens/content/choice/ChoiceMove.vue';
 import { useEditorStore } from '~/composables/editor/useEditorStore';
 import { useProjectWriter } from '~/composables/editor/useProjectWriter';
-import { EntityType } from '~/composables/project/types/v2/base';
-import type {
-  ChildObject,
-  ChoiceObject,
-} from '~/composables/project/types/v2/objects';
-import { ObjectType } from '~/composables/project/types/v2/objects/base';
 import { useProjectClipboard } from '~/composables/project/useProjectClipboard';
 import { useProjectStore } from '~/composables/project/useProjectStore';
+import { EntityType } from '~/lib/types/v2/base';
+import type { ChildObject, ChoiceObject } from '~/lib/types/v2/objects';
+import { ObjectType } from '~/lib/types/v2/objects/base';
 
 const $confirm = useConfirm();
 

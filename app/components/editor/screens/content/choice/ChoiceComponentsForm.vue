@@ -10,11 +10,11 @@
 import { filter, isNotNil, map, values } from 'ramda';
 
 import ChoiceScoreForm from '~/components/editor/screens/content/choice/components/ChoiceScoreForm.vue';
-import type { ChoiceObject } from '~/composables/project/types/v2/objects';
+import type { ChoiceObject } from '~/lib/types/v2/objects';
 import {
   type BaseComponent,
   ComponentType,
-} from '~/composables/project/types/v2/objects/components/choice';
+} from '~/lib/types/v2/objects/components/choice';
 
 const choice = defineModel<ChoiceObject>({ required: true });
 

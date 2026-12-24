@@ -8,8 +8,8 @@
 </template>
 
 <script setup lang="ts">
-import type { ProjectScore } from '~/composables/project/types/v2/score';
 import { useProjectStore } from '~/composables/project/useProjectStore';
+import type { ProjectScore } from '~/lib/types/v2/score';
 
 const $project = useProjectStore();
 

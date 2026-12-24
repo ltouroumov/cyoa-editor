@@ -72,15 +72,12 @@
 import { FilterMatchMode } from '@primevue/core/api';
 import { ref, watch } from 'vue';
 
-import type { Project } from '~/composables/project/types/v1';
-import { isCacheable } from '~/composables/utils/url';
-import type {
-  CacheOptions,
-  ClearOptions,
-} from '~/composables/viewer/cache/types';
-import { formatBytes } from '~/composables/viewer/cache/utils';
-import type { ProjectListEntry, RowInfo } from '~/composables/viewer/types';
 import type { CacheOperation } from '~/composables/viewer/useViewerLibrary';
+import { isCacheable } from '~/lib/shared/url';
+import type { Project } from '~/lib/types/v1';
+import type { CacheOptions, ClearOptions } from '~/lib/types/viewer/cache';
+import type { ProjectListEntry, RowInfo } from '~/lib/types/viewer/library';
+import { formatBytes } from '~/lib/viewer/cache/utils';
 
 const $props = defineProps<{
   project: ProjectListEntry;

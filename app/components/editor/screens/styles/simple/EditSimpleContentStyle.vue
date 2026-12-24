@@ -46,10 +46,7 @@
 </template>
 
 <script setup lang="ts">
-import type {
-  AnySimpleStyle,
-  AnyStyle,
-} from '~/composables/project/types/v2/styles';
+import type { AnySimpleStyle, AnyStyle } from '~/lib/types/v2/styles';
 
 const style = defineModel<AnyStyle>({ required: true });
 const simpleStyle = computed(

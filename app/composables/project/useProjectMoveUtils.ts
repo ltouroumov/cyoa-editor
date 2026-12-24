@@ -1,7 +1,7 @@
 import { clone, findIndex, propEq } from 'ramda';
 
-import type { ChildObject } from '~/composables/project/types/v2/objects';
 import { useProjectStore } from '~/composables/project/useProjectStore';
+import type { ChildObject } from '~/lib/types/v2/objects';
 
 export function useProjectMoveUtils() {
   const projectStore = useProjectStore();

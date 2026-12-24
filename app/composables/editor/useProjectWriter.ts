@@ -2,15 +2,15 @@ import { reject } from 'ramda';
 import { match } from 'ts-pattern';
 
 import { useEditorStore } from '~/composables/editor/useEditorStore';
-import { createId } from '~/composables/project/types/v2/id';
+import { useProjectStore } from '~/composables/project/useProjectStore';
+import { createId } from '~/lib/types/v2/id';
 import type {
   AddonObject,
   ChoiceObject,
   PageObject,
   RowObject,
-} from '~/composables/project/types/v2/objects';
-import { ObjectType } from '~/composables/project/types/v2/objects/base';
-import { useProjectStore } from '~/composables/project/useProjectStore';
+} from '~/lib/types/v2/objects';
+import { ObjectType } from '~/lib/types/v2/objects/base';
 
 export function useProjectWriter() {
   const editorStore = useEditorStore();

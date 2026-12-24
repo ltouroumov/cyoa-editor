@@ -13,18 +13,11 @@ import {
 } from 'ramda';
 import { computed } from 'vue';
 
-import type {
-  ObjAddon,
-  ProjectObj,
-  ProjectRow,
-} from '~/composables/project/types/v1';
-import {
-  type IndexMapT,
-  type Selections,
-  useProjectRefs,
-  useProjectStore,
-} from '~/composables/store/project';
+import { useProjectRefs, useProjectStore } from '~/composables/store/project';
 import { type ScoreAcc, usePoints } from '~/composables/viewer/usePoints';
+import type { ObjAddon, ProjectObj, ProjectRow } from '~/lib/types/v1';
+import type { IndexMapT, Selections } from '~/lib/types/viewer/selection';
+import { buildConditions } from '~/lib/viewer/conditions';
 
 export type PackRowChoice = {
   row: ProjectRow;

@@ -44,7 +44,7 @@
 import { isNil, isNotNil } from 'ramda';
 
 import { useAddConditionModal } from '~/components/editor/modals/requirements/useAddConditionModal';
-import type { ConditionTerm } from '~/composables/project/types/v2/condition';
+import type { ConditionTerm } from '~/lib/types/v2/condition';
 
 const { showAddConditionModal } = useAddConditionModal();
 

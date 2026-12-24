@@ -16,8 +16,8 @@
 <script setup lang="ts">
 import { isNil, isNotNil } from 'ramda';
 
-import type { HasImage } from '~/composables/project/types/v1';
 import { useImageCache } from '~/composables/viewer/cache/useImageCache';
+import type { HasImage } from '~/lib/types/v1';
 
 const { loadImageSrc } = useImageCache();
 const $props = defineProps<{

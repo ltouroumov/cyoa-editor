@@ -2,18 +2,14 @@ import { map } from 'ramda';
 import { Subject } from 'rxjs';
 import { match } from 'ts-pattern';
 
-import type {
-  ObjAddon,
-  ProjectObj,
-  ProjectRow,
-} from '~/composables/project/types/v1';
 import { useProjectRefs, useProjectStore } from '~/composables/store/project';
-import { sleep } from '~/composables/utils/sleep';
+import { sleep } from '~/lib/shared/sleep';
+import type { ObjAddon, ProjectObj, ProjectRow } from '~/lib/types/v1';
 import type {
   SearchEvent,
   WorkerSearchResult,
-} from '~/composables/viewer/search/types';
-import SearchWorker from '~/composables/viewer/search/worker?worker';
+} from '~/lib/types/viewer/search';
+import SearchWorker from '~/lib/viewer/search/worker?worker';
 
 export function useSearch() {
   const { getRow, getObject, getObjectAddon } = useProjectStore();

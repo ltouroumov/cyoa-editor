@@ -4,7 +4,7 @@ import { append, dropLast, isNotNil, last, take } from 'ramda';
 import type {
   EditorProject,
   EditorProjectVersion,
-} from '~/composables/shared/tables/editor_projects';
+} from '~/lib/shared/tables/editor_projects';
 
 type EditorStatus = 'empty' | 'loading' | 'ready';
 

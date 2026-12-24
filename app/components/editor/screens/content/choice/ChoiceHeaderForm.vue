@@ -51,7 +51,7 @@
 import { isNil } from 'ramda';
 
 import ChoiceImage from '~/components/editor/screens/content/choice/ChoiceImage.vue';
-import type { ChoiceObject } from '~/composables/project/types/v2/objects';
+import type { ChoiceObject } from '~/lib/types/v2/objects';
 
 const choice = defineModel<ChoiceObject>({ required: true });
 </script>

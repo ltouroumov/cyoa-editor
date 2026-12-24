@@ -72,14 +72,16 @@ import * as R from 'ramda';
 import { P, match } from 'ts-pattern';
 
 import ParentObj from '~/components/viewer/parents/ParentObj.vue';
+import { useProjectStore } from '~/composables/store/project';
 import type {
   ConditionTerm,
   HasRequirements,
   ObjAddon,
   ProjectObj,
   ProjectRow,
-} from '~/composables/project/types/v1';
-import { type Selections, useProjectStore } from '~/composables/store/project';
+} from '~/lib/types/v1';
+import type { Selections } from '~/lib/types/viewer/selection';
+import { ViewContext } from '~/lib/viewer/viewContext';
 
 const store = useProjectStore();
 

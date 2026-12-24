@@ -2,13 +2,6 @@ import { Base64 } from 'js-base64';
 import * as R from 'ramda';
 import { isNotEmpty } from 'ramda';
 
-import { buildConditions } from '~/composables/conditions';
-import type {
-  ConditionTerm,
-  PointType,
-  ProjectNote,
-  ProjectObj,
-} from '~/composables/project/types/v1';
 import { useProjectRefs, useProjectStore } from '~/composables/store/project';
 import {
   type PackRow,
@@ -16,6 +9,13 @@ import {
   useBackpack,
 } from '~/composables/viewer/useBackpack';
 import { usePoints } from '~/composables/viewer/usePoints';
+import type {
+  ConditionTerm,
+  PointType,
+  ProjectNote,
+  ProjectObj,
+} from '~/lib/types/v1';
+import { buildConditions } from '~/lib/viewer/conditions';
 
 type ExportTextOptions = {
   exportHeaders: boolean;

@@ -94,10 +94,10 @@ import { P, match } from 'ts-pattern';
 import AutoSaveStatus from '~/components/editor/menu/AutoSaveStatus.vue';
 import MenuBarItem from '~/components/editor/menu/MenuBarItem.vue';
 import MenuItem from '~/components/editor/menu/MenuItem.vue';
-import type { MenuBarItemData } from '~/components/editor/menu/types';
 import { useEditorAutoSave } from '~/composables/editor/useEditorAutoSave';
 import { useEditorLibrary } from '~/composables/editor/useEditorLibrary';
 import { useEditorStore } from '~/composables/editor/useEditorStore';
+import type { MenuBarItemData } from '~/lib/types/editor/menu';
 
 const library = useEditorLibrary();
 const editorStore = useEditorStore();

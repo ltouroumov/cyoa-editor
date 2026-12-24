@@ -2,10 +2,10 @@ import { Base64 } from 'js-base64';
 import { isNil, isNotNil, last } from 'ramda';
 import { match } from 'ts-pattern';
 
-import type { HasImage } from '~/composables/project/types/v1';
 import { useProjectRefs } from '~/composables/store/project';
 import { useSettingStore } from '~/composables/store/settings';
-import { isCacheable, isUrl, resolveUrl } from '~/composables/utils/url';
+import { isCacheable, isUrl, resolveUrl } from '~/lib/shared/url';
+import type { HasImage } from '~/lib/types/v1';
 
 export function useImageCache() {
   const { project, isLocal, isOriginLocal } = useProjectRefs();

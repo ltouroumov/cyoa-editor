@@ -209,13 +209,13 @@ import { useConfirm } from 'primevue/useconfirm';
 import { find, isNil, isNotNil, propEq } from 'ramda';
 
 import CacheOperations from '~/components/viewer/menu/CacheOperations.vue';
-import type { Project } from '~/composables/project/types/v1';
-import type { CacheItem } from '~/composables/shared/tables/viewer_projects';
-import { isCacheable } from '~/composables/utils/url';
-import type { ClearOptions } from '~/composables/viewer/cache/types';
-import { formatBytes } from '~/composables/viewer/cache/utils';
-import type { RowInfo } from '~/composables/viewer/types';
 import { useViewerLibrary } from '~/composables/viewer/useViewerLibrary';
+import type { CacheItem } from '~/lib/shared/tables/viewer_projects';
+import { isCacheable } from '~/lib/shared/url';
+import type { Project } from '~/lib/types/v1';
+import type { ClearOptions } from '~/lib/types/viewer/cache';
+import type { RowInfo } from '~/lib/types/viewer/library';
+import { formatBytes } from '~/lib/viewer/cache/utils';
 
 const $confirm = useConfirm();
 const $dialog: Ref = inject('dialogRef')!;

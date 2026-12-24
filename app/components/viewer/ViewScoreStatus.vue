@@ -24,9 +24,9 @@
 import * as R from 'ramda';
 import { computed } from 'vue';
 
-import type { PointType } from '~/composables/project/types/v1';
 import { useProjectRefs } from '~/composables/store/project';
 import { usePoints } from '~/composables/viewer/usePoints';
+import type { PointType } from '~/lib/types/v1';
 
 const $props = defineProps<{
   vertical?: boolean;

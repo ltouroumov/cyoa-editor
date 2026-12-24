@@ -21,10 +21,10 @@
 <script setup lang="ts">
 import { useEditorStore } from '~/composables/editor/useEditorStore';
 import { useProjectWriter } from '~/composables/editor/useProjectWriter';
-import { EntityType } from '~/composables/project/types/v2/base';
-import type { PageObject } from '~/composables/project/types/v2/objects';
-import { ObjectType } from '~/composables/project/types/v2/objects/base';
 import { useProjectStore } from '~/composables/project/useProjectStore';
+import { EntityType } from '~/lib/types/v2/base';
+import type { PageObject } from '~/lib/types/v2/objects';
+import { ObjectType } from '~/lib/types/v2/objects/base';
 
 const editorStore = useEditorStore();
 const projectStore = useProjectStore();

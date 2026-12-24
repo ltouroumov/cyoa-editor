@@ -17,30 +17,31 @@ import {
 import { match } from 'ts-pattern';
 import { onScopeDispose } from 'vue';
 
-import type { Project } from '~/composables/project/types/v1';
-import type {
-  CacheItem,
-  ViewerProjectCache,
-} from '~/composables/shared/tables/viewer_projects';
 import { useDexie } from '~/composables/shared/useDexie';
 import { useLiveQuery } from '~/composables/shared/useLiveQuery';
 import { useProjectStore } from '~/composables/store/project';
 import { useViewerRefs } from '~/composables/store/viewer';
-import { bufferToString, readFileContents } from '~/composables/utils';
-import { resolveUrl } from '~/composables/utils/url';
+import { useCacheWorker } from '~/composables/viewer/cache/useCacheWorker';
+import { bufferToString } from '~/lib/shared/buffer';
+import { readFileContents } from '~/lib/shared/file';
+import type {
+  CacheItem,
+  ViewerProjectCache,
+} from '~/lib/shared/tables/viewer_projects';
+import { resolveUrl } from '~/lib/shared/url';
+import type { Project } from '~/lib/types/v1';
 import type {
   CacheOptions,
   CacheResult,
   ClearOptions,
   ClearResult,
-} from '~/composables/viewer/cache/types';
-import { useCacheWorker } from '~/composables/viewer/cache/useCacheWorker';
-import { downloadFile, formatBytes } from '~/composables/viewer/cache/utils';
+} from '~/lib/types/viewer/cache';
 import type {
   LibraryData,
   ProjectListEntry,
   ViewerProject,
-} from '~/composables/viewer/types';
+} from '~/lib/types/viewer/library';
+import { downloadFile, formatBytes } from '~/lib/viewer/cache/utils';
 
 type CacheOperationStatus =
   | { status: 'running'; progress?: string }

@@ -72,9 +72,9 @@
 <script setup lang="ts">
 import { append, equals, indexOf, isNotEmpty, reject, swap, uniq } from 'ramda';
 
-import type { RowObject } from '~/composables/project/types/v2/objects';
-import { StyleTarget } from '~/composables/project/types/v2/styles';
 import { useProjectStore } from '~/composables/project/useProjectStore';
+import type { RowObject } from '~/lib/types/v2/objects';
+import { StyleTarget } from '~/lib/types/v2/styles';
 
 const projectStore = useProjectStore();
 const row = defineModel<RowObject>({ required: true });

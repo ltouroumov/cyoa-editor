@@ -3,9 +3,9 @@ import { has, isEmpty, isNil, last } from 'ramda';
 
 import BlankScreen from '~/components/editor/screens/BlankScreen.vue';
 import { useEditorStore } from '~/composables/editor/useEditorStore';
-import { ObjectType } from '~/composables/project/types/v2/objects/base';
 import { useProjectStore } from '~/composables/project/useProjectStore';
-import { mapWithIndex } from '~/composables/utils/mapWithIndex';
+import { mapWithIndex } from '~/lib/shared/mapWithIndex';
+import { ObjectType } from '~/lib/types/v2/objects/base';
 
 type ScreenComponent = { component: any; props?: any };
 

@@ -6,21 +6,17 @@ import {
   DefaultProjectConfig,
   DefaultProjectMedia,
   DefaultProjectStyles,
-} from '~/composables/project/defaults';
+} from '~/lib/editor/defaults';
 import type {
   Project,
   ProjectConfig,
   ProjectMedia,
   ProjectStyles,
-} from '~/composables/project/types/v2';
-import type { ClipboardItem } from '~/composables/project/types/v2/clipboard';
-import type {
-  AnyObject,
-  ChildObject,
-  ObjectMap,
-} from '~/composables/project/types/v2/objects';
-import type { ObjectType } from '~/composables/project/types/v2/objects/base';
-import type { ProjectScore } from '~/composables/project/types/v2/score';
+} from '~/lib/types/v2';
+import type { ClipboardItem } from '~/lib/types/v2/clipboard';
+import type { AnyObject, ChildObject, ObjectMap } from '~/lib/types/v2/objects';
+import type { ObjectType } from '~/lib/types/v2/objects/base';
+import type { ProjectScore } from '~/lib/types/v2/score';
 
 function copyToMap<V>(data: Record<string, V>): Map<string, V> {
   return new Map(Object.entries(data));

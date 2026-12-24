@@ -22,9 +22,10 @@ import { isEmpty, isNotNil, map, reverse, sortBy, sum } from 'ramda';
 
 import { useProjectRefs, useProjectStore } from '~/composables/store/project';
 import { useSettingRefs, useSettingStore } from '~/composables/store/settings';
-import { sleep } from '~/composables/utils/sleep';
-import type { ViewerProject } from '~/composables/viewer/types';
 import { useViewerLibrary } from '~/composables/viewer/useViewerLibrary';
+import { bufferToString } from '~/lib/shared/buffer';
+import { sleep } from '~/lib/shared/sleep';
+import type { ViewerProject } from '~/lib/types/viewer/library';
 
 const { store } = useProjectRefs();
 const config = useRuntimeConfig();

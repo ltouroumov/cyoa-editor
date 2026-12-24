@@ -33,13 +33,14 @@
 <script setup lang="ts">
 import { isEmpty, isNil, isNotEmpty, isNotNil } from 'ramda';
 
-import { buildConditions } from '~/composables/conditions';
-import type { ObjAddon } from '~/composables/project/types/v1';
 import { useProjectRefs } from '~/composables/store/project';
 import type { DisplaySettings } from '~/composables/store/settings';
 import { useViewerStore } from '~/composables/store/viewer';
-import { ViewContext } from '~/composables/viewer';
 import { usePoints } from '~/composables/viewer/usePoints';
+import type { ObjAddon } from '~/lib/types/v1';
+import { buildConditions } from '~/lib/viewer/conditions';
+import { formatText } from '~/lib/viewer/text';
+import { ViewContext } from '~/lib/viewer/viewContext';
 
 const $props = defineProps<{
   objId: string;

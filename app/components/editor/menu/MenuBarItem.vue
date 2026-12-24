@@ -29,7 +29,7 @@
 <script setup lang="ts">
 import { isNotNil } from 'ramda';
 
-import type { MenuBarItemData } from '~/components/editor/menu/types';
+import type { MenuBarItemData } from '~/lib/types/editor/menu';
 
 defineProps<{ item: MenuBarItemData }>();
 

@@ -55,9 +55,9 @@
 import { useToast } from 'primevue/usetoast';
 import * as R from 'ramda';
 
-import type { SavedBuildData } from '~/composables/shared/tables/viewer_builds';
-import { readFileContents } from '~/composables/utils';
 import { useBuildLibrary } from '~/composables/viewer/useBuildLibrary';
+import { readFileContents } from '~/lib/shared/file';
+import type { SavedBuildData } from '~/lib/shared/tables/viewer_builds';
 
 const $toast = useToast();
 

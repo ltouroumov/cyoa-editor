@@ -4,8 +4,8 @@
 
 <script setup lang="ts">
 import DynamicStyles from '~/components/utils/DynamicStyles.vue';
-import { ObjStylesGen, createStyles } from '~/components/viewer/style/engine';
-import type { ObjStyles } from '~/composables/project/types/v1/styles';
+import type { ObjStyles } from '~/lib/types/v1/styles';
+import { ObjStylesGen, createStyles } from '~/lib/viewer/style/engine';
 
 const { styles, objId } = defineProps<{ styles: ObjStyles; objId: string }>();
 

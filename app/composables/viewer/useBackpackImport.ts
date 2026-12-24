@@ -1,8 +1,8 @@
 import { Base64 } from 'js-base64';
 import * as R from 'ramda';
 
-import type { ProjectNote } from '~/composables/project/types/v1';
-import type { Selections } from '~/composables/store/project';
+import type { ProjectNote } from '~/lib/types/v1';
+import type { Selections } from '~/lib/types/viewer/selection';
 
 const LEGACY_RX =
   /^(?:[a-zA-Z0-9-_!@&.]+(?:\/ON#\d+)?)(?:,[a-zA-Z0-9-_!@&.]+(?:\/ON#\d+)?)*$/;

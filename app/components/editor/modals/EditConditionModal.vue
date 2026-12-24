@@ -18,7 +18,7 @@
 <script setup lang="ts">
 import { isNil, isNotNil } from 'ramda';
 
-import type { ConditionTerm } from '~/composables/project/types/v2/condition';
+import type { ConditionTerm } from '~/lib/types/v2/condition';
 
 type DialogInput = { term: ConditionTerm };
 type DialogResult = { update: ConditionTerm } | { remove: true };

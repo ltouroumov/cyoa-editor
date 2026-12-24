@@ -1,20 +1,14 @@
 import * as R from 'ramda';
 import { clone, isNotEmpty } from 'ramda';
 
-import {
-  getProjectInfo,
-  getSelectedItems,
-} from '~/components/viewer/utils/build';
+import { useDexie } from '~/composables/shared/useDexie';
+import { useProjectRefs, useProjectStore } from '~/composables/store/project';
 import type {
   SavedBuildData,
   SavedBuildItem,
-} from '~/composables/shared/tables/viewer_builds';
-import { useDexie } from '~/composables/shared/useDexie';
-import {
-  type Selections,
-  useProjectRefs,
-  useProjectStore,
-} from '~/composables/store/project';
+} from '~/lib/shared/tables/viewer_builds';
+import type { Selections } from '~/lib/types/viewer/selection';
+import { getProjectInfo, getSelectedItems } from '~/lib/viewer/builds';
 
 type UpdateBuildOptions = Partial<Omit<SavedBuildData, 'id'>> & {
   $choices?: boolean;

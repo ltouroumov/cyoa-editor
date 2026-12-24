@@ -97,12 +97,12 @@ import type { ComputedRef } from 'vue';
 
 import AddonDetails from '~/components/viewer/details/AddonDetails.vue';
 import MainDetails from '~/components/viewer/details/MainDetails.vue';
-import { buildConditions } from '~/composables/conditions';
-import type { ProjectObj, ProjectRow } from '~/composables/project/types/v1';
 import { useProjectRefs, useProjectStore } from '~/composables/store/project';
 import type { DisplaySettings } from '~/composables/store/settings';
 import { useImageCache } from '~/composables/viewer/cache/useImageCache';
 import { usePoints } from '~/composables/viewer/usePoints';
+import type { ProjectObj, ProjectRow } from '~/lib/types/v1';
+import { buildConditions } from '~/lib/viewer/conditions';
 
 const store = useProjectStore();
 const { selectedIds, selected } = useProjectRefs();

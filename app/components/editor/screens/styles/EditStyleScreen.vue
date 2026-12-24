@@ -58,7 +58,7 @@
 
 <script setup lang="ts">
 import { useDraftStyle } from '~/composables/editor/draft/useDraftStyle';
-import { StyleType } from '~/composables/project/types/v2/styles';
+import { StyleType } from '~/lib/types/v2/styles';
 
 const props = defineProps<{
   styleId: string;
