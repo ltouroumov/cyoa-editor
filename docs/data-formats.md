@@ -11,7 +11,7 @@ ICC Neo works with two data formats. This document describes their structure and
 
 ## Format Detection
 
-On import, the system validates against Yup schemas:
+On import, the system validates against Zod schemas:
 
 1. Check if valid V1 → load directly in viewer
 2. Check if valid V2 → load in editor

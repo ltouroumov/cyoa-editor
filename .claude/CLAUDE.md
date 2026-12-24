@@ -46,24 +46,29 @@ The codebase follows Nuxt.js conventions with all application code in the `app/`
   - `editor/`: Components for editing CYOA projects
   - `utils/`: Shared utility components
 
-- **`app/composables/`**: Core business logic and state management
-  - `project/`: Project data model, schemas, and validation
-  - `viewer/`: Viewer-specific logic (backpack, points, search)
-  - `editor/`: Editor-specific logic
-  - `store/`: Pinia stores (project, viewer, settings)
-  - `shared/`: Database tables and utilities
+- **`app/lib/`**: Plain TypeScript logic, grouped by side
+  - `viewer/`: Selection rules, points, layout, library, cache, search, export
+  - `editor/`: Object tree edits, URL routing, screen stack, choice search
+  - `import/`: V1 schema and V1 → V2 conversion
+  - `shared/`: Database, table definitions and small utilities
+  - `types/`: Data model types (`v1/`, `v2/`, `viewer/`, `editor/`)
+
+- **`app/composables/`**: Pinia stores and composables that wrap `lib`
+  - `viewer/`: Viewer stores (project, UI state, settings) and composables
+  - `editor/`: Editor stores (project, editor state) and composables
+  - `shared/`: `useDexie` and `useLiveQuery`
 
 ### Data Model
 
 **IMPORTANT**: The viewer and editor use different data formats:
-- **Viewer**: Uses **V1 format** (MeanDelay iCYOA compatible) - see `app/composables/project/types/v1/`
-- **Editor**: Uses **V2 format** (not yet finalized) - see `app/composables/project/types/v2/`
+- **Viewer**: Uses **V1 format** (MeanDelay iCYOA compatible) - see `app/lib/types/v1/`
+- **Editor**: Uses **V2 format** (not yet finalized) - see `app/lib/types/v2/`
 
 #### V2 Data Model (Editor Only)
 
 The V2 project data model is hierarchical: **pages → rows → choices → addons**
 
-Key types defined in `app/composables/project/types/v2/`:
+Key types defined in `app/lib/types/v2/`:
 
 ```typescript
 interface Project {
@@ -88,16 +93,17 @@ In V2, objects are stored in a flat map with parent-child relationships tracked 
 
 ### State Management
 
-Uses Pinia stores with composable patterns:
+Uses Pinia stores with composable patterns. The viewer and editor have separate project stores.
 
-- **`useProjectStore()`** (`app/composables/project/useProjectStore.ts`): Main project data store
-  - Manages objects, children, scores, config, styles, media
-  - Handles parent-child relationships
-  - Used by both viewer and editor
+- **`useViewerProjectStore()`** (`app/composables/viewer/useViewerProjectStore.ts`): The loaded V1 project, selected choices and notes (viewer only)
 
-- **`useViewerStore()`** (`app/composables/store/viewer.ts`): Viewer UI state
+- **`useViewerStore()`** (`app/composables/viewer/useViewerStore.ts`): Viewer UI state
   - Modal visibility (backpack, notes, search, project menu)
   - Project list from `config/viewer/projects.json`
+
+- **`useProjectStore()`** (`app/composables/editor/useProjectStore.ts`): The V2 project being edited (editor only)
+  - Manages objects, children, scores, config, styles, media
+  - Handles parent-child relationships
 
 - **`useEditorStore()`** (`app/composables/editor/useEditorStore.ts`): Editor mode state
   - Current editing mode (library/editor)
@@ -105,7 +111,7 @@ Uses Pinia stores with composable patterns:
 
 ### Data Persistence
 
-Uses Dexie.js (IndexedDB wrapper) for local storage (`app/composables/shared/useDexie.ts`):
+Uses Dexie.js (IndexedDB wrapper) for local storage (`app/composables/shared/useDexie.ts`, tables in `app/lib/shared/tables/`):
 
 ```typescript
 class AppDb extends Dexie {
@@ -143,17 +149,17 @@ Supports remote project lists via the `remote` field for fetching additional pro
 
 - **Tailwind CSS v4** with custom configuration
 - **PrimeVue** UI components with custom "Gold Morning" preset
-- Dynamic styles generated from project style rules (see `app/components/viewer/style/engine.ts`)
+- Dynamic styles generated from project style rules (see `app/lib/viewer/style/engine.ts`)
 - Supports both light and dark themes via `.light-theme` / `.dark-theme` classes
 - Custom grid system: extends up to 60 columns for flexible layouts
 
 ### Import/Export
 
 **Format Usage**:
-- **V1 Format** (see `app/composables/project/schema/v1-format.ts`): Used by the **viewer** for MeanDelay iCYOA compatibility. This is the primary production format.
-- **V2 Format** (see `app/composables/project/schema/v2-format.ts`): Used by the **editor** (early prototype). This format is not yet finalized and subject to change.
+- **V1 Format** (see `app/lib/import/schema/v1-format.ts`): Used by the **viewer** for MeanDelay iCYOA compatibility. This is the primary production format.
+- **V2 Format** (see `app/lib/import/schema/v2-format.ts`): Used by the **editor** (early prototype). This format is not yet finalized and subject to change.
 
-Import logic handles format detection in `app/composables/project/import.ts`. When working on the viewer, use V1 format exclusively.
+Import logic handles format detection in `app/lib/import/project.ts`. When working on the viewer, use V1 format exclusively.
 
 ## Code layout rules
 

@@ -9,7 +9,7 @@ ICC-Neo has two independent sides, tracked separately on every row:
 - **viewer** — runtime in `app/components/viewer` / `app/composables/viewer`.
   Reads the **legacy (V1) format** directly for MeanDelay iCYOA compatibility.
 - **editor** — authoring prototype in `app/components/editor` /
-  `app/composables/project/types/v2`. Uses the **Neo (V2) format**, which is
+  `app/lib/types/v2`. Uses the **Neo (V2) format**, which is
   deliberately more expressive than V1 and still unfinalised.
 
 ## Scope
@@ -125,7 +125,7 @@ Overall: **viewer 71/103 · editor 21/104**
 - Multi-select scores scale with the pick count — viewer: [Done] · editor: [?]
 - Per-score before/after label text (`beforeText` / `afterText`) — viewer: [Done] · editor: [Partial] — V2 has one `unit`, no per-score text
 - Clamp at zero — block a selection that would push a point type below zero (`belowZeroNotAllowed`, enforced in `checkPoints`) — viewer: [Done] · editor: [Missing] — `violatesBelowZero` guard in `setSelected` rejects an interactive select whose totals would go negative for a flagged point type; bulk import bypasses it, matching legacy
-- `+` / `-` sign prefix and its inversion (`plussOrMinusAdded` / `plussOrMinusInverted`) — viewer: [Done] · editor: [Missing] — `applyScoreSign` in `ViewScore.vue` ports the legacy `ObjectScore` badge: magnitude only, with an optional sign when `plussOrMinusAdded` is set (legacy-default polarity: negative value shows `+`, `plussOrMinusInverted` flips it). Row/point-bar totals keep the real signed value, matching legacy
+- `+` / `-` sign prefix and its inversion (`plussOrMinusAdded` / `plussOrMinusInverted`) — viewer: [Done] · editor: [Missing] — `applyScoreSign` in `scoreSign.ts` ports the legacy `ObjectScore` badge: magnitude only, with an optional sign when `plussOrMinusAdded` is set (legacy-default polarity: negative value shows `+`, `plussOrMinusInverted` flips it). Row/point-bar totals keep the real signed value, matching legacy
 - Positive / negative point colours (`pointColorsIsOn` / `positiveColor` / `negativeColor`, plus `barPointPos` / `barPointNeg` on the bar) — viewer: [Deferred] · editor: [Deferred] — visual, out of scope
 - Point type icon / image (`iconIsOn` / `image` / `imageOnSide` / `imageSidePlacement`) — viewer: [Deferred] · editor: [Deferred] — visual, out of scope
 - Fixed point bar showing all (gated) point types — viewer: [Done] · editor: [N/A] — `ViewScoreStatus` / `RowScores`
