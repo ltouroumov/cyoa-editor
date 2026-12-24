@@ -26,8 +26,8 @@
 <script setup lang="ts">
 import { isEmpty } from 'ramda';
 
-import { useModalClient } from '~/components/editor/utils/useModalClient';
 import { useChoiceSearch } from '~/composables/editor/useChoiceSearch';
+import { useModalClient } from '~/composables/editor/useModalClient';
 import { useProjectStore } from '~/composables/editor/useProjectStore';
 
 const $project = useProjectStore();

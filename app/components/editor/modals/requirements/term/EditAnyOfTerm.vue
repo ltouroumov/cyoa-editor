@@ -37,7 +37,7 @@
 <script setup lang="ts">
 import { append, head, length, modify, remove, update } from 'ramda';
 
-import { useAddConditionModal } from '~/components/editor/modals/requirements/useAddConditionModal';
+import { useAddConditionModal } from '~/composables/editor/useAddConditionModal';
 import type { AnyOfCondition, ConditionTerm } from '~/lib/types/v2/condition';
 
 const { showAddConditionModal } = useAddConditionModal();

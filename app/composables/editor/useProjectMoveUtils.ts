@@ -1,38 +1,29 @@
-import { clone, findIndex, propEq } from 'ramda';
-
 import { useProjectStore } from '~/composables/editor/useProjectStore';
+import {
+  moveRelative as moveBy,
+  moveAbsolute as moveTo,
+} from '~/lib/editor/tree';
 import type { ChildObject } from '~/lib/types/v2/objects';
 
 export function useProjectMoveUtils() {
   const projectStore = useProjectStore();
 
-  function moveRelative(objectId: string, offset: number) {
+  function reorder(
+    objectId: string,
+    order: (siblings: ChildObject[]) => ChildObject[] | null,
+  ) {
     const parentId: string = projectStore.getParent(objectId)!;
-    const childArr: ChildObject[] = clone(projectStore.children.get(parentId)!);
-
-    const childIndex = findIndex(propEq(objectId, 'id'), childArr);
-    if (childIndex > -1) {
-      const targetIndex = childIndex + offset;
-      // Guard against OOB moves
-      if (targetIndex > childArr.length - 1 || targetIndex < 0) return;
-
-      const moveArr = childArr.splice(childIndex, 1);
-      childArr.splice(targetIndex, 0, ...moveArr);
-      projectStore.children.set(parentId, childArr);
+    const siblings = order(projectStore.children.get(parentId)!);
+    if (siblings) {
+      projectStore.children.set(parentId, siblings);
     }
   }
 
-  function moveAbsolute(objectId: string, position: number) {
-    const parentId: string = projectStore.getParent(objectId)!;
-    const childArr: ChildObject[] = clone(projectStore.children.get(parentId)!);
+  const moveRelative = (objectId: string, offset: number) =>
+    reorder(objectId, (siblings) => moveBy(siblings, objectId, offset));
 
-    const childIndex = findIndex(propEq(objectId, 'id'), childArr);
-    if (childIndex > -1) {
-      const moveArr = childArr.splice(childIndex, 1);
-      childArr.splice(position, 0, ...moveArr);
-      projectStore.children.set(parentId, childArr);
-    }
-  }
+  const moveAbsolute = (objectId: string, position: number) =>
+    reorder(objectId, (siblings) => moveTo(siblings, objectId, position));
 
   return {
     moveRelative,

@@ -43,7 +43,7 @@
 <script setup lang="ts">
 import { isNil, isNotNil } from 'ramda';
 
-import { useAddConditionModal } from '~/components/editor/modals/requirements/useAddConditionModal';
+import { useAddConditionModal } from '~/composables/editor/useAddConditionModal';
 import type { ConditionTerm } from '~/lib/types/v2/condition';
 
 const { showAddConditionModal } = useAddConditionModal();

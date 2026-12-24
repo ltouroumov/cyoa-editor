@@ -14,8 +14,8 @@
 </template>
 
 <script setup lang="ts">
-import { useScreenDispatch } from '~/components/editor/screens/useScreenDispatch';
 import { useEditorStore } from '~/composables/editor/useEditorStore';
+import { useScreenDispatch } from '~/composables/editor/useScreenDispatch';
 
 const { bcHome, bcStack } = useScreenDispatch();
 const editorStore = useEditorStore();

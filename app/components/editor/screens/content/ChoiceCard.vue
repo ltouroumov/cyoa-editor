@@ -44,16 +44,17 @@
 
 <script setup lang="ts">
 import type { MenuItem } from 'primevue/menuitem';
-import { clone, findIndex, isNil, propEq } from 'ramda';
+import { isNil } from 'ramda';
 
 import ChoiceImage from '~/components/editor/screens/content/choice/ChoiceImage.vue';
 import ChoiceMove from '~/components/editor/screens/content/choice/ChoiceMove.vue';
 import { useEditorStore } from '~/composables/editor/useEditorStore';
 import { useProjectClipboard } from '~/composables/editor/useProjectClipboard';
+import { useProjectMoveUtils } from '~/composables/editor/useProjectMoveUtils';
 import { useProjectStore } from '~/composables/editor/useProjectStore';
 import { useProjectWriter } from '~/composables/editor/useProjectWriter';
 import { EntityType } from '~/lib/types/v2/base';
-import type { ChildObject, ChoiceObject } from '~/lib/types/v2/objects';
+import type { ChoiceObject } from '~/lib/types/v2/objects';
 import { ObjectType } from '~/lib/types/v2/objects/base';
 
 const $confirm = useConfirm();
@@ -79,29 +80,9 @@ function editChoice() {
   });
 }
 
-function moveUp() {
-  const parentId: string = projectStore.getParent(choice.value.id)!;
-  const childArr: ChildObject[] = clone(projectStore.children.get(parentId)!);
-
-  const childIndex = findIndex(propEq(choice.value.id, 'id'), childArr);
-  if (childIndex > 0) {
-    const moveArr = childArr.splice(childIndex, 1);
-    childArr.splice(childIndex - 1, 0, ...moveArr);
-    projectStore.children.set(parentId, childArr);
-  }
-}
-
-function moveDown() {
-  const parentId: string = projectStore.getParent(choice.value.id)!;
-  const childArr: ChildObject[] = clone(projectStore.children.get(parentId)!);
-
-  const childIndex = findIndex(propEq(choice.value.id, 'id'), childArr);
-  if (childIndex > -1 && childIndex < childArr.length - 1) {
-    const moveArr = childArr.splice(childIndex, 1);
-    childArr.splice(childIndex + 1, 0, ...moveArr);
-    projectStore.children.set(parentId, childArr);
-  }
-}
+const { moveRelative } = useProjectMoveUtils();
+const moveUp = () => moveRelative(choice.value.id, -1);
+const moveDown = () => moveRelative(choice.value.id, 1);
 
 const menu = ref();
 const menuItems: MenuItem[] = [

@@ -27,8 +27,8 @@
 
 <script setup lang="ts">
 import EditorBreadcrumbs from '~/components/editor/screens/EditorBreadcrumbs.vue';
-import { useScreenDispatch } from '~/components/editor/screens/useScreenDispatch';
 import { useEditorStore } from '~/composables/editor/useEditorStore';
+import { useScreenDispatch } from '~/composables/editor/useScreenDispatch';
 
 const editorStore = useEditorStore();
 const { screen } = useScreenDispatch();

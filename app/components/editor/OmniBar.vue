@@ -61,9 +61,9 @@
 import { InputText } from 'primevue';
 import { clone, includes, isEmpty, isNotEmpty, length, toLower } from 'ramda';
 
-import { buildStackFromObjectId } from '~/components/editor/screens/useScreenDispatch';
 import { useEditorStore } from '~/composables/editor/useEditorStore';
 import { useProjectStore } from '~/composables/editor/useProjectStore';
+import { buildStackFromObjectId } from '~/lib/editor/screenStack';
 import type { ObjectType } from '~/lib/types/v2/objects/base';
 
 const editorStore = useEditorStore();
@@ -126,7 +126,7 @@ const results = computed((): SearchResults => {
 });
 
 function showObject(objectId: string) {
-  const stack = buildStackFromObjectId(objectId);
+  const stack = buildStackFromObjectId(useProjectStore(), objectId);
 
   editorStore.root = 'content';
   editorStore.stack = stack;

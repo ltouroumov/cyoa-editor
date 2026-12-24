@@ -13,7 +13,7 @@
 </template>
 
 <script setup lang="ts">
-import { useActionsDispatch } from '~/components/editor/actions/useActionsDispatch';
+import { useActionsDispatch } from '~/composables/editor/useActionsDispatch';
 
 const { actions } = useActionsDispatch();
 </script>

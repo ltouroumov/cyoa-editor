@@ -1,5 +1,5 @@
 import type { MenuItem } from 'primevue/menuitem';
-import { has, isEmpty, isNil, last } from 'ramda';
+import { isEmpty, last } from 'ramda';
 
 import BlankScreen from '~/components/editor/screens/BlankScreen.vue';
 import { useEditorStore } from '~/composables/editor/useEditorStore';
@@ -40,73 +40,6 @@ const EditScoreScreen = defineAsyncComponent(
   () =>
     import('~/components/editor/screens/content/scores/EditScoreScreen.vue'),
 );
-
-export function buildStackFromObjectId(objectId: string, hint?: string): any[] {
-  const projectStore = useProjectStore();
-  const stack = [];
-
-  if (
-    (hint === 'object' || isNil(hint)) &&
-    projectStore.objects.has(objectId)
-  ) {
-    const parents = projectStore.getParents(objectId);
-    for (const parentId of parents) {
-      const object = projectStore.objects.get(parentId)!;
-      switch (object.type) {
-        case ObjectType.page:
-          stack.push({
-            type: 'edit-page',
-            pageId: object.id,
-          });
-          break;
-        case ObjectType.row:
-          stack.push({
-            type: 'edit-row',
-            rowId: object.id,
-          });
-          break;
-        case ObjectType.choice:
-          stack.push({
-            type: 'edit-choice',
-            choiceId: object.id,
-          });
-          break;
-        case ObjectType.addon:
-          stack.push({
-            type: 'edit-addon',
-            addonId: object.id,
-          });
-          break;
-      }
-    }
-  } else if (
-    (hint === 'score' || isNil(hint)) &&
-    projectStore.scores.has(objectId)
-  ) {
-    stack.push({
-      type: 'edit-score',
-      scoreId: objectId,
-    });
-  } else if (
-    (hint === 'style' || isNil(hint)) &&
-    has(objectId, projectStore.styles.rules)
-  ) {
-    stack.push({
-      type: 'edit-style',
-      styleId: objectId,
-    });
-  } else if (
-    (hint === 'image' || isNil(hint)) &&
-    has(objectId, projectStore.media.images)
-  ) {
-    stack.push({
-      type: 'edit-image',
-      imageId: objectId,
-    });
-  }
-
-  return stack;
-}
 
 export function useScreenDispatch() {
   const editorStore = useEditorStore();
