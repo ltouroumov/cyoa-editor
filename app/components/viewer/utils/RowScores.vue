@@ -13,8 +13,8 @@
 <script setup lang="ts">
 import { join, map, toPairs } from 'ramda';
 
-import type { ScoreAcc } from '~/composables/viewer/usePoints';
 import { useViewerProjectStore } from '~/composables/viewer/useViewerProjectStore';
+import type { ScoreAcc } from '~/lib/types/viewer/selection';
 
 const store = useViewerProjectStore();
 
