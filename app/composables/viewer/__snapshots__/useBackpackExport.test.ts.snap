@@ -1,0 +1,27 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`useBackpackExport > writes the choices as Markdown 1`] = `
+"# Fixture
+
+## Scores
+- 8
+- 5
+
+## Result
+
+### A
+### M (x2)
+- 1
+
+## Build Notes
+
+### Result
+row note
+**A:** hi
+
+## Global Notes
+
+### Story
+global
+"
+`;
