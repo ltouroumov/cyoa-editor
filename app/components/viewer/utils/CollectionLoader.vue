@@ -1,6 +1,7 @@
 <template>
   <div
-    v-if="isVisible"
+    v-if="hasBeenVisible"
+    v-show="isVisible"
     class="collection-loader"
     :class="{ loading: isLoading }"
   >
@@ -28,6 +29,10 @@ const $props = defineProps<{
   step: number;
   wrapper?: { tag: string; props: any };
 }>();
+
+// Nothing is rendered until the first time the collection is visible. After
+// that it is only hidden, so showing it again doesn't remount every item.
+const hasBeenVisible = ref<boolean>($props.isVisible);
 
 const visible = ref<any[]>([]);
 const index = ref<number>(0);
@@ -57,6 +62,8 @@ const $interval = useIntervalFn(addVisible, 100, {
 watch(
   () => $props.isVisible,
   (newVal) => {
+    if (newVal) hasBeenVisible.value = true;
+
     if (newVal && !isCompleted.value) {
       $interval.resume();
       $timeout.start();
