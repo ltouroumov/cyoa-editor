@@ -1,3 +1,4 @@
+import { defineStore, storeToRefs } from 'pinia';
 import * as R from 'ramda';
 import { computed } from 'vue';
 
@@ -16,7 +17,9 @@ import {
 export type ScoreAcc = { cost: number; gain: number };
 type ScoreRes = { id: string } & ScoreAcc;
 
-export function usePoints() {
+// A store so that the totals are computed once and shared: every choice, score
+// and requirement reads them.
+const usePointsStore = defineStore('points', () => {
   const store = useProjectStore();
 
   const startingSums = (): Record<string, number> =>
@@ -101,6 +104,14 @@ export function usePoints() {
   const points = computed<Record<string, number>>(() =>
     pointsForSelection(R.clone(store.selected)),
   );
+
+  return { points, pointsForSelection, computePointsForSelection };
+});
+
+export function usePoints() {
+  const pointsStore = usePointsStore();
+  const { points } = storeToRefs(pointsStore);
+  const { pointsForSelection, computePointsForSelection } = pointsStore;
 
   return { points, pointsForSelection, computePointsForSelection };
 }
