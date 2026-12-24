@@ -104,7 +104,7 @@ import {
   useViewerProjectStore,
 } from '~/composables/viewer/useViewerProjectStore';
 import type { ProjectObj, ProjectRow } from '~/lib/types/v1';
-import { buildConditions } from '~/lib/viewer/conditions';
+import { isAddonEnabled } from '~/lib/viewer/addons';
 import type { DisplaySettings } from '~/lib/viewer/displaySettings';
 
 const store = useViewerProjectStore();
@@ -146,9 +146,8 @@ const addonStates = computed(() => {
   const states: Record<number, ComputedRef<boolean>> = {};
   for (let idx = 0; idx < R.length($props.obj.addons); idx++) {
     const addon = $props.obj.addons[idx];
-    const condition = buildConditions(addon);
     const isEnabled = computed(() =>
-      condition(selectedIds.value, points.value),
+      isAddonEnabled(addon, selectedIds.value, points.value),
     );
     states[idx] = isEnabled;
   }

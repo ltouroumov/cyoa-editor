@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { mergeProjectLists } from '~/lib/viewer/library/projectList';
+import {
+  filterProjects,
+  mergeProjectLists,
+} from '~/lib/viewer/library/projectList';
 
 const p = (id: string, title = id) => ({ id, title, file_url: '' });
 
@@ -18,5 +21,14 @@ describe('mergeProjectLists', () => {
       ['r2', 'remote'],
       ['r1', 'remote'],
     ]);
+  });
+});
+
+describe('filterProjects', () => {
+  const projects = [{ title: 'Magic School' }, { title: 'Space' }] as any;
+
+  it('matches every word, ignoring case', () => {
+    expect(filterProjects(projects, 'school MAG')).toEqual([projects[0]]);
+    expect(filterProjects(projects, '')).toBe(projects);
   });
 });

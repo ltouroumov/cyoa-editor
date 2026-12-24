@@ -7,7 +7,13 @@ import type {
   SavedBuildItem,
   SavedBuildProject,
 } from '~/lib/shared/tables/viewer_builds';
-import type { ProjectObj, ProjectRow, ProjectStore } from '~/lib/types/v1';
+import type {
+  ProjectFile,
+  ProjectObj,
+  ProjectRow,
+  ProjectStore,
+} from '~/lib/types/v1';
+import { ProjectMatch } from '~/lib/types/viewer/builds';
 import type { Selections } from '~/lib/types/viewer/selection';
 
 export const getProjectInfo = (store: ProjectStore): SavedBuildProject => {
@@ -89,3 +95,19 @@ export const shouldReplaceBuild = (
   !existing ||
   new Date(incoming.updatedAt).getTime() >
     new Date(existing.updatedAt).getTime();
+
+export function matchBuild(
+  project: ProjectFile,
+  build: SavedBuildData,
+): ProjectMatch {
+  if (
+    project.projectId === build.project.projectId ||
+    project.projectHash === build.project.hash
+  ) {
+    return ProjectMatch.Hash;
+  }
+  if (project.projectName === build.project.name) {
+    return ProjectMatch.Name;
+  }
+  return ProjectMatch.None;
+}

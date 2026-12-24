@@ -211,11 +211,15 @@ import { find, isNil, isNotNil, propEq } from 'ramda';
 import CacheOperations from '~/components/viewer/menu/CacheOperations.vue';
 import { useViewerLibrary } from '~/composables/viewer/useViewerLibrary';
 import type { CacheItem } from '~/lib/shared/tables/viewer_projects';
-import { isCacheable } from '~/lib/shared/url';
 import type { Project } from '~/lib/types/v1';
 import type { ClearOptions } from '~/lib/types/viewer/cache';
 import type { RowInfo } from '~/lib/types/viewer/library';
 import { formatBytes } from '~/lib/viewer/cache/utils';
+import {
+  countProjectImages,
+  selectionImageStats,
+  sumCachedImages,
+} from '~/lib/viewer/library/imageStats';
 
 const $confirm = useConfirm();
 const $dialog: Ref = inject('dialogRef')!;
@@ -256,43 +260,18 @@ const projectData = computedAsync(async () => {
 const projectStats = computedAsync(async () => {
   if (isNil(projectData.value) || isNil(project.value)) return null;
 
-  let totalRows = 0;
-  let totalImages = 0;
-  for (const row of projectData.value.rows) {
-    totalRows++;
-
-    if (isCacheable(row.image)) {
-      totalImages++;
-    }
-    for (const obj of row.objects) {
-      if (isCacheable(obj.image)) {
-        totalImages++;
-      }
-
-      for (const addon of obj.addons) {
-        if (isCacheable(addon.image)) {
-          totalImages++;
-        }
-      }
-    }
-  }
-
-  return { totalRows, totalImages, projectFileSize: projectFileSize.value };
+  return {
+    ...countProjectImages(projectData.value),
+    projectFileSize: projectFileSize.value,
+  };
 }, null);
 
 const rows = computed(() => {
   if (!project.value || !projectStats.value) return null;
 
   const cachedItems: CacheItem[] = project.value.cachedItems ?? [];
-  const totalImagesCached = cachedItems.reduce((acc, item) => {
-    if (item.type === 'images.row') return acc + item.count;
-    else return acc;
-  }, 0);
-
-  const totalImagesSize = cachedItems.reduce((acc, item) => {
-    if (item.type === 'images.row') return acc + (item.size ?? 0);
-    else return acc;
-  }, 0);
+  const { count: totalImagesCached, size: totalImagesSize } =
+    sumCachedImages(cachedItems);
 
   return {
     ...projectStats.value,
@@ -340,29 +319,9 @@ const globalStats = computed(() => {
   };
 });
 
-const selectionStats = computed(() => {
-  if (selectedRows.value.length === 0) return { total: 0, cached: 0 };
-
-  const total = selectedRows.value.reduce(
-    (acc, r) => acc + (r.totalImageCount || 0),
-    0,
-  );
-
-  const cachedMap = (project.value?.cachedItems ?? []).reduce(
-    (acc, item) => {
-      if (item.type === 'images.row') acc[item.rowId] = item.count;
-      return acc;
-    },
-    {} as Record<string, number>,
-  );
-
-  const cached = selectedRows.value.reduce(
-    (acc, r) => acc + (cachedMap[r.id] ?? 0),
-    0,
-  );
-
-  return { total, cached };
-});
+const selectionStats = computed(() =>
+  selectionImageStats(selectedRows.value, project.value?.cachedItems ?? []),
+);
 
 const effectiveStats = computed(() => {
   const isSelection = selectedRows.value.length > 0;

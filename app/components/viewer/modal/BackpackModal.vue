@@ -94,9 +94,9 @@
 </template>
 
 <script setup lang="ts">
-import BackpackView from '~/components/viewer/utils/BackpackView.vue';
-import ExportCode from '~/components/viewer/utils/ExportCode.vue';
-import ImportCode from '~/components/viewer/utils/ImportCode.vue';
+import BackpackView from '~/components/viewer/backpack/BackpackView.vue';
+import ExportCode from '~/components/viewer/backpack/ExportCode.vue';
+import ImportCode from '~/components/viewer/backpack/ImportCode.vue';
 import { useBackpackExport } from '~/composables/viewer/useBackpackExport';
 import { useBackpackRender } from '~/composables/viewer/useBackpackRender';
 import {

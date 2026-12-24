@@ -66,7 +66,7 @@
 
 <script setup lang="ts">
 import ProjectMenu from '~/components/viewer/ProjectMenu.vue';
-import ViewerSettings from '~/components/viewer/utils/ViewerSettings.vue';
+import ViewerSettings from '~/components/viewer/settings/ViewerSettings.vue';
 import { useViewerLibrary } from '~/composables/viewer/useViewerLibrary';
 import { useViewerProjectRefs } from '~/composables/viewer/useViewerProjectStore';
 import { useViewerRefs } from '~/composables/viewer/useViewerStore';

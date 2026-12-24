@@ -20,7 +20,7 @@ import type {
   ProjectLookup,
   Selections,
 } from '~/lib/types/viewer/selection';
-import { buildConditions } from '~/lib/viewer/conditions';
+import { isAddonEnabled } from '~/lib/viewer/addons';
 import { computeSelectionScores } from '~/lib/viewer/points/totals';
 
 type PackInput = {
@@ -60,10 +60,10 @@ export function groupPackRows({
   const selectedChoices = map(([id, count]): PackRowChoice => {
     const obj = lookup.getObject(id);
 
-    const activeAddons = filter((addon) => {
-      const condition = buildConditions(addon);
-      return condition(selectedIds, points);
-    }, obj.addons);
+    const activeAddons = filter(
+      (addon) => isAddonEnabled(addon, selectedIds, points),
+      obj.addons,
+    );
 
     return {
       obj: obj,

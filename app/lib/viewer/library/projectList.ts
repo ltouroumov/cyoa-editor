@@ -1,11 +1,17 @@
 import {
+  __,
+  all,
   concat,
+  includes,
   indexBy,
+  isEmpty,
   isNil,
   keys,
   mergeLeft,
   prop,
   propEq,
+  split,
+  toLower,
   uniq,
 } from 'ramda';
 
@@ -59,4 +65,18 @@ export function mergeProjectLists(
         return a.title.localeCompare(b.title);
       }
     });
+}
+
+/** Projects whose title contains every word of the search. */
+export function filterProjects<T extends ViewerProject>(
+  projects: T[],
+  search: string,
+): T[] {
+  if (isEmpty(search)) return projects;
+
+  const terms = split(' ', toLower(search));
+  return projects.filter((project) => {
+    const title = toLower(project.title);
+    return all(includes(__, title), terms);
+  });
 }

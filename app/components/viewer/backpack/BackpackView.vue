@@ -40,7 +40,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 
-import RowScores from '~/components/viewer/utils/RowScores.vue';
+import RowScores from '~/components/viewer/RowScores.vue';
 import { useBackpack } from '~/composables/viewer/useBackpack';
 import { useViewerProjectStore } from '~/composables/viewer/useViewerProjectStore';
 import type { DisplaySettings } from '~/lib/viewer/displaySettings';

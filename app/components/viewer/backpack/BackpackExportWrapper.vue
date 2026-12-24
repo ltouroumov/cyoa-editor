@@ -17,7 +17,7 @@
 <script setup lang="ts">
 import { isNotEmpty } from 'ramda';
 
-import BackpackView from '~/components/viewer/utils/BackpackView.vue';
+import BackpackView from '~/components/viewer/backpack/BackpackView.vue';
 import { useBuildNotes } from '~/composables/viewer/useBuildNotes';
 import {
   useSettingRefs,

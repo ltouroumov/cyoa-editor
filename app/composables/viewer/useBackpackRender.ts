@@ -1,6 +1,6 @@
 import { h, render } from 'vue';
 
-import BackpackExportWrapper from '~/components/viewer/utils/BackpackExportWrapper.vue';
+import BackpackExportWrapper from '~/components/viewer/backpack/BackpackExportWrapper.vue';
 import { downloadUrl } from '~/lib/shared/download';
 import {
   copyStyles,

@@ -121,18 +121,10 @@
 
 <script setup lang="ts">
 import { format } from 'date-fns';
-import {
-  __,
-  all,
-  includes,
-  isEmpty,
-  isNil,
-  isNotNil,
-  split,
-  toLower,
-} from 'ramda';
+import { isNil, isNotNil } from 'ramda';
 
 import { useViewerLibrary } from '~/composables/viewer/useViewerLibrary';
+import { filterProjects } from '~/lib/viewer/library/projectList';
 
 const $dialog = useDialog();
 
@@ -144,17 +136,9 @@ const { projectList, librarySettings, loadProject } = useViewerLibrary();
 
 const search = ref<string>('');
 
-const projects = computed(() => {
-  if (isEmpty(search.value)) return projectList.value;
-  else {
-    const searchStr = toLower(search.value);
-    const terms = split(' ', searchStr);
-    return projectList.value.filter((project) => {
-      const title = toLower(project.title);
-      return all(includes(__, title), terms);
-    });
-  }
-});
+const projects = computed(() =>
+  filterProjects(projectList.value, search.value),
+);
 
 const LazyCacheDialog = defineAsyncComponent(
   () => import('./menu/CacheDialog.vue'),
