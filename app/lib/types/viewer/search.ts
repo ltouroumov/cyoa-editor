@@ -1,4 +1,4 @@
-import type { Project } from '~/lib/types/v1';
+import type { ObjAddon, Project, ProjectObj, ProjectRow } from '~/lib/types/v1';
 
 export type SearchEvent =
   | { type: 'init'; project: Project }
@@ -11,4 +11,15 @@ export type WorkerSearchResult =
       rowId: string;
       objId: string;
       addonId: string | number;
+    };
+
+export type SearchResult =
+  | { type: 'object'; key: string; row: ProjectRow; obj: ProjectObj }
+  | {
+      type: 'addon';
+      key: string;
+      row: ProjectRow;
+      obj: ProjectObj;
+      addon: ObjAddon;
+      index: number;
     };

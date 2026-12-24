@@ -1,17 +1,16 @@
-import { map } from 'ramda';
 import { Subject } from 'rxjs';
-import { match } from 'ts-pattern';
 
 import {
   useViewerProjectRefs,
   useViewerProjectStore,
 } from '~/composables/viewer/useViewerProjectStore';
 import { sleep } from '~/lib/shared/sleep';
-import type { ObjAddon, ProjectObj, ProjectRow } from '~/lib/types/v1';
 import type {
   SearchEvent,
+  SearchResult,
   WorkerSearchResult,
 } from '~/lib/types/viewer/search';
+import { toSearchResults } from '~/lib/viewer/search/results';
 import SearchWorker from '~/lib/viewer/search/worker?worker';
 
 export function useSearch() {
@@ -99,33 +98,11 @@ export function useSearch() {
     });
 
     searchResultCount.value = count;
-    searchResults.value = map((result: WorkerSearchResult): SearchResult => {
-      return match(result)
-        .with({ type: 'object' }, ({ rowId, objId }): SearchResult => {
-          const row = getRow(rowId);
-          const obj = getObject(objId);
-          return {
-            type: 'object',
-            key: objId,
-            row: row,
-            obj: obj,
-          };
-        })
-        .with({ type: 'addon' }, ({ rowId, objId, addonId }): SearchResult => {
-          const row = getRow(rowId);
-          const obj = getObject(objId);
-          const addon = getObjectAddon(objId, addonId);
-          return {
-            type: 'addon',
-            row: row,
-            obj: obj,
-            addon: addon!.data,
-            index: addon!.index,
-            key: `${objId}:${addonId}`,
-          };
-        })
-        .exhaustive();
-    }, results);
+    searchResults.value = toSearchResults(results, {
+      getRow,
+      getObject,
+      getObjectAddon,
+    });
   }
 
   async function updateResults() {
@@ -148,14 +125,3 @@ export function useSearch() {
     closeSearchWorker,
   };
 }
-
-export type SearchResult =
-  | { type: 'object'; key: string; row: ProjectRow; obj: ProjectObj }
-  | {
-      type: 'addon';
-      key: string;
-      row: ProjectRow;
-      obj: ProjectObj;
-      addon: ObjAddon;
-      index: number;
-    };

@@ -199,12 +199,13 @@
 import { debounce } from 'perfect-debounce';
 import { isEmpty, range } from 'ramda';
 
-import { type SearchResult, useSearch } from '~/composables/viewer/useSearch';
+import { useSearch } from '~/composables/viewer/useSearch';
 import {
   useViewerRefs,
   useViewerStore,
 } from '~/composables/viewer/useViewerStore';
 import type { ProjectObj } from '~/lib/types/v1';
+import type { SearchResult } from '~/lib/types/viewer/search';
 import { ViewContext } from '~/lib/viewer/viewContext';
 
 const { isSearchVisible } = useViewerRefs();

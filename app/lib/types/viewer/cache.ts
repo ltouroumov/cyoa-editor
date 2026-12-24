@@ -53,3 +53,16 @@ export type ClearResult =
     }
   // | { status: 'cancelled' }
   | { taskId: string; status: 'failure'; error: string };
+
+export type CacheOperationStatus =
+  | { status: 'running'; progress?: string }
+  | { status: 'completed' }
+  | { status: 'cancelled' }
+  | { status: 'failure'; error: string };
+
+export type CacheOperation = {
+  projectId: string;
+  taskId: string;
+  keys: string[];
+  name: string;
+} & CacheOperationStatus;

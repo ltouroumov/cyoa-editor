@@ -66,7 +66,7 @@
 <script setup lang="ts">
 import { isNotEmpty } from 'ramda';
 
-import type { CacheOperation } from '~/composables/viewer/useViewerLibrary';
+import type { CacheOperation } from '~/lib/types/viewer/cache';
 
 defineProps<{
   cacheOperations: CacheOperation[];
