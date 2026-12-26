@@ -11,7 +11,7 @@
       <ViewImage :element="addon" :always-enable="alwaysEnable" />
     </div>
     <div class="addon-content">
-      <div class="title">{{ addon.title }}</div>
+      <RichText class="title" :text="addon.title" />
       <ViewRequirements
         v-if="!display?.hideAddonRequirements"
         :requireds="addon.requireds"
@@ -20,12 +20,11 @@
         :show-active="!display?.hideObjectRequirementStatus"
         @show-more="showParents()"
       />
-      <!-- eslint-disable vue/no-v-html -->
-      <div
+      <RichText
         v-if="!display?.hideAddonText"
         class="text"
-        v-html="formatText(addon.text)"
-      ></div>
+        :text="addon.text"
+      />
     </div>
   </div>
 </template>
@@ -33,13 +32,13 @@
 <script setup lang="ts">
 import { isEmpty, isNil, isNotEmpty, isNotNil } from 'ramda';
 
+import RichText from '~/components/viewer/utils/RichText.vue';
 import { usePoints } from '~/composables/viewer/usePoints';
 import { useViewerProjectRefs } from '~/composables/viewer/useViewerProjectStore';
 import { useViewerStore } from '~/composables/viewer/useViewerStore';
 import type { ObjAddon } from '~/lib/types/v1';
 import { buildConditions } from '~/lib/viewer/conditions';
 import type { DisplaySettings } from '~/lib/viewer/displaySettings';
-import { formatText } from '~/lib/viewer/text';
 import { ViewContext } from '~/lib/viewer/viewContext';
 
 const $props = defineProps<{

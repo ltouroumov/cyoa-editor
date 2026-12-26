@@ -5,7 +5,7 @@
   >
     <div class="grow flex flex-col gap-0">
       <div class="flex flex-row justify-between items-center">
-        <div class="obj-title text-lg">{{ addon.title }}</div>
+        <RichText class="obj-title text-lg" :text="addon.title" />
       </div>
       <ViewRequirements
         :requireds="addon.requireds"
@@ -17,6 +17,7 @@
 </template>
 
 <script setup lang="ts">
+import RichText from '~/components/viewer/utils/RichText.vue';
 import { usePoints } from '~/composables/viewer/usePoints';
 import { useViewerProjectRefs } from '~/composables/viewer/useViewerProjectStore';
 import type { ObjAddon, ProjectObj } from '~/lib/types/v1';

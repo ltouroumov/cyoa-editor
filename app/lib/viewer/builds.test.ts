@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { ProjectMatch } from '~/lib/types/viewer/builds';
-import { matchBuild } from '~/lib/viewer/builds';
+import { isCodeOnlyBuild, matchBuild } from '~/lib/viewer/builds';
 
 describe('matchBuild', () => {
   const file = { projectId: '1', projectHash: 'h', projectName: 'n' } as any;
@@ -15,5 +15,15 @@ describe('matchBuild', () => {
     expect(match({ projectId: '2', hash: 'x', name: 'm' })).toBe(
       ProjectMatch.None,
     );
+  });
+});
+
+describe('isCodeOnlyBuild', () => {
+  it('is true only for builds saved before choices were grouped', () => {
+    expect(isCodeOnlyBuild({ selected: { a: 1 } } as never)).toBe(true);
+    expect(isCodeOnlyBuild({ groups: [], selected: { a: 1 } } as never)).toBe(
+      false,
+    );
+    expect(isCodeOnlyBuild({ groups: [] } as never)).toBe(false);
   });
 });

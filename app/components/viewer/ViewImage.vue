@@ -7,7 +7,7 @@
       :decoding="alwaysEnable ? `sync` : `auto`"
       :loading="alwaysEnable ? `eager` : `lazy`"
       :src="imageSrc"
-      :alt="element.title"
+      :alt="stripHtml(expand(element.title ?? ''))"
       :title="element.imageSourceTooltip || undefined"
     />
   </div>
@@ -17,9 +17,12 @@
 import { isNil, isNotNil } from 'ramda';
 
 import { useImageCache } from '~/composables/viewer/useImageCache';
+import { useWords } from '~/composables/viewer/useWords';
 import type { HasImage } from '~/lib/types/v1';
+import { stripHtml } from '~/lib/viewer/text';
 
 const { loadImageSrc } = useImageCache();
+const { expand } = useWords();
 const $props = defineProps<{
   element: HasImage & { title?: string };
   alwaysEnable?: boolean;

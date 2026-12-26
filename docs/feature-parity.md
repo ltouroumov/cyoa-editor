@@ -48,7 +48,7 @@ Last reviewed: 2026-12-26 (viewer styling checked in the browser with
 `docs/samples/styling-test.json`, layouts with `layout-test.json`; the editor column and most other `[Done]` rows
 were not re-audited)
 
-Overall: **viewer 82/105 · editor 21/104**
+Overall: **viewer 86/105 · editor 21/104**
 
 ---
 
@@ -91,14 +91,14 @@ Overall: **viewer 82/105 · editor 21/104**
 - Choice raises/lowers another row's limit on select (`addToAllowChoice` / `idOfAllowChoice` / `numbAddToAllowChoice`) — viewer: [Done] · editor: [Missing]
 - Row auto-deselects its choices when its own requirements stop being met (`deselectChoices`) — viewer: [Done] · editor: [Missing] — folded into `clearIncompatibleChoices`'s existing fixed-point loop (`resolveRowDeselectIds` in `rowDeselect.ts`): each iteration drops every selected choice belonging to a `deselectChoices` row whose own `requireds` fail against that iteration's snapshot, alongside the existing per-object requireds prune, so the same loop provides the transitive cascade for free. Runs identically for interactive selects and bulk build/code import, like legacy's per-render `checkIfDeselect` (`imageCyoaViewer/Row.vue`), except that on rows with a choice limit legacy only deselects when the row is at that limit (deliberately not ported). Unlike `cleanACtivatedOnSelect`/belowZero which are legacy interactive-only quirks
 
-## Choice "functions" (on-select / on-deselect actions) (viewer: 6/8; editor: 0/8)
+## Choice "functions" (on-select / on-deselect actions) (viewer: 7/8; editor: 0/8)
 
 - Activate & lock other choices (`activateOtherChoice` / `activateThisChoice`, comma list) — viewer: [Done] · editor: [Missing]
 - Deactivate other choices (`deactivateOtherChoice` / `deactivateThisChoice`, comma list) — viewer: [Done] · editor: [Missing] — matches choice ids, row `resultGroupId`, and declared group ids (`resolveDeactivateTargets`); like legacy, runs on select only
 - Reset all selections on select (`cleanACtivatedOnSelect`) — viewer: [Done] · editor: [Missing] — `setSelected` seeds the pipe from an empty selection when a flagged choice is selected interactively, so only that choice and its `activateOtherChoice` targets survive; derived state (points, allowed-choice deltas, multi-use counts) resets for free. Bulk build/code import bypasses it, matching legacy
 - Multiply a point type on select (`multiplyPointtypeIsOn` + `pointTypeToMultiply` + `multiplyWithThis`, where `multiplyWithThis` may be a constant or another point type id) — viewer: [Done] · editor: [Missing] — folded into `pointsForSelection` as `round((startingSum + gain) · Π multipliers / Π dividers − cost)`: multipliers scale the point *gain* before *costs* subtract, so it composes with additive scores. `collectPointMutators` gathers the ops from selected choices, `resolvePointTotals` (in `pointMutators.ts`) evaluates them; `multiplyPointtypeIsId` refs resolve via DFS/memo in dependency order, a reference cycle falling back to the referenced type's raw starting sum. Rounding hits only point types that carry a multiplier/divider. Pure recompute ⇒ auto-reverses on deselect and on build/code import
 - Divide a point type on select (`dividePointtypeIsOn` + `pointTypeToDivide` + `divideWithThis`) — viewer: [Done] · editor: [Missing] — same `resolvePointTotals` pipeline; `divideWithThis` is a constant only (legacy has no id form), and a `0` / `NaN` divisor is dropped in `collectPointMutators`
-- Set a Word's replacement text on select vs deselect (`textfieldIsOn` / `idOfTheTextfieldWord` / `wordChangeSelect` / `wordChangeDeselect`) — viewer: [Missing] · editor: [Missing]
+- Set a Word's replacement text on select vs deselect (`textfieldIsOn` / `idOfTheTextfieldWord` / `wordChangeSelect` / `wordChangeDeselect`) — viewer: [Done] · editor: [Missing] — the viewer works phrases out from the current selection, so `wordChangeDeselect` is deliberately unused
 - Score-dependency cascade: re-evaluating this choice re-toggles any selected choice whose *score* condition references it ("Scores Updated On …" notice) — viewer: [Done] · editor: [Missing] — covered structurally, not ported literally. Legacy bakes score deltas into `startingSum` at select time, so a later change to a referenced id leaves a stale total; its repair is to *deselect* every choice with an `X`-referencing conditional score (recursively) and pop a snackbar. Neo never bakes: `usePoints.computePointsForSelection` recomputes every total from zero each change, running `buildConditions(score)` against the live selection, and `clearIncompatibleChoices` transitively drops any choice that thereby becomes invalid. The legacy deselect-cascade + toast are deliberately omitted — they exist only to paper over non-reactive scoring and are actively harmful with conditional scores on drawbacks (e.g. a difficulty system where switching difficulty would wipe every drawback)
 - Object-level button (`isButtonObject`) — viewer: [Missing] · editor: [Missing]
 
@@ -148,13 +148,13 @@ Overall: **viewer 82/105 · editor 21/104**
 - Blocked choice hidden entirely (`reqFilterVisibleIsOn`) — viewer: [Done] · editor: [Missing] — `resolveReqFilterVisible` (in `reqFilterVisible.ts`) resolves the styling flag through the same choice → row → project cascade the style engine applies (`StyleObj` / `StyleRow` containers over the global `:not(.hasPrivateStyling)` rules); `ViewProjectObj` drops a blocked choice from the row with `v-if` when it is set. Legacy's buggy top-level `object.reqFilterVisibleIsOn` read (the field is styling-only) is normalised to `obj.styling`. Backpack contexts force `isEnabled`, so nothing hides there
 - Blocked row hidden entirely — viewer: [Done] · editor: [?]
 
-## Text & dynamic content (viewer: 2/5; editor: 1/7)
+## Text & dynamic content (viewer: 5/5; editor: 1/7)
 
 - Plain / rich (sanitised HTML) text in titles and bodies — viewer: [Done] · editor: [Done]
 - Row body text (`titleText`) distinct from row title — viewer: [Done] · editor: [?]
-- Words — replace a `#xx` token in any title/body with a phrase (`words[]` / `replaceText`) — viewer: [Missing] · editor: [Missing] — V2 "planned features" mentions dynamic content
-- Words — token that is a point type id interpolates that point type's live sum into the text — viewer: [Missing] · editor: [Missing]
-- Words — replacement text changed at runtime by a choice (see Choice "functions") — viewer: [Missing] · editor: [Missing]
+- Words — replace a `#xx` token in any title/body with a phrase (`words[]` / `replaceText`) — viewer: [Done] · editor: [Missing] — any string is a token, not only `#xx`; V2 "planned features" mentions dynamic content
+- Words — token that is a point type id interpolates that point type's live sum into the text — viewer: [Done] · editor: [Missing]
+- Words — replacement text changed at runtime by a choice (see Choice "functions") — viewer: [Done] · editor: [Missing]
 - Project default text fills (`defaultRowText`, `defaultChoiceTitle`, `defaultBeforePoint`, …) — viewer: [N/A] · editor: [Missing] — authoring convenience; values bake into the saved file
 - "Change all ids to titles" bulk authoring helper — viewer: [N/A] · editor: [Missing]
 

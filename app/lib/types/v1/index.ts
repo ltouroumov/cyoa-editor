@@ -102,6 +102,11 @@ export type ProjectObj = {
   isPrivateStyling: boolean;
   styling: ObjStyles | null;
   template: string | number;
+
+  textfieldIsOn?: boolean;
+  idOfTheTextfieldWord?: string;
+  wordChangeSelect?: string;
+  wordChangeDeselect?: string;
 };
 
 export type ProjectRow = {
@@ -167,6 +172,11 @@ export type Variable = {
   isTrue: boolean;
 };
 
+export type Word = {
+  id: string;
+  replaceText: string;
+};
+
 export type Project = {
   $projectId?: string;
   backpack: ProjectRow[];
@@ -175,6 +185,7 @@ export type Project = {
   rows: ProjectRow[];
   styling: ProjectStyles;
   variables: Variable[];
+  words?: Word[];
 };
 
 export type ProjectFile = {

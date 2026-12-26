@@ -1,7 +1,7 @@
 <template>
   <div class="notes-object">
     <div class="notes-object-header">
-      <div>{{ obj.title }}</div>
+      <RichText :text="obj.title" />
       <AddNoteButton v-if="!hasNote && editable" @click="createNote(noteId)" />
       <RemoveNoteButton
         v-if="hasNote && editable"
@@ -22,6 +22,7 @@
   </div>
 </template>
 <script setup lang="ts">
+import RichText from '~/components/viewer/utils/RichText.vue';
 import { useBuildNotes } from '~/composables/viewer/useBuildNotes';
 import type { ProjectObj } from '~/lib/types/v1';
 

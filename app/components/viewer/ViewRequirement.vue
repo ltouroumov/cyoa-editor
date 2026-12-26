@@ -4,7 +4,8 @@
     class="obj-requirement break-normal"
     :class="{ disabled: !isEnabled }"
   >
-    <span>{{ condText }}</span>
+    <!-- eslint-disable-next-line vue/no-v-html -->
+    <span v-html="formatText(expand(condText))"></span>
     <span
       v-if="isActive && showActive"
       class="iconify solar--check-circle-bold ms-1"
@@ -18,8 +19,10 @@ import {
   useViewerProjectRefs,
   useViewerProjectStore,
 } from '~/composables/viewer/useViewerProjectStore';
+import { useWords } from '~/composables/viewer/useWords';
 import type { ConditionTerm } from '~/lib/types/v1';
 import { buildConditions, buildRootCondition } from '~/lib/viewer/conditions';
+import { formatText } from '~/lib/viewer/text';
 
 const $props = defineProps<{
   req: ConditionTerm;
@@ -31,6 +34,7 @@ const { getObject } = useViewerProjectStore();
 
 const { selectedIds } = useViewerProjectRefs();
 const { points } = usePoints();
+const { expand } = useWords();
 
 const enabledCond = computed(() => buildConditions($props.req));
 const isEnabled = computed<boolean>(() =>

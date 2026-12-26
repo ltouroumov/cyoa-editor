@@ -5,7 +5,9 @@
     <div
       class="w-full flex flex-row items-center justify-between border-b border-surface-500 gap-2 px-4 mb-4 pb-4"
     >
-      <div class="text-xl text-primary">Parents of {{ obj.title }}</div>
+      <div class="text-xl text-primary">
+        Parents of <RichText tag="span" :text="obj.title" />
+      </div>
       <div class="flex flex-row items-center gap-2 mr-10">
         <Button
           size="small"
@@ -72,6 +74,7 @@ import * as R from 'ramda';
 import { P, match } from 'ts-pattern';
 
 import ParentObj from '~/components/viewer/parents/ParentObj.vue';
+import RichText from '~/components/viewer/utils/RichText.vue';
 import { useViewerProjectStore } from '~/composables/viewer/useViewerProjectStore';
 import type {
   ConditionTerm,

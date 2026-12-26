@@ -4,6 +4,7 @@ import {
   useViewerProjectRefs,
   useViewerProjectStore,
 } from '~/composables/viewer/useViewerProjectStore';
+import { useWords } from '~/composables/viewer/useWords';
 import { downloadBlob } from '~/lib/shared/download';
 import {
   type ExportTextOptions,
@@ -12,6 +13,8 @@ import {
   formatExportText,
   formatLegacyExportCode,
 } from '~/lib/viewer/export';
+import { stripHtml } from '~/lib/viewer/text';
+import { expandObject, expandPackRows } from '~/lib/viewer/words';
 
 type ExportCodeOptions = {
   legacy?: boolean;
@@ -22,10 +25,19 @@ export function useBackpackExport() {
   const store = useViewerProjectStore();
   const { selected, buildNotes, project } = useViewerProjectRefs();
   const { points } = usePoints();
+  const { expand } = useWords();
+
+  // Text and Markdown carry what the player reads: phrases, without markup.
+  const plain = (text: string) => stripHtml(expand.value(text));
+  const plainPackRows = () => expandPackRows(packRows.value, plain);
+  const plainObject = (id: string) => {
+    const obj = store.getObject(id);
+    return obj && expandObject(obj, plain);
+  };
 
   const createExportText = (options: ExportTextOptions) =>
     formatExportText(
-      { packRows: packRows.value, buildNotes: buildNotes.value },
+      { packRows: plainPackRows(), buildNotes: buildNotes.value },
       options,
     );
 
@@ -36,13 +48,13 @@ export function useBackpackExport() {
 
   const downloadMarkdown = () => {
     const content = formatExportMarkdown({
-      projectName: project.value?.projectName,
+      projectName: project.value ? plain(project.value.projectName) : undefined,
       pointTypes: store.pointTypes,
       selected: selected.value,
       points: points.value,
-      packRows: packRows.value,
+      packRows: plainPackRows(),
       buildNotes: buildNotes.value,
-      getObject: store.getObject,
+      getObject: plainObject,
       getPointType: store.getPointType,
     });
     downloadBlob(

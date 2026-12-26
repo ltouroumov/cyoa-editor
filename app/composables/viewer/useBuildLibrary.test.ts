@@ -56,6 +56,56 @@ describe('useBuildLibrary', () => {
     ]);
   });
 
+  it('saves titles with the phrases in effect', async () => {
+    const file = makeProject();
+    file.data.words = [{ id: '#pet', replaceText: 'cat' }];
+    file.data.backpack[0].title = 'Your #pet';
+    file.data.rows[0].objects[0].title = 'A <b>#pet</b>';
+    store.store = { status: 'loaded', file, local: false };
+    store.setSelected({ a: 1 }, true, true);
+
+    const build = await useBuildLibrary().saveBuild('mine');
+
+    expect(build.groups[0].title).toBe('Your cat');
+    expect(build.groups[0].items[0].title).toBe('A <b>cat</b>');
+  });
+
+  it('keeps the selection order through save and reload', async () => {
+    const file = makeProject();
+    store.store = { status: 'loaded', file, local: false };
+    store.setSelected('b', true);
+    store.setSelected('a', true);
+    const library = useBuildLibrary();
+
+    const build = await library.saveBuild('mine');
+    expect(Object.keys(build.selected!)).toEqual(['b', 'a']);
+    store.setSelected({}, true, true);
+    library.loadBuild(build);
+    expect(Object.keys(store.selected)).toEqual(['b', 'a']);
+
+    store.setSelected('b', false);
+    store.setSelected('b', true);
+    const updated = await library.updateBuild(build, { $choices: true });
+    expect(Object.keys(updated.selected!)).toEqual(['a', 'b']);
+  });
+
+  it('keeps the listed order of a build without a selection', () => {
+    useBuildLibrary().loadBuild({
+      groups: [
+        {
+          rowId: 'r1',
+          title: '',
+          items: [
+            { objId: 'b', count: 1, title: 'B' },
+            { objId: 'a', count: 1, title: 'A' },
+          ],
+        },
+      ],
+    } as any);
+
+    expect(Object.keys(store.selected)).toEqual(['b', 'a']);
+  });
+
   it('loads a build from its grouped items', () => {
     useBuildLibrary().loadBuild({
       groups: [

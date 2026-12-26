@@ -393,6 +393,10 @@ const ProjectObjSchema = z.toZod<ProjectObj>()(
     isPrivateStyling: z.boolean(),
     styling: z.union([ObjStylesSchema, z.null()]),
     template: z.union([z.string(), z.number()]),
+    textfieldIsOn: z.boolean().optional(),
+    idOfTheTextfieldWord: z.string().optional(),
+    wordChangeSelect: z.string().optional(),
+    wordChangeDeselect: z.string().optional(),
   }),
 );
 
@@ -432,5 +436,8 @@ export const V1ProjectSchema = z.toZod<Project>()(
     rows: z.array(ProjectRowSchema),
     styling: ProjectStylesSchema,
     variables: z.array(VariableSchema),
+    words: z
+      .array(z.object({ id: z.string(), replaceText: z.string() }))
+      .optional(),
   }),
 );

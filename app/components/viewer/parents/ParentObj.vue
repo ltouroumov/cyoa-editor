@@ -10,7 +10,7 @@
   >
     <div class="grow flex flex-col gap-0">
       <div class="flex flex-row justify-between items-center">
-        <div class="obj-title text-lg">{{ obj.title }}</div>
+        <RichText class="obj-title text-lg" :text="obj.title" />
         <div
           class="size-8 flex flex-col justify-center items-center cursor-pointer"
           @click.stop.prevent="showMore()"
@@ -33,6 +33,7 @@
 
 <script setup lang="ts">
 import ProjectObjMulti from '~/components/viewer/ProjectObjMulti.vue';
+import RichText from '~/components/viewer/utils/RichText.vue';
 import { useObject } from '~/composables/viewer/useObject';
 import { useViewerStore } from '~/composables/viewer/useViewerStore';
 import type { ProjectObj } from '~/lib/types/v1';

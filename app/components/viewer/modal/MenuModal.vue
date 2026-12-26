@@ -8,9 +8,11 @@
   >
     <template #container="{ closeCallback }">
       <div class="p-4 flex flex-row border-b border-surface-700">
-        <h1 class="text-primary text-2xl flex-1">
-          {{ store.status === 'loaded' ? store.file.projectName : '' }}
-        </h1>
+        <RichText
+          tag="h1"
+          class="text-primary text-2xl flex-1"
+          :text="store.status === 'loaded' ? store.file.projectName : ''"
+        />
         <Button
           icon="pi pi-times"
           rounded
@@ -36,7 +38,7 @@
               value="project"
             >
               <div v-if="store.status === 'loaded'" class="mb-2">
-                <div class="fw-bold">{{ store.file.projectName }}</div>
+                <RichText class="fw-bold" :text="store.file.projectName" />
                 <div class="font-monospace text-gray">
                   Hash: {{ store.file.projectHash }}
                 </div>
@@ -67,6 +69,7 @@
 <script setup lang="ts">
 import ProjectMenu from '~/components/viewer/ProjectMenu.vue';
 import ViewerSettings from '~/components/viewer/settings/ViewerSettings.vue';
+import RichText from '~/components/viewer/utils/RichText.vue';
 import { useViewerLibrary } from '~/composables/viewer/useViewerLibrary';
 import { useViewerProjectRefs } from '~/composables/viewer/useViewerProjectStore';
 import { useViewerRefs } from '~/composables/viewer/useViewerStore';

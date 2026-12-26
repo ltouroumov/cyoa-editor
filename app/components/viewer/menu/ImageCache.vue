@@ -81,6 +81,7 @@ import type {
 } from '~/lib/types/viewer/cache';
 import type { ProjectListEntry, RowInfo } from '~/lib/types/viewer/library';
 import { formatBytes } from '~/lib/viewer/cache/utils';
+import { stripHtml } from '~/lib/viewer/text';
 
 const $props = defineProps<{
   project: ProjectListEntry;
@@ -145,7 +146,7 @@ watch(
 
       nextRows.push({
         id: row.id,
-        title: row.title,
+        title: stripHtml(row.title),
         totalImageCount,
         cachedImageCount: cachedCount,
         cachedImageSize: cachedInfo.size,

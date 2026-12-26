@@ -11,6 +11,7 @@ import type {
 import type { PackRow, PackRowChoice } from '~/lib/types/viewer/backpack';
 import type { Selections } from '~/lib/types/viewer/selection';
 import { buildConditions } from '~/lib/viewer/conditions';
+import { stripHtml } from '~/lib/viewer/text';
 
 export type ExportTextOptions = {
   exportHeaders: boolean;
@@ -147,8 +148,6 @@ export const formatExportCode = (
 
   return result;
 };
-
-const stripHtml = (html: string): string => html.replace(/<[^>]*>/g, '').trim();
 
 const formatCondText = (
   req: ConditionTerm,

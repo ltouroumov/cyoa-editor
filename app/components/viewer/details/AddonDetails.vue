@@ -4,7 +4,7 @@
     :class="{ disabled: !isEnabled }"
   >
     <div class="obj-header">
-      <div class="title">{{ addon.title }}</div>
+      <RichText class="title" :text="addon.title" />
       <ViewRequirements
         :requireds="addon.requireds"
         :show-always="true"
@@ -12,20 +12,19 @@
         @show-more="showParents()"
       />
     </div>
-    <!-- eslint-disable vue/no-v-html -->
-    <div class="text" v-html="formatText(addon.text)"></div>
+    <RichText class="text" :text="addon.text" />
   </div>
 </template>
 
 <script setup lang="ts">
 import { isEmpty, isNil } from 'ramda';
 
+import RichText from '~/components/viewer/utils/RichText.vue';
 import { usePoints } from '~/composables/viewer/usePoints';
 import { useViewerProjectRefs } from '~/composables/viewer/useViewerProjectStore';
 import { useViewerStore } from '~/composables/viewer/useViewerStore';
 import type { ObjAddon } from '~/lib/types/v1';
 import { buildConditions } from '~/lib/viewer/conditions';
-import { formatText } from '~/lib/viewer/text';
 
 const $props = defineProps<{
   objId: string;

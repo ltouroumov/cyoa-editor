@@ -114,8 +114,11 @@
                     class="iconify carbon--cube size-4 mt-1 text-primary-500"
                   ></div>
                   <div class="flex flex-col gap-1">
-                    <div class="font-bold">{{ result.obj.title }}</div>
-                    <div class="text-surface-500">{{ result.row.title }}</div>
+                    <RichText class="font-bold" :text="result.obj.title" />
+                    <RichText
+                      class="text-surface-500"
+                      :text="result.row.title"
+                    />
                   </div>
                 </div>
                 <div
@@ -129,14 +132,19 @@
                   ></div>
                   <div class="flex flex-col gap-1">
                     <div class="break-normal">
-                      <span class="font-bold">{{ result.addon.title }}</span>
+                      <RichText
+                        tag="span"
+                        class="font-bold"
+                        :text="result.addon.title"
+                      />
                       <span class="text-surface-500 text-sm">
-                        on {{ result.obj.title }}
+                        on <RichText tag="span" :text="result.obj.title" />
                       </span>
                     </div>
-                    <div class="text-surface-500 break-normal">
-                      {{ result.row.title }}
-                    </div>
+                    <RichText
+                      class="text-surface-500 break-normal"
+                      :text="result.row.title"
+                    />
                   </div>
                 </div>
               </template>
@@ -199,6 +207,7 @@
 import { debounce } from 'perfect-debounce';
 import { isEmpty, range } from 'ramda';
 
+import RichText from '~/components/viewer/utils/RichText.vue';
 import { useSearch } from '~/composables/viewer/useSearch';
 import {
   useViewerRefs,

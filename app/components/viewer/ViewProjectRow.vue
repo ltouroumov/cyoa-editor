@@ -21,18 +21,12 @@
           :always-enable="false"
         />
         <div v-if="hasTitle || hasTitleText" class="row-header">
-          <!-- eslint-disable vue/no-v-html -->
-          <div
-            v-if="hasTitle"
-            class="row-title"
-            v-html="formatText(row.title)"
-          />
-          <div
+          <RichText v-if="hasTitle" class="row-title" :text="row.title" />
+          <RichText
             v-if="hasTitleText && !display?.hideRowText"
             class="row-text"
-            v-html="formatText(row.titleText ?? '')"
+            :text="row.titleText"
           />
-          <!-- eslint-enable vue/no-v-html -->
         </div>
       </div>
       <CollectionLoader
@@ -85,6 +79,7 @@ import { computed } from 'vue';
 
 import StyleRow from '~/components/viewer/style/StyleRow.vue';
 import CollectionLoader from '~/components/viewer/utils/CollectionLoader.vue';
+import RichText from '~/components/viewer/utils/RichText.vue';
 import { usePoints } from '~/composables/viewer/usePoints';
 import { useViewerProjectRefs } from '~/composables/viewer/useViewerProjectStore';
 import type { ProjectRow } from '~/lib/types/v1';
@@ -97,7 +92,6 @@ import {
   rowTemplateClass,
 } from '~/lib/viewer/layout/rowLayout';
 import { getSizeClasses } from '~/lib/viewer/layout/sizes';
-import { formatText } from '~/lib/viewer/text';
 
 const $props = defineProps<{
   row: ProjectRow;
