@@ -55,5 +55,10 @@ const note = computed(() => {
     gap: 0.2rem;
     align-items: center;
   }
+
+  .note-text {
+    min-height: 6rem;
+    field-sizing: content;
+  }
 }
 </style>

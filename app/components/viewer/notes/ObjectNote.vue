@@ -58,4 +58,8 @@ const hasNote = computed(() => {
   align-items: stretch;
   gap: 0.5rem;
 }
+.note-text {
+  min-height: 6rem;
+  field-sizing: content;
+}
 </style>

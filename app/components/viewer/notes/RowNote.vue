@@ -59,4 +59,9 @@ const hasNote = computed(() => {
 .note-label {
   font-style: italic;
 }
+
+.note-text {
+  min-height: 6rem;
+  field-sizing: content;
+}
 </style>
