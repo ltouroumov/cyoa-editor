@@ -4,6 +4,7 @@
 
 <script setup lang="ts">
 import DynamicStyles from '~/components/utils/DynamicStyles.vue';
+import { useSettingRefs } from '~/composables/viewer/useSettingStore';
 import type { ProjectStyles } from '~/lib/types/v1/styles';
 import {
   ObjStylesGen,
@@ -11,6 +12,7 @@ import {
   RowStylesGen,
   createStyles,
 } from '~/lib/viewer/style/engine';
+import { withoutRemoteImages } from '~/lib/viewer/style/remoteImages';
 
 const { styles } = defineProps<{ styles: ProjectStyles }>();
 
@@ -19,13 +21,21 @@ const generators = [
   new RowStylesGen({ global: true }),
   new ObjStylesGen({ global: true }),
 ];
+const { hideRemoteImages } = useSettingRefs();
 const stylesheet = computed(() => {
-  return createStyles(styles, generators);
+  return createStyles(
+    withoutRemoteImages(styles, hideRemoteImages.value),
+    generators,
+  );
 });
 </script>
 
 <style lang="scss">
 .project-row {
+  background-color: var(--row-body-bg-color);
+  background-image: var(--row-body-bg-image);
+  background-repeat: repeat;
+
   .row-title {
     font-family: var(--row-title-font);
     font-size: var(--row-title-size);
@@ -49,6 +59,8 @@ const stylesheet = computed(() => {
   }
   .row-header {
     background-color: var(--row-bg-color);
+    background-image: var(--row-bg-image);
+    background-repeat: repeat;
     margin-left: var(--row-margin);
     margin-right: var(--row-margin);
     border: var(--row-border);
@@ -62,6 +74,8 @@ const stylesheet = computed(() => {
 
 .project-obj.obj-default {
   background-color: var(--obj-bg-color);
+  background-image: var(--obj-bg-image);
+  background-repeat: repeat;
 
   .obj-title {
     font-family: var(--obj-title-font);
@@ -123,10 +137,12 @@ const stylesheet = computed(() => {
 
   &.selected {
     background-color: var(--obj-selected-bg-color);
+    background-image: var(--obj-selected-bg-image);
     filter: var(--obj-selected-filter);
   }
   &.disabled {
     background-color: var(--obj-disabled-bg-color);
+    background-image: var(--obj-disabled-bg-image);
     filter: var(--obj-disabled-filter);
   }
 }

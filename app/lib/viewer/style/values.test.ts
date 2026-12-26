@@ -4,10 +4,12 @@ import {
   border,
   borderRadius,
   color,
+  cssUrl,
   dropShadow,
   filterValue,
   filters,
   font,
+  gradient,
   length,
   num,
   text,
@@ -87,5 +89,29 @@ describe('style values', () => {
   it('joins filter lists, or gives none', () => {
     expect(filterValue(['a'], [], ['b', 'c'])).toBe('a b c');
     expect(filterValue([], [])).toBe('none');
+  });
+
+  it('quotes and escapes image URLs', () => {
+    expect(cssUrl('a "b" (c).png')).toBe('url("a \\"b\\" (c).png")');
+    expect(cssUrl('a\\b\nc')).toBe('url("a\\\\b\\a c")');
+    expect(cssUrl('')).toBeUndefined();
+    expect(cssUrl(undefined)).toBeUndefined();
+  });
+
+  it('builds a gradient only when it is on and non-empty', () => {
+    const on = { rowGradientIsOn: true, rowGradient: 'red, blue' };
+    expect(gradient(on, 'rowGradientIsOn', 'rowGradient')).toBe(
+      'linear-gradient(red, blue)',
+    );
+    expect(
+      gradient(
+        { rowGradientIsOn: true, rowGradient: '' },
+        'rowGradientIsOn',
+        'rowGradient',
+      ),
+    ).toBeUndefined();
+    expect(
+      gradient({ rowGradient: 'red' }, 'rowGradientIsOn', 'rowGradient'),
+    ).toBeUndefined();
   });
 });

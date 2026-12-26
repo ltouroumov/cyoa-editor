@@ -184,4 +184,58 @@ describe('style engine', () => {
     );
     expect(v['--row-filter']).toBe('drop-shadow(0px 0px 4px red)');
   });
+
+  it('layers choice gradients and images as legacy does', () => {
+    const image = { objectBackgroundImage: 'bg.png' };
+    const plain = vars(
+      createStyles(image as unknown as ProjectStyles, [new ObjStylesGen()]),
+    );
+    expect(plain['--obj-bg-image']).toBe('url("bg.png")');
+    expect(plain['--obj-selected-bg-image']).toBe('none');
+    expect(plain['--obj-disabled-bg-image']).toBe('url("bg.png")');
+
+    const graded = vars(
+      createStyles(
+        {
+          ...image,
+          objectGradientIsOn: true,
+          objectGradient: 'to right, red, blue',
+          objectGradientOnSelect: 'red, green',
+          objectGradientOnReq: 'gray, black',
+        } as unknown as ProjectStyles,
+        [new ObjStylesGen()],
+      ),
+    );
+    expect(graded['--obj-bg-image']).toBe(
+      'linear-gradient(to right, red, blue)',
+    );
+    expect(graded['--obj-selected-bg-image']).toBe(
+      'linear-gradient(red, green)',
+    );
+    expect(graded['--obj-disabled-bg-image']).toBe(
+      'linear-gradient(gray, black)',
+    );
+  });
+
+  it('gives a private row its own page background', () => {
+    const styling = {
+      backgroundColor: '#123456',
+      backgroundImage: 'page.png',
+    } as ProjectStyles;
+    const own = vars(
+      createStyles(styling, [new RowStylesGen({ container: '#row-a' })]),
+    );
+    expect(own['--row-body-bg-color']).toBe('#123456');
+    expect(own['--row-body-bg-image']).toBe('url("page.png")');
+
+    const global = vars(
+      createStyles(styling, [new RowStylesGen({ global: true })]),
+    );
+    expect(global['--row-body-bg-color']).toBe('initial');
+    expect(global['--row-body-bg-image']).toBe('initial');
+
+    const project = createStyles(styling, [new ProjectStylesGen()]);
+    expect(project).toContain('.project, .backpack-container');
+    expect(vars(project)['--project-bg-image']).toBe('url("page.png")');
+  });
 });

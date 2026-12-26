@@ -1,10 +1,12 @@
 import {
+  backgroundUrl,
   border,
   borderRadius,
   dropShadow,
   filterValue,
   filters,
   font,
+  gradient,
   isOn,
   length,
   num,
@@ -21,7 +23,15 @@ import type {
 /** CSS variable name to the function building its value. */
 export type Variables<T> = Record<`--${string}`, (s: T) => string>;
 
-export const projectVariables: Variables<ProjectStyles> = {};
+export const projectVariables: Variables<ProjectStyles> = {
+  '--project-bg-image': (s) => backgroundUrl(s, 'backgroundImage') ?? 'none',
+};
+
+/** The page background a row with its own style paints behind itself. */
+export const rowBodyVariables: Variables<RowStyles> = {
+  '--row-body-bg-color': (s) => text(s, 'backgroundColor'),
+  '--row-body-bg-image': (s) => backgroundUrl(s, 'backgroundImage') ?? 'none',
+};
 
 const bodyMargin = (s: RowStyles): string => {
   const [top, sides, bottom] = [
@@ -52,6 +62,10 @@ export const rowVariables: Variables<RowStyles> = {
     isOn(s, 'rowImgOverflowIsOn') ? 'hidden' : 'initial',
   '--row-bg-color': (s) =>
     toggled(s, 'rowBgColorIsOn', 'rowBgColor', 'transparent'),
+  '--row-bg-image': (s) =>
+    gradient(s, 'rowGradientIsOn', 'rowGradient') ??
+    backgroundUrl(s, 'rowBackgroundImage') ??
+    'none',
   '--row-margin': (s) => length(s, 'rowMargin', '%'),
   '--row-border': (s) => border(s, 'rowBorder'),
   '--row-border-radius': (s) => borderRadius(s, 'rowBorder'),
@@ -102,6 +116,17 @@ export const objVariables: Variables<ObjStyles> = {
   '--obj-score-color': (s) => text(s, 'scoreTextColor'),
   '--obj-bg-color': (s) =>
     toggled(s, 'objectBgColorIsOn', 'objectBgColor', 'initial'),
+  '--obj-bg-image': (s) =>
+    gradient(s, 'objectGradientIsOn', 'objectGradient') ??
+    backgroundUrl(s, 'objectBackgroundImage') ??
+    'none',
+  // Legacy drops the background picture of a selected choice
+  '--obj-selected-bg-image': (s) =>
+    gradient(s, 'objectGradientIsOn', 'objectGradientOnSelect') ?? 'none',
+  '--obj-disabled-bg-image': (s) =>
+    gradient(s, 'objectGradientIsOn', 'objectGradientOnReq') ??
+    backgroundUrl(s, 'objectBackgroundImage') ??
+    'none',
   '--obj-margin': (s) => length(s, 'objectMargin', 'px'), // Not used by the CSS
   '--obj-border': (s) => border(s, 'objectBorder'),
   '--obj-border-radius': (s) => borderRadius(s, 'objectBorder'),

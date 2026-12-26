@@ -1,5 +1,10 @@
 import { text } from './values';
-import { objVariables, projectVariables, rowVariables } from './variables';
+import {
+  objVariables,
+  projectVariables,
+  rowBodyVariables,
+  rowVariables,
+} from './variables';
 import type { Variables } from './variables';
 
 import type {
@@ -39,9 +44,11 @@ export class ProjectStylesGen extends StyleGenerator<ProjectStyles> {
   name = 'project';
 
   gen(styling: ProjectStyles): string {
-    return `.project {
-background-color: ${text(styling, 'backgroundColor')};
+    return `.project, .backpack-container {
 ${declarations(styling, projectVariables)}
+background-color: ${text(styling, 'backgroundColor')};
+background-image: var(--project-bg-image);
+background-repeat: repeat;
 }`;
   }
 }
@@ -54,8 +61,14 @@ export class RowStylesGen extends StyleGenerator<RowStyles> {
   }
 
   gen(styling: RowStyles): string {
+    const body = this._options.container
+      ? declarations(styling, rowBodyVariables)
+      : Object.keys(rowBodyVariables)
+          .map((name) => `${name}: initial;`)
+          .join('\n');
     return `${selector('project-row', this._options)} {
 ${declarations(styling, rowVariables)}
+${body}
 }`;
   }
 }

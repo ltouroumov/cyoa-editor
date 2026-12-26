@@ -107,3 +107,22 @@ export const dropShadow = (s: Settings, prefix: 'row' | 'object'): string[] => {
 /** Several filter lists as one `filter` value. */
 export const filterValue = (...parts: string[][]): string =>
   parts.flat().join(' ') || 'none';
+
+export const cssUrl = (value: unknown): string | undefined => {
+  if (typeof value !== 'string' || !value) return undefined;
+  const escaped = value.replace(/[\\"]/g, '\\$&').replace(/\r?\n/g, '\\a ');
+  return `url("${escaped}")`;
+};
+
+export const gradient = (
+  s: Settings,
+  isOnKey: string,
+  valueKey: string,
+): string | undefined => {
+  if (!isOn(s, isOnKey)) return undefined;
+  const value = text(s, valueKey);
+  return value === 'initial' ? undefined : `linear-gradient(${value})`;
+};
+
+export const backgroundUrl = (s: Settings, key: string): string | undefined =>
+  cssUrl(read(s, key));
