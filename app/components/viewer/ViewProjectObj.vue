@@ -446,6 +446,9 @@ const isHidden = computed<boolean>(() => {
         display: flex;
         flex-direction: column;
         grid-area: body;
+        // Without these it grows to the full text, and nothing clips
+        min-height: 0;
+        max-height: 100%;
       }
 
       .obj-image-container {
