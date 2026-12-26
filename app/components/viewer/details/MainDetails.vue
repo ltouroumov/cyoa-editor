@@ -111,7 +111,7 @@ const showParents = () => {
       rgba(from var(--obj-selected-bg-color) r g b / 100%) 250px,
       var(--obj-selected-bg-color) 100%
     );
-    filter: var(--obj-selected-filter);
+    filter: var(--obj-details-selected-filter);
   }
   &.disabled {
     --bg-gradient: linear-gradient(
@@ -122,7 +122,7 @@ const showParents = () => {
       rgba(from var(--obj-disabled-bg-color) r g b / 100%) 250px,
       var(--obj-disabled-bg-color) 100%
     );
-    filter: var(--obj-disabled-filter);
+    filter: var(--obj-details-disabled-filter);
   }
 }
 </style>

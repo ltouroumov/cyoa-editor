@@ -115,4 +115,15 @@ const updateCurrentBuild = async ($event: any) => {
 };
 </script>
 
-<style scoped lang="scss"></style>
+<style scoped lang="scss">
+// The bar has a fixed height, so the project's vertical spacing is capped here
+.item-scores.score-strip {
+  margin-block: 0;
+  padding-block: min(var(--bar-padding, 0px), 0.25rem);
+
+  :deep(.score) {
+    margin-block: 0;
+    padding-block: min(var(--bar-text-padding, 0px), 0.5rem);
+  }
+}
+</style>

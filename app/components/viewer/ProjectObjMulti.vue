@@ -5,10 +5,7 @@
         <div
           v-if="canToggle"
           class="btn-decrement"
-          :class="{
-            'text-green-400': selectedAmount > minSelectedAmount,
-            'text-gray-400': selectedAmount <= minSelectedAmount,
-          }"
+          :class="{ 'opacity-40': selectedAmount <= minSelectedAmount }"
           @click="decrement"
         >
           <i class="pi pi-minus" />
@@ -38,10 +35,7 @@
         <div
           v-if="canToggle"
           class="btn-increment"
-          :class="{
-            'text-green-400': selectedAmount < maxSelectedAmount,
-            'text-gray-400': selectedAmount >= minSelectedAmount,
-          }"
+          :class="{ 'opacity-40': selectedAmount >= maxSelectedAmount }"
           @click="increment"
         >
           <i class="pi pi-plus" />

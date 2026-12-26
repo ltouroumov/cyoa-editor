@@ -26,6 +26,9 @@ import type {
 
 const TextAlignSchema = z.enum(['left', 'center', 'right']);
 
+const ColorValueSchema = z.union([z.string(), z.object({ hex: z.string() })]);
+const SizeSchema = z.union([z.number(), z.string()]);
+
 const PointTypeSchema = z.toZod<PointType>()(
   z.object({
     id: z.string(),
@@ -44,6 +47,9 @@ const PointTypeSchema = z.toZod<PointType>()(
     imageOnSide: z.boolean().optional(),
     imageSidePlacement: z.boolean().optional(),
     initValue: z.number().optional(),
+    pointColorsIsOn: z.boolean().optional(),
+    positiveColor: ColorValueSchema.optional(),
+    negativeColor: ColorValueSchema.optional(),
   }),
 );
 
@@ -128,6 +134,68 @@ const ObjStylesSchema = z.toZod<ObjStyles>()(
       reqBgColorIsOn: z.boolean(),
       reqFilterBgColor: z.string(),
       reqFilterVisibleIsOn: z.boolean().optional(),
+      objectImgBorderStyle: z.string().optional(),
+      objectImgBorderWidth: z.union([z.number(), z.string()]).optional(),
+      multiChoiceTextFont: z.string().optional(),
+      multiChoiceTextSize: z.union([z.number(), z.string()]).optional(),
+      objectImgBorderRadiusTopLeft: z
+        .union([z.number(), z.string()])
+        .optional(),
+      objectImgBorderRadiusTopRight: z
+        .union([z.number(), z.string()])
+        .optional(),
+      objectImgBorderRadiusBottomRight: z
+        .union([z.number(), z.string()])
+        .optional(),
+      objectImgBorderRadiusBottomLeft: z
+        .union([z.number(), z.string()])
+        .optional(),
+      objectImgBorderRadiusIsPixels: z.boolean().optional(),
+      objectGradientIsOn: z.boolean().optional(),
+      objectGradient: z.string().optional(),
+      objectGradientOnSelect: z.string().optional(),
+      objectGradientOnReq: z.string().optional(),
+      selFilterBlurIsOn: z.boolean().optional(),
+      selFilterBlur: z.union([z.number(), z.string()]).optional(),
+      selFilterBrightIsOn: z.boolean().optional(),
+      selFilterBright: z.union([z.number(), z.string()]).optional(),
+      selFilterContIsOn: z.boolean().optional(),
+      selFilterCont: z.union([z.number(), z.string()]).optional(),
+      selFilterGrayIsOn: z.boolean().optional(),
+      selFilterGray: z.union([z.number(), z.string()]).optional(),
+      selFilterHueIsOn: z.boolean().optional(),
+      selFilterHue: z.union([z.number(), z.string()]).optional(),
+      selFilterInvertIsOn: z.boolean().optional(),
+      selFilterInvert: z.union([z.number(), z.string()]).optional(),
+      selFilterOpacIsOn: z.boolean().optional(),
+      selFilterOpac: z.union([z.number(), z.string()]).optional(),
+      selFilterSaturIsOn: z.boolean().optional(),
+      selFilterSatur: z.union([z.number(), z.string()]).optional(),
+      selFilterSepiaIsOn: z.boolean().optional(),
+      selFilterSepia: z.union([z.number(), z.string()]).optional(),
+      reqFilterBlurIsOn: z.boolean().optional(),
+      reqFilterBlur: z.union([z.number(), z.string()]).optional(),
+      reqFilterBrightIsOn: z.boolean().optional(),
+      reqFilterBright: z.union([z.number(), z.string()]).optional(),
+      reqFilterContIsOn: z.boolean().optional(),
+      reqFilterCont: z.union([z.number(), z.string()]).optional(),
+      reqFilterGrayIsOn: z.boolean().optional(),
+      reqFilterGray: z.union([z.number(), z.string()]).optional(),
+      reqFilterHueIsOn: z.boolean().optional(),
+      reqFilterHue: z.union([z.number(), z.string()]).optional(),
+      reqFilterInvertIsOn: z.boolean().optional(),
+      reqFilterInvert: z.union([z.number(), z.string()]).optional(),
+      reqFilterOpacIsOn: z.boolean().optional(),
+      reqFilterOpac: z.union([z.number(), z.string()]).optional(),
+      reqFilterSaturIsOn: z.boolean().optional(),
+      reqFilterSatur: z.union([z.number(), z.string()]).optional(),
+      reqFilterSepiaIsOn: z.boolean().optional(),
+      reqFilterSepia: z.union([z.number(), z.string()]).optional(),
+      objectDropShadowIsOn: z.boolean().optional(),
+      objectDropShadowH: z.union([z.number(), z.string()]).optional(),
+      objectDropShadowV: z.union([z.number(), z.string()]).optional(),
+      objectDropShadowBlur: z.union([z.number(), z.string()]).optional(),
+      objectDropShadowColor: z.string().optional(),
     }),
   ),
 );
@@ -156,7 +224,7 @@ const RowStylesSchema = z.toZod<RowStyles>()(
       rowBorderIsOn: z.boolean(),
       rowBorderStyle: z.string(),
       rowBorderWidth: z.number(),
-      rowOverFlowIsOn: z.boolean(),
+      rowOverflowIsOn: z.boolean().optional(),
       rowBorderRadiusTopLeft: z.union([z.string(), z.number()]),
       rowBorderRadiusTopRight: z.union([z.string(), z.number()]),
       rowBorderRadiusBottomRight: z.union([z.string(), z.number()]),
@@ -171,6 +239,24 @@ const RowStylesSchema = z.toZod<RowStyles>()(
       rowImgBorderWidth: z.number(),
       rowImgOverflowIsOn: z.boolean(),
       rowMargin: z.number(),
+      rowImgBorderRadiusTopLeft: z.union([z.number(), z.string()]).optional(),
+      rowImgBorderRadiusTopRight: z.union([z.number(), z.string()]).optional(),
+      rowImgBorderRadiusBottomRight: z
+        .union([z.number(), z.string()])
+        .optional(),
+      rowImgBorderRadiusBottomLeft: z
+        .union([z.number(), z.string()])
+        .optional(),
+      rowImgBorderRadiusIsPixels: z.boolean().optional(),
+      rowGradientIsOn: z.boolean().optional(),
+      rowGradient: z.string().optional(),
+      backgroundImage: z.string().optional(),
+      backgroundColor: z.string().optional(),
+      rowDropShadowIsOn: z.boolean().optional(),
+      rowDropShadowH: z.union([z.number(), z.string()]).optional(),
+      rowDropShadowV: z.union([z.number(), z.string()]).optional(),
+      rowDropShadowBlur: z.union([z.number(), z.string()]).optional(),
+      rowDropShadowColor: z.string().optional(),
     }),
   ),
 );
@@ -178,6 +264,15 @@ const RowStylesSchema = z.toZod<RowStyles>()(
 const BarStylesSchema = z.toZod<BarStyles>()(
   z.object({
     barTextFont: z.string(),
+    barTextSize: SizeSchema.optional(),
+    barTextColor: ColorValueSchema.optional(),
+    barTextMargin: SizeSchema.optional(),
+    barTextPadding: SizeSchema.optional(),
+    barBackgroundColor: ColorValueSchema.optional(),
+    barMargin: SizeSchema.optional(),
+    barPadding: SizeSchema.optional(),
+    barPointPos: ColorValueSchema.optional(),
+    barPointNeg: ColorValueSchema.optional(),
   }),
 );
 

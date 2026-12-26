@@ -64,7 +64,6 @@
     "date-fns": "4.4.0",
     "dexie": "4.4.7",
     "dom-to-svg": "patch:dom-to-svg@npm:0.12.2#./.yarn/patches/dom-to-svg-npm-0.12.2-dfe442df49.patch",
-    "handlebars": "4.7.10",
     "js-base64": "3.9.11",
     "nanoid": "6.0.2",
     "nuxt": "^4.7.1",

@@ -1,29 +1,9 @@
-/** How a choice is laid out and coloured. */
-import { isNotEmpty, isNotNil } from 'ramda';
+/** How a choice is laid out. */
+import { isNotEmpty } from 'ramda';
 
 import type { ProjectObj, ProjectRow } from '~/lib/types/v1';
-import type { ProjectStyles } from '~/lib/types/v1/styles';
 import { resolveObjectWidth } from '~/lib/viewer/layout/rowLayout';
 import { ObjectHeights } from '~/lib/viewer/layout/sizes';
-
-export function objectBackgroundColor(
-  obj: ProjectObj,
-  row: ProjectRow,
-  projectStyling?: ProjectStyles,
-): string {
-  if (obj.isPrivateStyling) {
-    return obj.styling?.objectBgColorIsOn
-      ? obj.styling.objectBgColor
-      : 'transparent';
-  }
-  if (row.styling?.objectBgColorIsOn) {
-    return row.styling.objectBgColor;
-  }
-  if (isNotNil(projectStyling) && projectStyling.objectBgColorIsOn) {
-    return projectStyling.objectBgColor;
-  }
-  return 'transparent';
-}
 
 type HeightOptions = {
   width?: string;

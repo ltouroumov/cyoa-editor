@@ -1,6 +1,42 @@
 <template>
-  <div class="obj-score" :class="{ disabled: !isEnabled }">
-    {{ score.beforeText + ' ' + displayValue + ' ' + score.afterText }}
+  <div
+    class="obj-score"
+    :class="{ disabled: !isEnabled }"
+    :style="{ color: labelColor }"
+  >
+    <img
+      v-if="iconSrc && placement === 'start'"
+      :src="iconSrc"
+      :style="iconStyle"
+      class="obj-score-icon"
+      alt=""
+    />
+    <span>
+      {{ score.beforeText }}
+      <img
+        v-if="iconSrc && placement === 'beforeValue'"
+        :src="iconSrc"
+        :style="iconStyle"
+        class="obj-score-icon"
+        alt=""
+      />
+      {{ displayValue }}
+      <img
+        v-if="iconSrc && placement === 'afterValue'"
+        :src="iconSrc"
+        :style="iconStyle"
+        class="obj-score-icon"
+        alt=""
+      />
+      {{ score.afterText }}
+    </span>
+    <img
+      v-if="iconSrc && placement === 'end'"
+      :src="iconSrc"
+      :style="iconStyle"
+      class="obj-score-icon"
+      alt=""
+    />
   </div>
 </template>
 
@@ -9,21 +45,40 @@ import * as R from 'ramda';
 import { isNotNil } from 'ramda';
 import { computed } from 'vue';
 
+import { useImageCache } from '~/composables/viewer/useImageCache';
 import { usePoints } from '~/composables/viewer/usePoints';
 import { useViewerProjectRefs } from '~/composables/viewer/useViewerProjectStore';
-import type { Score } from '~/lib/types/v1';
+import type { HasImage, Score } from '~/lib/types/v1';
 import { buildConditions } from '~/lib/viewer/conditions';
 import { applyScoreSign } from '~/lib/viewer/points/scoreSign';
+import { iconPlacement, scoreColor } from '~/lib/viewer/style/pointStyle';
 
 const { score } = defineProps<{ score: Score }>();
 
 const { selectedIds, getPointType } = useViewerProjectRefs();
 const { points } = usePoints();
 
-const displayValue = computed<string>(() => {
-  const raw = Number.parseInt(score.value) || 0;
-  return applyScoreSign(raw, getPointType.value(score.id));
-});
+const pointType = computed(() => getPointType.value(score.id));
+const rawValue = computed(() => Number.parseInt(score.value) || 0);
+const displayValue = computed<string>(() =>
+  applyScoreSign(rawValue.value, pointType.value),
+);
+const labelColor = computed(() => scoreColor(rawValue.value, pointType.value));
+
+const { loadImageSrc } = useImageCache();
+const iconSrc = ref<string | null>(null);
+watch(
+  () => (pointType.value?.iconIsOn ? pointType.value.image : undefined),
+  async (image) => {
+    iconSrc.value = image ? await loadImageSrc({ image } as HasImage) : null;
+  },
+  { immediate: true },
+);
+const iconStyle = computed(() => ({
+  width: `${Number.parseFloat(pointType.value?.iconWidth ?? '') || 16}px`,
+  height: `${Number.parseFloat(pointType.value?.iconHeight ?? '') || 16}px`,
+}));
+const placement = computed(() => iconPlacement(pointType.value));
 
 const condition = buildConditions(score);
 const isEnabled = computed<boolean>(() => {
@@ -43,6 +98,12 @@ const isEnabled = computed<boolean>(() => {
   display: flex;
   flex-direction: row;
   gap: 5px;
+
+  // Images are blocks by default, which would break the label apart
+  .obj-score-icon {
+    display: inline-block;
+    vertical-align: middle;
+  }
 
   &.disabled {
     color: darkgray;

@@ -75,12 +75,12 @@
       </div>
       <BackpackView
         ref="backpackRef"
-        :vertical-score="!isLoading"
+        :vertical-score="false"
         :show-title="isLoading"
         :display="display"
         :lock-backpack="lockBackpackObjects"
       />
-      <div class="flex lg:flex-row flex-col gap-2 justify-stretch">
+      <div class="flex lg:flex-row flex-col gap-2 justify-stretch mt-2">
         <div class="flex flex-col gap-2 grow basis-0">
           <ImportCode class="grow basis-0" />
           <div class="my-1 border-t border-surface-700"></div>

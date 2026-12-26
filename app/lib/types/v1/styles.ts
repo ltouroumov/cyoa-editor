@@ -66,6 +66,61 @@ export type ObjStyles = ScoreStyles &
     reqBgColorIsOn: boolean;
     reqFilterBgColor: string;
     reqFilterVisibleIsOn?: boolean;
+    objectImgBorderStyle?: string;
+    objectImgBorderWidth?: number | string;
+    multiChoiceTextFont?: string;
+    multiChoiceTextSize?: number | string;
+    objectImgBorderRadiusTopLeft?: number | string;
+    objectImgBorderRadiusTopRight?: number | string;
+    objectImgBorderRadiusBottomRight?: number | string;
+    objectImgBorderRadiusBottomLeft?: number | string;
+    objectImgBorderRadiusIsPixels?: boolean;
+    objectGradientIsOn?: boolean;
+    objectGradient?: string;
+    objectGradientOnSelect?: string;
+    objectGradientOnReq?: string;
+
+    selFilterBlurIsOn?: boolean;
+    selFilterBlur?: number | string;
+    selFilterBrightIsOn?: boolean;
+    selFilterBright?: number | string;
+    selFilterContIsOn?: boolean;
+    selFilterCont?: number | string;
+    selFilterGrayIsOn?: boolean;
+    selFilterGray?: number | string;
+    selFilterHueIsOn?: boolean;
+    selFilterHue?: number | string;
+    selFilterInvertIsOn?: boolean;
+    selFilterInvert?: number | string;
+    selFilterOpacIsOn?: boolean;
+    selFilterOpac?: number | string;
+    selFilterSaturIsOn?: boolean;
+    selFilterSatur?: number | string;
+    selFilterSepiaIsOn?: boolean;
+    selFilterSepia?: number | string;
+    reqFilterBlurIsOn?: boolean;
+    reqFilterBlur?: number | string;
+    reqFilterBrightIsOn?: boolean;
+    reqFilterBright?: number | string;
+    reqFilterContIsOn?: boolean;
+    reqFilterCont?: number | string;
+    reqFilterGrayIsOn?: boolean;
+    reqFilterGray?: number | string;
+    reqFilterHueIsOn?: boolean;
+    reqFilterHue?: number | string;
+    reqFilterInvertIsOn?: boolean;
+    reqFilterInvert?: number | string;
+    reqFilterOpacIsOn?: boolean;
+    reqFilterOpac?: number | string;
+    reqFilterSaturIsOn?: boolean;
+    reqFilterSatur?: number | string;
+    reqFilterSepiaIsOn?: boolean;
+    reqFilterSepia?: number | string;
+    objectDropShadowIsOn?: boolean;
+    objectDropShadowH?: number | string;
+    objectDropShadowV?: number | string;
+    objectDropShadowBlur?: number | string;
+    objectDropShadowColor?: string;
   };
 
 export type RowStyles = ObjStyles &
@@ -94,7 +149,7 @@ export type RowStyles = ObjStyles &
     rowBorderIsOn: boolean;
     rowBorderStyle: string;
     rowBorderWidth: number;
-    rowOverFlowIsOn: boolean;
+    rowOverflowIsOn?: boolean;
     rowBorderRadiusTopLeft: string | number;
     rowBorderRadiusTopRight: string | number;
     rowBorderRadiusBottomRight: string | number;
@@ -111,10 +166,36 @@ export type RowStyles = ObjStyles &
     rowImgOverflowIsOn: boolean;
 
     rowMargin: number;
+    rowImgBorderRadiusTopLeft?: number | string;
+    rowImgBorderRadiusTopRight?: number | string;
+    rowImgBorderRadiusBottomRight?: number | string;
+    rowImgBorderRadiusBottomLeft?: number | string;
+    rowImgBorderRadiusIsPixels?: boolean;
+    rowGradientIsOn?: boolean;
+    rowGradient?: string;
+    backgroundImage?: string;
+    backgroundColor?: string;
+
+    rowDropShadowIsOn?: boolean;
+    rowDropShadowH?: number | string;
+    rowDropShadowV?: number | string;
+    rowDropShadowBlur?: number | string;
+    rowDropShadowColor?: string;
   };
+
+type ColorValue = string | { hex: string };
 
 export type BarStyles = {
   barTextFont: string;
+  barTextSize?: number | string;
+  barTextColor?: ColorValue;
+  barTextMargin?: number | string;
+  barTextPadding?: number | string;
+  barBackgroundColor?: ColorValue;
+  barMargin?: number | string;
+  barPadding?: number | string;
+  barPointPos?: ColorValue;
+  barPointNeg?: ColorValue;
 };
 
 export type ProjectStyles = RowStyles &

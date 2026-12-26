@@ -199,7 +199,7 @@ function collectRequirements(
 
   .addon:not(.disabled) {
     background-color: var(--obj-selected-bg-color);
-    filter: var(--obj-selected-filter);
+    filter: var(--obj-details-selected-filter);
   }
 }
 </style>

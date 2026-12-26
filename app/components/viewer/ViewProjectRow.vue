@@ -3,11 +3,11 @@
     <StyleRow
       v-if="row.isPrivateStyling"
       :styles="row.styling!"
-      :row-id="row.id"
+      :container="`#row-${row.id}`"
     />
     <div
       class="project-row"
-      :class="{ hidden: !isVisible, hasPrivateStyle: row.isPrivateStyling }"
+      :class="{ hidden: !isVisible, hasPrivateStyling: row.isPrivateStyling }"
     >
       <ViewImage
         v-if="row.image && !display?.hideRowImages"
@@ -133,10 +133,6 @@ const objTemplateOverride = computed(() => resolveObjectTemplate($props.row));
   .row-meta {
     display: flex;
     flex-direction: column;
-  }
-
-  .row-header {
-    overflow: auto;
   }
 }
 </style>
