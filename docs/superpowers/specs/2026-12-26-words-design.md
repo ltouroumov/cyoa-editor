@@ -56,12 +56,12 @@ the difference is blank against blank, or one where the default reads better
 than what the legacy viewer shows. The one real loss is a project with a custom
 message that appears only after deselecting.
 
-## Calls made (correct any that are wrong)
+## Other decisions
 
 - Search matches the text as written by the author; results display phrases.
 - A saved build stores choice titles with the phrases in effect when saved.
-- Choice and addon titles containing a word render HTML, as row titles already
-  do, because phrases may contain markup.
+- Choice and addon titles always render as HTML, with or without words, as row
+  titles already do. (Requested by the user; a long-wanted change.)
 
 ## Shape
 
