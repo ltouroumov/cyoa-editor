@@ -56,6 +56,20 @@ describe('useBuildLibrary', () => {
     ]);
   });
 
+  it('saves titles with the phrases in effect', async () => {
+    const file = makeProject();
+    file.data.words = [{ id: '#pet', replaceText: 'cat' }];
+    file.data.backpack[0].title = 'Your #pet';
+    file.data.rows[0].objects[0].title = 'A <b>#pet</b>';
+    store.store = { status: 'loaded', file, local: false };
+    store.setSelected({ a: 1 }, true, true);
+
+    const build = await useBuildLibrary().saveBuild('mine');
+
+    expect(build.groups[0].title).toBe('Your cat');
+    expect(build.groups[0].items[0].title).toBe('A <b>cat</b>');
+  });
+
   it('loads a build from its grouped items', () => {
     useBuildLibrary().loadBuild({
       groups: [

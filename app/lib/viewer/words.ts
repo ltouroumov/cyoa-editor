@@ -1,4 +1,5 @@
-import type { ProjectObj, ProjectRow, Word } from '~/lib/types/v1';
+import type { ObjAddon, ProjectObj, ProjectRow, Word } from '~/lib/types/v1';
+import type { PackRow } from '~/lib/types/viewer/backpack';
 import type { Selections } from '~/lib/types/viewer/selection';
 
 export type Expand = (text: string) => string;
@@ -63,15 +64,17 @@ export function createExpander(values: Record<string, string>): Expand {
   return (text) => expand(text, new Set());
 }
 
+const expandAddon = (addon: ObjAddon, expand: Expand): ObjAddon => ({
+  ...addon,
+  title: expand(addon.title),
+  text: expand(addon.text),
+});
+
 export const expandObject = (obj: ProjectObj, expand: Expand): ProjectObj => ({
   ...obj,
   title: expand(obj.title),
   text: expand(obj.text),
-  addons: obj.addons.map((addon) => ({
-    ...addon,
-    title: expand(addon.title),
-    text: expand(addon.text),
-  })),
+  addons: obj.addons.map((addon) => expandAddon(addon, expand)),
 });
 
 export const expandRow = (row: ProjectRow, expand: Expand): ProjectRow => ({
@@ -79,3 +82,17 @@ export const expandRow = (row: ProjectRow, expand: Expand): ProjectRow => ({
   title: expand(row.title),
   titleText: row.titleText === undefined ? undefined : expand(row.titleText),
 });
+
+export const expandPackRows = (
+  packRows: PackRow[],
+  expand: Expand,
+): PackRow[] =>
+  packRows.map((entry) => ({
+    ...entry,
+    packRow: expandRow(entry.packRow, expand),
+    choices: entry.choices.map((choice) => ({
+      ...choice,
+      obj: expandObject(choice.obj, expand),
+      addons: choice.addons.map((addon) => expandAddon(addon, expand)),
+    })),
+  }));

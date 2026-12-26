@@ -6,6 +6,7 @@ import {
   useViewerProjectRefs,
   useViewerProjectStore,
 } from '~/composables/viewer/useViewerProjectStore';
+import { useWords } from '~/composables/viewer/useWords';
 import { downloadBlob } from '~/lib/shared/download';
 import type { SavedBuildData } from '~/lib/shared/tables/viewer_builds';
 import {
@@ -15,6 +16,7 @@ import {
   selectionsFromBuild,
   shouldReplaceBuild,
 } from '~/lib/viewer/builds';
+import { expandObject, expandRow } from '~/lib/viewer/words';
 
 type UpdateBuildOptions = Partial<Omit<SavedBuildData, 'id'>> & {
   $choices?: boolean;
@@ -27,6 +29,18 @@ export function useBuildLibrary() {
   const { setSelected } = useViewerProjectStore();
   const $store = useViewerProjectRefs();
 
+  const { expand } = useWords();
+
+  // A build stores the titles with the phrases in effect when it is saved.
+  const selectedItems = () =>
+    getSelectedItems(
+      $store.selected.value,
+      $store.backpack.value.map((row) => expandRow(row, expand.value)),
+      (id) => expandObject($store.getObject.value(id), expand.value),
+      $store.getObjectRow.value,
+      $store.getRow.value,
+    );
+
   const loadBuilds = async (): Promise<SavedBuildData[]> => {
     return db.viewer_builds.toArray();
   };
@@ -38,13 +52,7 @@ export function useBuildLibrary() {
       createdAt: today,
       updatedAt: today,
       project: getProjectInfo($store.store.value),
-      groups: getSelectedItems(
-        $store.selected.value,
-        $store.backpack.value,
-        $store.getObject.value,
-        $store.getObjectRow.value,
-        $store.getRow.value,
-      ),
+      groups: selectedItems(),
       notes: clone($store.buildNotes.value),
     };
     const entryId = await db.viewer_builds.add(entry);
@@ -72,13 +80,7 @@ export function useBuildLibrary() {
     }
     if ($choices) {
       entry.project = getProjectInfo($store.store.value);
-      entry.groups = getSelectedItems(
-        $store.selected.value,
-        $store.backpack.value,
-        $store.getObject.value,
-        $store.getObjectRow.value,
-        $store.getRow.value,
-      );
+      entry.groups = selectedItems();
     }
     await db.viewer_builds.put(entry);
 

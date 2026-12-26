@@ -47,6 +47,49 @@ describe('useBackpackExport', () => {
     );
   });
 
+  it('writes titles with their phrases and without markup', async () => {
+    const { data } = makeProject();
+    data.words = [{ id: '#pet', replaceText: 'cat' }];
+    data.backpack[0].title = 'Your #pet';
+    Object.assign(data.rows[0].objects[0], {
+      title: 'A <b>#pet</b>',
+      addons: [{ title: '<i>#pet</i> toy', text: 'for #pet', requireds: [] }],
+    });
+    store.store = {
+      status: 'loaded',
+      file: { ...makeProject(), data },
+      local: false,
+    };
+    store.setSelected({ a: 1 }, true, true);
+    let blob: Blob | undefined;
+    vi.stubGlobal('document', {
+      createElement: () => ({ click() {}, remove() {}, style: {} }),
+      body: { appendChild() {} },
+    });
+    vi.spyOn(URL, 'createObjectURL').mockImplementation((b) => {
+      blob = b as Blob;
+      return 'blob:test';
+    });
+    const { createExportText, createExportCode, downloadMarkdown } =
+      useBackpackExport();
+
+    expect(createExportText({ exportHeaders: true, exportAddons: true })).toBe(
+      '**Your cat**\nA cat [cat toy]',
+    );
+    expect(createExportCode({})).toBe('a');
+
+    downloadMarkdown();
+    const markdown = await blob!.text();
+    expect(markdown).toContain('## Your cat');
+    expect(markdown).toContain('### A cat');
+    expect(markdown).toContain('#### cat toy');
+    expect(markdown).toContain('for cat');
+    expect(markdown).not.toMatch(/#pet|<b>|<i>/);
+    vi.unstubAllGlobals();
+    vi.stubGlobal('ref', ref);
+    vi.stubGlobal('shallowRef', shallowRef);
+  });
+
   it('writes the choices as Markdown', async () => {
     store.buildNotes = {
       'obj:a': note,
