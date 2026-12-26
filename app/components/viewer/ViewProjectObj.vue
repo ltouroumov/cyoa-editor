@@ -25,46 +25,51 @@
         <div v-if="hasImage" class="obj-image-container">
           <ViewImage :element="obj" :always-enable="alwaysEnable" />
         </div>
-        <div class="obj-header">
-          <div class="obj-title">
-            {{ obj.title }}
-          </div>
-          <ProjectObjMulti
-            v-if="obj.isSelectableMultiple"
-            :obj="obj"
-            :can-toggle="canToggle"
-          />
-          <ViewScores v-if="!display?.hideObjectScores" :scores="obj.scores" />
-          <ViewRequirements
-            v-if="!display?.hideObjectRequirements"
-            :requireds="obj.requireds"
-            :enable-show-more="!display?.hideObjectRequirementMore"
-            :show-active="!display?.hideObjectRequirementStatus"
-            @show-more="showParents()"
-          />
-        </div>
-        <div
-          ref="objContentRef"
-          class="obj-content"
-          :class="{ 'hide-overflow': objHideOverflow }"
-        >
-          <!-- eslint-disable vue/no-v-html -->
-          <div
-            v-if="obj.text && !display?.hideObjectText && !row.textIsRemoved"
-            class="obj-text"
-            v-html="formatText(obj.text)"
-          ></div>
-          <!-- eslint-enable vue/no-v-html -->
-          <div v-if="objShowAddons" class="obj-addons">
-            <LazyViewAddon
-              v-for="(addon, idx) in obj.addons"
-              :key="idx"
-              :index="idx"
-              :addon="addon"
-              :obj-id="obj.id"
-              :display="display"
-              :view-object="viewObject"
+        <div class="obj-body">
+          <div class="obj-header">
+            <div class="obj-title">
+              {{ obj.title }}
+            </div>
+            <ProjectObjMulti
+              v-if="obj.isSelectableMultiple"
+              :obj="obj"
+              :can-toggle="canToggle"
             />
+            <ViewScores
+              v-if="!display?.hideObjectScores"
+              :scores="obj.scores"
+            />
+            <ViewRequirements
+              v-if="!display?.hideObjectRequirements"
+              :requireds="obj.requireds"
+              :enable-show-more="!display?.hideObjectRequirementMore"
+              :show-active="!display?.hideObjectRequirementStatus"
+              @show-more="showParents()"
+            />
+          </div>
+          <div
+            ref="objContentRef"
+            class="obj-content"
+            :class="{ 'hide-overflow': objHideOverflow }"
+          >
+            <!-- eslint-disable vue/no-v-html -->
+            <div
+              v-if="obj.text && !display?.hideObjectText && !row.textIsRemoved"
+              class="obj-text"
+              v-html="formatText(obj.text)"
+            ></div>
+            <!-- eslint-enable vue/no-v-html -->
+            <div v-if="objShowAddons" class="obj-addons">
+              <LazyViewAddon
+                v-for="(addon, idx) in obj.addons"
+                :key="idx"
+                :index="idx"
+                :addon="addon"
+                :obj-id="obj.id"
+                :display="display"
+                :view-object="viewObject"
+              />
+            </div>
           </div>
         </div>
       </div>
@@ -288,6 +293,7 @@ const isHidden = computed<boolean>(() => {
   display: flex;
   flex-direction: column;
   position: relative;
+  container: obj-card / inline-size;
 
   &.hideDisabledAddons {
     .addon.disabled {
@@ -300,27 +306,12 @@ const isHidden = computed<boolean>(() => {
     position: relative;
     height: 100%;
 
-    &.obj-template-top {
-      display: grid;
-      grid-template-columns: 1fr;
-      grid-template-rows: auto auto auto;
-      grid-template-areas: 'image' 'header' 'content';
-      align-content: start;
-    }
-    &.obj-template-left {
-      display: grid;
-      grid-template-columns: 1fr 2fr;
-      grid-template-rows: auto 1fr;
-      grid-template-areas: 'image header' 'image content';
-      align-content: start;
-    }
-    &.obj-template-right {
-      display: grid;
-      grid-template-columns: 2fr 1fr;
-      grid-template-rows: auto 1fr;
-      grid-template-areas: 'header image' 'content image';
-      align-content: start;
-    }
+    // Side templates look like this too until the card is wide enough
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto auto;
+    grid-template-areas: 'image' 'header' 'content';
+    align-content: start;
 
     &.mh-12 {
       max-height: 1400px;
@@ -342,6 +333,11 @@ const isHidden = computed<boolean>(() => {
     justify-content: center;
 
     grid-area: image;
+  }
+
+  // Only the side templates need the header and text to move as one
+  .obj-body {
+    display: contents;
   }
 
   .obj-header {
@@ -431,6 +427,50 @@ const isHidden = computed<boolean>(() => {
     .controls {
       color: var(--p-surface-200);
       z-index: 10;
+    }
+  }
+}
+
+// Side templates: the image takes what it needs, up to half the card or the
+// project's image width if that is less
+@container obj-card (min-width: 300px) {
+  .project-obj.obj-default .project-obj-content {
+    --obj-image-column: fit-content(min(50%, var(--obj-image-width, 100%)));
+
+    &.obj-template-left,
+    &.obj-template-right {
+      grid-template-rows: auto;
+      align-items: center;
+
+      .obj-body {
+        display: flex;
+        flex-direction: column;
+        grid-area: body;
+      }
+
+      .obj-image-container {
+        margin-inline: 5px;
+      }
+
+      .obj-image-container .image-wrapper {
+        width: auto;
+        height: auto;
+      }
+
+      .obj-image-container img.image {
+        width: auto;
+        max-width: 100%;
+      }
+    }
+
+    &.obj-template-left {
+      grid-template-columns: var(--obj-image-column) 1fr;
+      grid-template-areas: 'image body';
+    }
+
+    &.obj-template-right {
+      grid-template-columns: 1fr var(--obj-image-column);
+      grid-template-areas: 'body image';
     }
   }
 }

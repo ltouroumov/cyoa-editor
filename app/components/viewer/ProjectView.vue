@@ -52,6 +52,9 @@ const display = computed(() => {
     flex-direction: column;
     align-items: stretch;
 
+    // Choice cards are size containers, so they add nothing to a
+    // shrink-to-fit width
+    width: 100%;
     max-width: 2000px;
 
     .project-row-wrapper {
