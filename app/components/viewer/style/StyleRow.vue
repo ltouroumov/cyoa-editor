@@ -13,11 +13,14 @@ import {
 } from '~/lib/viewer/style/engine';
 import { withoutRemoteImages } from '~/lib/viewer/style/remoteImages';
 
-const { styles, rowId } = defineProps<{ styles: RowStyles; rowId: string }>();
+const { styles, container } = defineProps<{
+  styles: RowStyles;
+  container: string;
+}>();
 
 const generators = [
-  new RowStylesGen({ container: `#row-${rowId}` }),
-  new ObjStylesGen({ container: `#row-${rowId}` }),
+  new RowStylesGen({ container }),
+  new ObjStylesGen({ container }),
 ];
 const { hideRemoteImages } = useSettingRefs();
 const stylesheet = computed(() => {

@@ -22,6 +22,7 @@ const { scores } = defineProps<{ scores: Score[] }>();
     justify-content: var(--obj-score-align, center);
     align-items: center;
     gap: 5px;
+    padding: 0 0.5rem;
   }
 
   .obj-score.obj-score-stacked {

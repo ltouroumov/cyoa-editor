@@ -3,7 +3,7 @@
     <StyleRow
       v-if="row.isPrivateStyling"
       :styles="row.styling!"
-      :row-id="row.id"
+      :container="`#row-${row.id}`"
     />
     <div
       class="project-row"

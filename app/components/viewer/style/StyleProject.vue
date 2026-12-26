@@ -73,6 +73,8 @@ const stylesheet = computed(() => {
     width: var(--row-image-width);
     margin-top: var(--row-image-margin-top);
     margin-bottom: var(--row-image-margin-bottom);
+    margin-left: auto;
+    margin-right: auto;
 
     overflow: var(--row-img-overflow);
     border: var(--row-img-border);
