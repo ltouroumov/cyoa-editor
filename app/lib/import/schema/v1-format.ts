@@ -26,6 +26,9 @@ import type {
 
 const TextAlignSchema = z.enum(['left', 'center', 'right']);
 
+const ColorValueSchema = z.union([z.string(), z.object({ hex: z.string() })]);
+const SizeSchema = z.union([z.number(), z.string()]);
+
 const PointTypeSchema = z.toZod<PointType>()(
   z.object({
     id: z.string(),
@@ -44,6 +47,9 @@ const PointTypeSchema = z.toZod<PointType>()(
     imageOnSide: z.boolean().optional(),
     imageSidePlacement: z.boolean().optional(),
     initValue: z.number().optional(),
+    pointColorsIsOn: z.boolean().optional(),
+    positiveColor: ColorValueSchema.optional(),
+    negativeColor: ColorValueSchema.optional(),
   }),
 );
 
@@ -258,6 +264,15 @@ const RowStylesSchema = z.toZod<RowStyles>()(
 const BarStylesSchema = z.toZod<BarStyles>()(
   z.object({
     barTextFont: z.string(),
+    barTextSize: SizeSchema.optional(),
+    barTextColor: ColorValueSchema.optional(),
+    barTextMargin: SizeSchema.optional(),
+    barTextPadding: SizeSchema.optional(),
+    barBackgroundColor: ColorValueSchema.optional(),
+    barMargin: SizeSchema.optional(),
+    barPadding: SizeSchema.optional(),
+    barPointPos: ColorValueSchema.optional(),
+    barPointNeg: ColorValueSchema.optional(),
   }),
 );
 

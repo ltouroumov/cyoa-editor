@@ -149,6 +149,9 @@ export type PointType = {
   imageOnSide?: boolean;
   imageSidePlacement?: boolean;
   initValue?: number;
+  pointColorsIsOn?: boolean;
+  positiveColor?: string | { hex: string };
+  negativeColor?: string | { hex: string };
 };
 
 export type RowGroup = {

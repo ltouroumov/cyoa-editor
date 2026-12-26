@@ -2,6 +2,7 @@ import {
   backgroundUrl,
   border,
   borderRadius,
+  color,
   dropShadow,
   filterValue,
   filters,
@@ -25,6 +26,22 @@ export type Variables<T> = Record<`--${string}`, (s: T) => string>;
 
 export const projectVariables: Variables<ProjectStyles> = {
   '--project-bg-image': (s) => backgroundUrl(s, 'backgroundImage') ?? 'none',
+};
+
+const colour = (s: ProjectStyles, key: keyof ProjectStyles): string =>
+  color(s[key]) ?? 'initial';
+
+export const barVariables: Variables<ProjectStyles> = {
+  '--bar-font': (s) => font(s, 'barTextFont'),
+  '--bar-size': (s) => length(s, 'barTextSize', 'px'),
+  '--bar-color': (s) => colour(s, 'barTextColor'),
+  '--bar-text-margin': (s) => length(s, 'barTextMargin', 'px'),
+  '--bar-text-padding': (s) => length(s, 'barTextPadding', 'px'),
+  '--bar-bg-color': (s) => colour(s, 'barBackgroundColor'),
+  '--bar-margin': (s) => length(s, 'barMargin', 'px'),
+  '--bar-padding': (s) => length(s, 'barPadding', 'px'),
+  '--bar-pos-color': (s) => colour(s, 'barPointPos'),
+  '--bar-neg-color': (s) => colour(s, 'barPointNeg'),
 };
 
 /** The page background a row with its own style paints behind itself. */

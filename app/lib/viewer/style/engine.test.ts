@@ -279,4 +279,36 @@ describe('style engine', () => {
     expect(v['--obj-img-overflow']).toBe('visible');
     expect(v['--obj-overflow']).toBe('visible');
   });
+
+  it('styles the score strip from the point bar settings', () => {
+    const v = vars(
+      createStyles(
+        {
+          barTextFont: 'Arial',
+          barTextSize: 18,
+          barTextColor: '#111',
+          barTextMargin: 2,
+          barTextPadding: '3',
+          barBackgroundColor: { hex: '#222' },
+          barMargin: 4,
+          barPadding: 5,
+          barPointPos: { hex: '#0f0' },
+          barPointNeg: { hex: '#f00' },
+        } as unknown as ProjectStyles,
+        [new ProjectStylesGen()],
+      ),
+    );
+    expect(v).toMatchObject({
+      '--bar-font': '"Arial"',
+      '--bar-size': '18px',
+      '--bar-color': '#111',
+      '--bar-text-margin': '2px',
+      '--bar-text-padding': '3px',
+      '--bar-bg-color': '#222',
+      '--bar-margin': '4px',
+      '--bar-padding': '5px',
+      '--bar-pos-color': '#0f0',
+      '--bar-neg-color': '#f00',
+    });
+  });
 });

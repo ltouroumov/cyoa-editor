@@ -31,6 +31,26 @@ const stylesheet = computed(() => {
 </script>
 
 <style lang="scss">
+.score-strip {
+  background-color: var(--bar-bg-color);
+  margin: var(--bar-margin);
+  padding: var(--bar-padding);
+
+  .score {
+    color: var(--bar-color);
+    font-family: var(--bar-font);
+    font-size: var(--bar-size);
+    margin: var(--bar-text-margin);
+    padding: var(--bar-text-padding);
+  }
+  .score-text.positive {
+    color: var(--bar-pos-color, var(--bar-color));
+  }
+  .score-text.negative {
+    color: var(--bar-neg-color, var(--bar-color));
+  }
+}
+
 .project-row {
   background-color: var(--row-body-bg-color);
   background-image: var(--row-body-bg-image);

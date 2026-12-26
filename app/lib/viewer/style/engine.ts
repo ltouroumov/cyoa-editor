@@ -1,5 +1,6 @@
 import { text } from './values';
 import {
+  barVariables,
   objVariables,
   projectVariables,
   rowBodyVariables,
@@ -49,6 +50,9 @@ ${declarations(styling, projectVariables)}
 background-color: ${text(styling, 'backgroundColor')};
 background-image: var(--project-bg-image);
 background-repeat: repeat;
+}
+.score-strip {
+${declarations(styling, barVariables)}
 }`;
   }
 }

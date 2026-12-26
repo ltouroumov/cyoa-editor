@@ -1,5 +1,5 @@
 <template>
-  <div class="flex gap-2" :class="{ 'flex-col': $props.vertical }">
+  <div class="score-strip flex gap-2" :class="{ 'flex-col': $props.vertical }">
     <span
       v-for="{ score, value } in activeScores"
       :key="score.id"
@@ -12,7 +12,9 @@
       >
         {{ score.beforeText }}
       </span>
-      <span class="score-text">{{ value }}</span>
+      <span class="score-text" :class="value >= 0 ? 'positive' : 'negative'">
+        {{ value }}
+      </span>
       <span v-if="score.afterText" class="score-text">{{
         score.afterText
       }}</span>

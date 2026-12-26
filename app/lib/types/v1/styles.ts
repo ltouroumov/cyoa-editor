@@ -183,8 +183,19 @@ export type RowStyles = ObjStyles &
     rowDropShadowColor?: string;
   };
 
+type ColorValue = string | { hex: string };
+
 export type BarStyles = {
   barTextFont: string;
+  barTextSize?: number | string;
+  barTextColor?: ColorValue;
+  barTextMargin?: number | string;
+  barTextPadding?: number | string;
+  barBackgroundColor?: ColorValue;
+  barMargin?: number | string;
+  barPadding?: number | string;
+  barPointPos?: ColorValue;
+  barPointNeg?: ColorValue;
 };
 
 export type ProjectStyles = RowStyles &

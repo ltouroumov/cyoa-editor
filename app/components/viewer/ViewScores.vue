@@ -15,12 +15,19 @@ const { scores } = defineProps<{ scores: Score[] }>();
 .obj-scores {
   display: flex;
   flex-direction: column;
-  align-items: center;
 
   .obj-score {
     display: flex;
     flex-direction: row;
+    justify-content: var(--obj-score-align, center);
+    align-items: center;
     gap: 5px;
+  }
+
+  .obj-score.obj-score-stacked {
+    // `align-items` rejects `left`/`right`; grid's `justify-items` takes them
+    display: grid;
+    justify-items: var(--obj-score-align, center);
   }
 }
 </style>
