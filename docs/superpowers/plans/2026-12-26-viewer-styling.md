@@ -236,15 +236,14 @@ expect(v['--bar-pos-color']).toBe('#0f0'); // from barPointPos: { hex: '#0f0' }
 
 ### Task 6: Backpack
 
-**Files:** Modify `components/viewer/style/StyleRow.vue`, `ViewProjectRow.vue`, `backpack/BackpackView.vue`, `ViewProjectObj.vue`
+**Files:** Modify `components/viewer/style/StyleRow.vue`, `ViewProjectRow.vue`, `backpack/BackpackView.vue`
 
 **Interfaces — Produces:** `StyleRow` props become `{ styles: RowStyles; container: string }`.
 
 - [ ] **Step 1:** `ViewProjectRow` passes ``:container="`#row-${row.id}`"``.
 - [ ] **Step 2:** In `BackpackView`, each entry becomes `div.pack-row#pack-row-<packRow.id>` containing `div.project-row` (with `hasPrivateStyling` when private), with `StyleRow` for private rows and container `#pack-row-<id>`. Heading: row image (`ViewImage.row-image`), then `div.row-header` with `.row-title` and, if present, `.row-text` (both through `formatText`), then `RowScores`. Drop `text-primary` from the title so row colours show.
-- [ ] **Step 3:** In `ViewProjectObj`, apply `selected` in the backpack too (remove `&& !isInBackpack`).
-- [ ] **Step 4: Run** `yarn test && yarn lint`, then `yarn dev`: load `docs/tmp/project-v17.json`, select choices, open the backpack. Expected: headings and choices follow project styles; no layout breakage; Download HTML shows the same.
-- [ ] **Step 5: Commit** `feat(viewer): apply row styles in the backpack`
+- [ ] **Step 3: Run** `yarn test && yarn lint`, then `yarn dev`: load `docs/tmp/project-v17.json`, select choices, open the backpack. Expected: headings and choices follow project styles, choices keep the non-selected style; no layout breakage; Download HTML shows the same.
+- [ ] **Step 4: Commit** `feat(viewer): apply row styles in the backpack`
 
 ### Task 7: Test project, visual check and tracker
 

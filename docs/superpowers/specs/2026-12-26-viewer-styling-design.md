@@ -107,6 +107,7 @@ is not pretty.
 - A choice's private style wins over the backpack row's. The style of the row the
   choice came from is not used, as in legacy.
 - Image and HTML export show the same styles.
+- Exception: choices keep the non-selected style in the backpack, as they do now.
 
 ### Added by my judgement
 
