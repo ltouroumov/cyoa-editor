@@ -56,6 +56,7 @@ const stylesheet = computed(() => {
 
     overflow: var(--row-img-overflow);
     border: var(--row-img-border);
+    border-radius: var(--row-img-border-radius);
   }
   .row-header {
     background-color: var(--row-bg-color);
@@ -90,7 +91,15 @@ const stylesheet = computed(() => {
     padding: var(--obj-text-padding);
     font-size: var(--obj-text-size);
   }
+  // `.image` is the choice image drawn by ViewImage
+  .obj-image-container img.image,
   .obj-image {
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+    border: var(--obj-img-border);
+    border-radius: var(--obj-img-border-radius);
+    overflow: var(--obj-img-overflow);
     width: var(--obj-image-width);
     margin-top: var(--obj-image-margin-top);
     margin-bottom: var(--obj-image-margin-bottom);
@@ -119,9 +128,15 @@ const stylesheet = computed(() => {
     }
   }
 
+  .obj-select-multi {
+    font-family: var(--obj-multi-font);
+    font-size: var(--obj-multi-size);
+    color: var(--obj-score-color);
+  }
+
   .obj-score,
   .obj-requirements {
-    font-family: var(--obj-score-font) sans-serif;
+    font-family: var(--obj-score-font), sans-serif;
     font-size: var(--obj-score-size);
     text-align: var(--obj-score-align);
     color: var(--obj-score-color);

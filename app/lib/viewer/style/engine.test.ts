@@ -238,4 +238,45 @@ describe('style engine', () => {
     expect(project).toContain('.project, .backpack-container');
     expect(vars(project)['--project-bg-image']).toBe('url("page.png")');
   });
+
+  it('styles images, overflow and the multi-choice control', () => {
+    const styling = {
+      objectImgBorderIsOn: true,
+      objectImgBorderWidth: 2,
+      objectImgBorderStyle: 'solid',
+      objectImgBorderColor: 'red',
+      objectImgBorderRadiusTopLeft: '1',
+      objectImgBorderRadiusIsPixels: true,
+      objectImgOverflowIsOn: true,
+      rowImgBorderRadiusBottomRight: 2,
+      objectOverflowIsOn: true,
+      multiChoiceTextFont: 'Arial',
+      multiChoiceTextSize: 120,
+    } as unknown as ProjectStyles;
+    const obj = vars(createStyles(styling, [new ObjStylesGen()]));
+    expect(obj['--obj-img-border']).toBe('2px solid red');
+    expect(obj['--obj-img-border-radius']).toBe('10px 0px 0px 0px');
+    expect(obj['--obj-img-overflow']).toBe('hidden');
+    expect(obj['--obj-overflow']).toBe('hidden');
+    expect(obj['--obj-multi-font']).toBe('"Arial"');
+    expect(obj['--obj-multi-size']).toBe('120%');
+
+    const row = vars(createStyles(styling, [new RowStylesGen()]));
+    expect(row['--row-img-border-radius']).toBe('0% 0% 20% 0%');
+  });
+
+  it('keeps images sensible when their settings are off or absent', () => {
+    const v = vars(
+      createStyles(
+        { objectImgObjectFillHeight: '200' } as unknown as ProjectStyles,
+        [new ObjStylesGen()],
+      ),
+    );
+    expect(v['--obj-img-object-height']).toBe('auto');
+    expect(v['--obj-image-width']).toBe('100%');
+    expect(v['--obj-img-object-fit']).toBe('contain');
+    expect(v['--obj-img-border']).toBe('none');
+    expect(v['--obj-img-overflow']).toBe('visible');
+    expect(v['--obj-overflow']).toBe('visible');
+  });
 });

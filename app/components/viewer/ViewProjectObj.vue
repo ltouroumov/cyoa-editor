@@ -295,7 +295,7 @@ const isHidden = computed<boolean>(() => {
 
 .project-obj.obj-default {
   height: 100%;
-  overflow: hidden;
+  overflow: var(--obj-overflow, hidden);
   display: flex;
   flex-direction: column;
   position: relative;

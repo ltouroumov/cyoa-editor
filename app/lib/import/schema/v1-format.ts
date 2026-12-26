@@ -128,6 +128,23 @@ const ObjStylesSchema = z.toZod<ObjStyles>()(
       reqBgColorIsOn: z.boolean(),
       reqFilterBgColor: z.string(),
       reqFilterVisibleIsOn: z.boolean().optional(),
+      objectImgBorderStyle: z.string().optional(),
+      objectImgBorderWidth: z.union([z.number(), z.string()]).optional(),
+      multiChoiceTextFont: z.string().optional(),
+      multiChoiceTextSize: z.union([z.number(), z.string()]).optional(),
+      objectImgBorderRadiusTopLeft: z
+        .union([z.number(), z.string()])
+        .optional(),
+      objectImgBorderRadiusTopRight: z
+        .union([z.number(), z.string()])
+        .optional(),
+      objectImgBorderRadiusBottomRight: z
+        .union([z.number(), z.string()])
+        .optional(),
+      objectImgBorderRadiusBottomLeft: z
+        .union([z.number(), z.string()])
+        .optional(),
+      objectImgBorderRadiusIsPixels: z.boolean().optional(),
       objectGradientIsOn: z.boolean().optional(),
       objectGradient: z.string().optional(),
       objectGradientOnSelect: z.string().optional(),
@@ -216,6 +233,15 @@ const RowStylesSchema = z.toZod<RowStyles>()(
       rowImgBorderWidth: z.number(),
       rowImgOverflowIsOn: z.boolean(),
       rowMargin: z.number(),
+      rowImgBorderRadiusTopLeft: z.union([z.number(), z.string()]).optional(),
+      rowImgBorderRadiusTopRight: z.union([z.number(), z.string()]).optional(),
+      rowImgBorderRadiusBottomRight: z
+        .union([z.number(), z.string()])
+        .optional(),
+      rowImgBorderRadiusBottomLeft: z
+        .union([z.number(), z.string()])
+        .optional(),
+      rowImgBorderRadiusIsPixels: z.boolean().optional(),
       rowGradientIsOn: z.boolean().optional(),
       rowGradient: z.string().optional(),
       backgroundImage: z.string().optional(),

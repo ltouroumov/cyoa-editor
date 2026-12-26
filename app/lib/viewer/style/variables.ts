@@ -58,6 +58,7 @@ export const rowVariables: Variables<RowStyles> = {
   '--row-image-margin-top': (s) => length(s, 'rowImageMarginTop', '%'),
   '--row-image-margin-bottom': (s) => length(s, 'rowImageMarginBottom', '%'),
   '--row-img-border': (s) => border(s, 'rowImgBorder'),
+  '--row-img-border-radius': (s) => borderRadius(s, 'rowImgBorder'),
   '--row-img-overflow': (s) =>
     isOn(s, 'rowImgOverflowIsOn') ? 'hidden' : 'initial',
   '--row-bg-color': (s) =>
@@ -87,7 +88,10 @@ export const objVariables: Variables<ObjStyles> = {
     const padding = num(s, 'objectTextPadding');
     return padding === undefined ? '0.75rem' : `max(${padding}px, 0.75rem)`;
   },
-  '--obj-image-width': (s) => length(s, 'objectImageWidth', '%'),
+  '--obj-image-width': (s) =>
+    num(s, 'objectImageWidth') === undefined
+      ? '100%'
+      : length(s, 'objectImageWidth', '%'),
   '--obj-image-margin-top': (s) => length(s, 'objectImageMarginTop', 'px'),
   '--obj-image-margin-bottom': (s) =>
     length(s, 'objectImageMarginBottom', 'px'),
@@ -96,12 +100,22 @@ export const objVariables: Variables<ObjStyles> = {
       s,
       'objectImgObjectFillIsOn',
       'objectImgObjectFillStyle',
-      'initial',
+      'contain',
     ),
   '--obj-img-object-height': (s) => {
     const height = num(s, 'objectImgObjectFillHeight');
-    return height ? `${height}px` : 'auto';
+    return isOn(s, 'objectImgObjectFillIsOn') && height
+      ? `${height}px`
+      : 'auto';
   },
+  '--obj-img-border': (s) => border(s, 'objectImgBorder'),
+  '--obj-img-border-radius': (s) => borderRadius(s, 'objectImgBorder'),
+  '--obj-img-overflow': (s) =>
+    isOn(s, 'objectImgOverflowIsOn') ? 'hidden' : 'visible',
+  '--obj-overflow': (s) =>
+    isOn(s, 'objectOverflowIsOn') ? 'hidden' : 'visible',
+  '--obj-multi-font': (s) => font(s, 'multiChoiceTextFont'),
+  '--obj-multi-size': (s) => length(s, 'multiChoiceTextSize', '%'),
   '--obj-addon-text-font': (s) => font(s, 'addonText'),
   '--obj-addon-text-size': (s) => length(s, 'addonTextTextSize', '%'),
   '--obj-addon-text-color': (s) => text(s, 'addonTextColor'),

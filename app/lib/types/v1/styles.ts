@@ -66,6 +66,15 @@ export type ObjStyles = ScoreStyles &
     reqBgColorIsOn: boolean;
     reqFilterBgColor: string;
     reqFilterVisibleIsOn?: boolean;
+    objectImgBorderStyle?: string;
+    objectImgBorderWidth?: number | string;
+    multiChoiceTextFont?: string;
+    multiChoiceTextSize?: number | string;
+    objectImgBorderRadiusTopLeft?: number | string;
+    objectImgBorderRadiusTopRight?: number | string;
+    objectImgBorderRadiusBottomRight?: number | string;
+    objectImgBorderRadiusBottomLeft?: number | string;
+    objectImgBorderRadiusIsPixels?: boolean;
     objectGradientIsOn?: boolean;
     objectGradient?: string;
     objectGradientOnSelect?: string;
@@ -157,6 +166,11 @@ export type RowStyles = ObjStyles &
     rowImgOverflowIsOn: boolean;
 
     rowMargin: number;
+    rowImgBorderRadiusTopLeft?: number | string;
+    rowImgBorderRadiusTopRight?: number | string;
+    rowImgBorderRadiusBottomRight?: number | string;
+    rowImgBorderRadiusBottomLeft?: number | string;
+    rowImgBorderRadiusIsPixels?: boolean;
     rowGradientIsOn?: boolean;
     rowGradient?: string;
     backgroundImage?: string;
