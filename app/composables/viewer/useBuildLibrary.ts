@@ -53,6 +53,8 @@ export function useBuildLibrary() {
       updatedAt: today,
       project: getProjectInfo($store.store.value),
       groups: selectedItems(),
+      // The groups lose the selection order, which phrases depend on.
+      selected: clone($store.selected.value),
       notes: clone($store.buildNotes.value),
     };
     const entryId = await db.viewer_builds.add(entry);
@@ -81,6 +83,7 @@ export function useBuildLibrary() {
     if ($choices) {
       entry.project = getProjectInfo($store.store.value);
       entry.groups = selectedItems();
+      entry.selected = clone($store.selected.value);
     }
     await db.viewer_builds.put(entry);
 

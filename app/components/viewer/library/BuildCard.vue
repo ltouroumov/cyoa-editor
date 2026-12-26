@@ -3,7 +3,7 @@
     <div class="name">
       <BuildName :name="build.name" class="me-2" @change="updateBuildName" />
     </div>
-    <template v-if="build.selected">
+    <template v-if="isCodeOnlyBuild(build)">
       <div class="actions">
         <Button size="small" @click="loadBuild()"> Load </Button>
         <button size="small" severity="danger" @click="deleteBuild($event)">
@@ -91,7 +91,7 @@ import { useViewerProjectRefs } from '~/composables/viewer/useViewerProjectStore
 import type { SavedBuildData } from '~/lib/shared/tables/viewer_builds';
 import { ProjectMatch } from '~/lib/types/viewer/builds';
 import type { Selections } from '~/lib/types/viewer/selection';
-import { matchBuild } from '~/lib/viewer/builds';
+import { isCodeOnlyBuild, matchBuild } from '~/lib/viewer/builds';
 import { formatExportCode } from '~/lib/viewer/export';
 
 const { selected, project } = useViewerProjectRefs();

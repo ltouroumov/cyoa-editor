@@ -1,8 +1,10 @@
 <template>
   <div ref="backpackRef" class="backpack-container">
-    <div v-if="showTitle" class="project-title text-primary text-3xl">
-      {{ project?.projectName }}
-    </div>
+    <RichText
+      v-if="showTitle"
+      class="project-title text-primary text-3xl"
+      :text="project?.projectName"
+    />
     <div class="pack-info-container">
       <div class="pack-scores text-surface-0">
         <ViewScoreStatus :vertical="verticalScore" />

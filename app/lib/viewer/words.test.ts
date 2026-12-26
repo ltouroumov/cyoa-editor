@@ -138,6 +138,18 @@ describe('expanding objects and rows', () => {
     expect(obj.addons[0].title).toBe('#pet');
   });
 
+  it('tolerates null titles and texts', () => {
+    const obj = {
+      title: null,
+      text: null,
+      addons: [{ title: null, text: null }],
+    } as unknown as ProjectObj;
+    const row = { title: null, titleText: null } as unknown as ProjectRow;
+
+    expect(expandObject(obj, expand)).toMatchObject({ title: '', text: '' });
+    expect(expandRow(row, expand).title).toBe('');
+  });
+
   it('copies a row with its title and text expanded', () => {
     const row = { title: '#pet', titleText: 'my #pet' } as ProjectRow;
     expect(expandRow(row, expand)).toMatchObject({

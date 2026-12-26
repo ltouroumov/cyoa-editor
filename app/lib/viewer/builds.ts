@@ -69,10 +69,14 @@ export const getSelectedItems = (
   }, backpack);
 };
 
+/** The first build format stored only the selection, with no grouped choices. */
+export const isCodeOnlyBuild = (build: SavedBuildData): boolean =>
+  !build.groups;
+
 export const selectionsFromBuild = (build: SavedBuildData): Selections =>
   build.selected ??
-  R.reduceRight(
-    (item: SavedBuildItem, acc: Selections) =>
+  R.reduce(
+    (acc: Selections, item: SavedBuildItem) =>
       R.assoc(item.objId, item.count, acc),
     {},
     R.chain(R.prop('items'), build.groups),

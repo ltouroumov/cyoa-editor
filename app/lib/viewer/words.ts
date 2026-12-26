@@ -1,4 +1,10 @@
-import type { ObjAddon, ProjectObj, ProjectRow, Word } from '~/lib/types/v1';
+import type {
+  ConditionTerm,
+  ObjAddon,
+  ProjectObj,
+  ProjectRow,
+  Word,
+} from '~/lib/types/v1';
 import type { PackRow } from '~/lib/types/viewer/backpack';
 import type { Selections } from '~/lib/types/viewer/selection';
 
@@ -64,23 +70,42 @@ export function createExpander(values: Record<string, string>): Expand {
   return (text) => expand(text, new Set());
 }
 
+// Project files are not validated, so any of these strings may be null.
+const expandValue = (text: string | undefined, expand: Expand): string =>
+  expand(text ?? '');
+
+const expandRequireds = (
+  requireds: ConditionTerm[] | undefined,
+  expand: Expand,
+): ConditionTerm[] =>
+  (requireds ?? []).map((req) => ({
+    ...req,
+    beforeText: expandValue(req.beforeText, expand),
+    afterText: expandValue(req.afterText, expand),
+  }));
+
 const expandAddon = (addon: ObjAddon, expand: Expand): ObjAddon => ({
   ...addon,
-  title: expand(addon.title),
-  text: expand(addon.text),
+  title: expandValue(addon.title, expand),
+  text: expandValue(addon.text, expand),
+  requireds: expandRequireds(addon.requireds, expand),
 });
 
 export const expandObject = (obj: ProjectObj, expand: Expand): ProjectObj => ({
   ...obj,
-  title: expand(obj.title),
-  text: expand(obj.text),
+  title: expandValue(obj.title, expand),
+  text: expandValue(obj.text, expand),
+  requireds: expandRequireds(obj.requireds, expand),
   addons: obj.addons.map((addon) => expandAddon(addon, expand)),
 });
 
 export const expandRow = (row: ProjectRow, expand: Expand): ProjectRow => ({
   ...row,
-  title: expand(row.title),
-  titleText: row.titleText === undefined ? undefined : expand(row.titleText),
+  title: expandValue(row.title, expand),
+  titleText:
+    row.titleText === undefined
+      ? undefined
+      : expandValue(row.titleText, expand),
 });
 
 export const expandPackRows = (

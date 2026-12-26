@@ -51,13 +51,30 @@ describe('useBackpackExport', () => {
     const { data } = makeProject();
     data.words = [{ id: '#pet', replaceText: 'cat' }];
     data.backpack[0].title = 'Your #pet';
+    const needs = (beforeText: string) => ({
+      type: 'id',
+      required: true,
+      showRequired: true,
+      reqId: 'a',
+      requireds: [],
+      beforeText,
+      afterText: '<i>#pet</i>',
+    });
     Object.assign(data.rows[0].objects[0], {
       title: 'A <b>#pet</b>',
-      addons: [{ title: '<i>#pet</i> toy', text: 'for #pet', requireds: [] }],
+      requireds: [needs('Needs #pet')],
+      addons: [
+        {
+          title: '<i>#pet</i> toy',
+          text: 'for #pet',
+          requireds: [needs('Toy of #pet')],
+        },
+      ],
     });
+    // The addon's condition is met by the choice it belongs to.
     store.store = {
       status: 'loaded',
-      file: { ...makeProject(), data },
+      file: { ...makeProject(), projectName: 'The <b>#pet</b> tale', data },
       local: false,
     };
     store.setSelected({ a: 1 }, true, true);
@@ -80,6 +97,9 @@ describe('useBackpackExport', () => {
 
     downloadMarkdown();
     const markdown = await blob!.text();
+    expect(markdown).toContain('# The cat tale');
+    expect(markdown).toContain('- Needs cat A cat cat');
+    expect(markdown).toContain('- Toy of cat A cat cat');
     expect(markdown).toContain('## Your cat');
     expect(markdown).toContain('### A cat');
     expect(markdown).toContain('#### cat toy');

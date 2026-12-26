@@ -48,7 +48,7 @@ export function useBackpackExport() {
 
   const downloadMarkdown = () => {
     const content = formatExportMarkdown({
-      projectName: project.value?.projectName,
+      projectName: project.value ? plain(project.value.projectName) : undefined,
       pointTypes: store.pointTypes,
       selected: selected.value,
       points: points.value,

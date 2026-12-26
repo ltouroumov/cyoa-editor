@@ -16,5 +16,5 @@ const $props = withDefaults(defineProps<{ text?: string; tag?: string }>(), {
 });
 
 const { expand } = useWords();
-const html = computed(() => formatText(expand.value($props.text)));
+const html = computed(() => formatText(expand.value($props.text ?? '')));
 </script>
