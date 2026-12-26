@@ -156,7 +156,7 @@ const RowStylesSchema = z.toZod<RowStyles>()(
       rowBorderIsOn: z.boolean(),
       rowBorderStyle: z.string(),
       rowBorderWidth: z.number(),
-      rowOverFlowIsOn: z.boolean(),
+      rowOverflowIsOn: z.boolean().optional(),
       rowBorderRadiusTopLeft: z.union([z.string(), z.number()]),
       rowBorderRadiusTopRight: z.union([z.string(), z.number()]),
       rowBorderRadiusBottomRight: z.union([z.string(), z.number()]),

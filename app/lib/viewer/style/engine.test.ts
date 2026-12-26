@@ -45,7 +45,7 @@ export const baseStyles = {
   rowBodyMarginTop: 25,
   rowBodyMarginSides: 2,
   rowBodyMarginBottom: 30,
-  rowOverFlowIsOn: true,
+  rowOverflowIsOn: true,
   objectTitle: 'Times New Roman',
   objectTitleTextSize: 150,
   objectTitleAlign: 'center',
@@ -127,5 +127,21 @@ describe('style engine', () => {
     expect(css).toContain('.project-row:not(.hasPrivateStyling)');
     expect(css).toContain('#row-a .project-row');
     expect(css).toContain('#obj-b .project-obj');
+  });
+
+  it('copes with a project that has no settings', () => {
+    const css = createStyles({} as ProjectStyles, [
+      new ProjectStylesGen(),
+      new RowStylesGen(),
+      new ObjStylesGen(),
+    ]);
+    expect(css).not.toMatch(/undefined|NaN/);
+  });
+
+  it('reads the legacy spelling of the row overflow setting', () => {
+    const css = createStyles({ rowOverflowIsOn: true } as ProjectStyles, [
+      new RowStylesGen(),
+    ]);
+    expect(vars(css)['--row-overflow']).toBe('hidden');
   });
 });

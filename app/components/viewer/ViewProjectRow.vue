@@ -7,7 +7,7 @@
     />
     <div
       class="project-row"
-      :class="{ hidden: !isVisible, hasPrivateStyle: row.isPrivateStyling }"
+      :class="{ hidden: !isVisible, hasPrivateStyling: row.isPrivateStyling }"
     >
       <ViewImage
         v-if="row.image && !display?.hideRowImages"

@@ -1,0 +1,120 @@
+import {
+  border,
+  borderRadius,
+  font,
+  isOn,
+  length,
+  num,
+  text,
+  toggled,
+} from './values';
+
+import type {
+  ObjStyles,
+  ProjectStyles,
+  RowStyles,
+} from '~/lib/types/v1/styles';
+
+/** CSS variable name to the function building its value. */
+export type Variables<T> = Record<`--${string}`, (s: T) => string>;
+
+const grayscale = (s: object, prefix: string): string => {
+  const value = num(s, `${prefix}Gray`);
+  return isOn(s, `${prefix}GrayIsOn`) && value !== undefined
+    ? `grayscale(${value}%)`
+    : 'none';
+};
+
+export const projectVariables: Variables<ProjectStyles> = {};
+
+const bodyMargin = (s: RowStyles): string => {
+  const [top, sides, bottom] = [
+    'rowBodyMarginTop',
+    'rowBodyMarginSides',
+    'rowBodyMarginBottom',
+  ].map((key) => num(s, key));
+  if ([top, sides, bottom].every((v) => v === undefined)) return 'initial';
+  return `${top ?? 0}px ${sides ?? 0}% ${bottom ?? 0}px ${sides ?? 0}%`;
+};
+
+export const rowVariables: Variables<RowStyles> = {
+  '--row-title-font': (s) => font(s, 'rowTitle'),
+  '--row-title-size': (s) => length(s, 'rowTitleTextSize', '%'),
+  '--row-title-align': (s) => text(s, 'rowTitleAlign'),
+  '--row-title-color': (s) => text(s, 'rowTitleColor'),
+  '--row-text-font': (s) => font(s, 'rowText'),
+  '--row-text-align': (s) => text(s, 'rowTextAlign'),
+  '--row-text-size': (s) => length(s, 'rowTextTextSize', '%'),
+  '--row-text-color': (s) => text(s, 'rowTextColor'),
+  '--row-text-padding-x': (s) => length(s, 'rowTextPaddingX', 'px'),
+  '--row-text-padding-y': (s) => length(s, 'rowTextPaddingY', '%'),
+  '--row-image-width': (s) => length(s, 'rowImageWidth', '%'),
+  '--row-image-margin-top': (s) => length(s, 'rowImageMarginTop', '%'),
+  '--row-image-margin-bottom': (s) => length(s, 'rowImageMarginBottom', '%'),
+  '--row-img-border': (s) => border(s, 'rowImgBorder'),
+  '--row-img-overflow': (s) =>
+    isOn(s, 'rowImgOverflowIsOn') ? 'hidden' : 'initial',
+  '--row-bg-color': (s) =>
+    toggled(s, 'rowBgColorIsOn', 'rowBgColor', 'transparent'),
+  '--row-margin': (s) => length(s, 'rowMargin', '%'),
+  '--row-border': (s) => border(s, 'rowBorder'),
+  '--row-border-radius': (s) => borderRadius(s, 'rowBorder'),
+  '--row-body-margin': bodyMargin,
+  '--row-overflow': (s) => (isOn(s, 'rowOverflowIsOn') ? 'hidden' : 'initial'),
+};
+
+export const objVariables: Variables<ObjStyles> = {
+  '--obj-title-font': (s) => font(s, 'objectTitle'),
+  '--obj-title-size': (s) => length(s, 'objectTitleTextSize', '%'),
+  '--obj-title-align': (s) => text(s, 'objectTitleAlign'),
+  '--obj-title-color': (s) => text(s, 'objectTitleColor'),
+  '--obj-text-font': (s) => font(s, 'objectText'),
+  '--obj-text-align': (s) => text(s, 'objectTextAlign'),
+  '--obj-text-size': (s) => length(s, 'objectTextTextSize', '%'),
+  '--obj-text-color': (s) => text(s, 'objectTextColor'),
+  '--obj-text-padding': (s) => {
+    const padding = num(s, 'objectTextPadding');
+    return padding === undefined ? '0.75rem' : `max(${padding}px, 0.75rem)`;
+  },
+  '--obj-image-width': (s) => length(s, 'objectImageWidth', '%'),
+  '--obj-image-margin-top': (s) => length(s, 'objectImageMarginTop', 'px'),
+  '--obj-image-margin-bottom': (s) =>
+    length(s, 'objectImageMarginBottom', 'px'),
+  '--obj-img-object-fit': (s) =>
+    toggled(
+      s,
+      'objectImgObjectFillIsOn',
+      'objectImgObjectFillStyle',
+      'initial',
+    ),
+  '--obj-img-object-height': (s) => {
+    const height = num(s, 'objectImgObjectFillHeight');
+    return height ? `${height}px` : 'auto';
+  },
+  '--obj-addon-text-font': (s) => font(s, 'addonText'),
+  '--obj-addon-text-size': (s) => length(s, 'addonTextTextSize', '%'),
+  '--obj-addon-text-color': (s) => text(s, 'addonTextColor'),
+  '--obj-addon-text-align': (s) => text(s, 'addonTextAlign'),
+  '--obj-addon-title-font': (s) => font(s, 'addonTitle'),
+  '--obj-addon-title-size': (s) => length(s, 'addonTitleTextSize', '%'),
+  '--obj-addon-title-color': (s) => text(s, 'addonTitleColor'),
+  '--obj-addon-title-align': (s) => text(s, 'addonTitleAlign'),
+  '--obj-score-font': (s) => font(s, 'scoreText'),
+  '--obj-score-size': (s) => length(s, 'scoreTextSize', '%'),
+  '--obj-score-align': (s) => text(s, 'scoreTextAlign'),
+  '--obj-score-color': (s) => text(s, 'scoreTextColor'),
+  '--obj-bg-color': (s) =>
+    toggled(s, 'objectBgColorIsOn', 'objectBgColor', 'initial'),
+  '--obj-margin': (s) => length(s, 'objectMargin', 'px'), // Not used by the CSS
+  '--obj-border': (s) => border(s, 'objectBorder'),
+  '--obj-border-radius': (s) => borderRadius(s, 'objectBorder'),
+  '--obj-selected-bg-color': (s) =>
+    toggled(s, 'selBgColorIsOn', 'selFilterBgColor', 'initial'),
+  '--obj-selected-filter': (s) => grayscale(s, 'selFilter'),
+  '--obj-disabled-bg-color': (s) =>
+    toggled(s, 'reqBgColorIsOn', 'reqFilterBgColor', 'initial'),
+  '--obj-disabled-filter': (s) => grayscale(s, 'reqFilter'),
+  '--obj-addon-disabled-bg-color': (s) =>
+    toggled(s, 'reqBgColorIsOn', 'reqFilterBgColor', 'initial'),
+  '--obj-addon-disabled-filter': (s) => grayscale(s, 'reqFilter'),
+};

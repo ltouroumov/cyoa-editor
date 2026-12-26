@@ -94,7 +94,7 @@ export type RowStyles = ObjStyles &
     rowBorderIsOn: boolean;
     rowBorderStyle: string;
     rowBorderWidth: number;
-    rowOverFlowIsOn: boolean;
+    rowOverflowIsOn?: boolean;
     rowBorderRadiusTopLeft: string | number;
     rowBorderRadiusTopRight: string | number;
     rowBorderRadiusBottomRight: string | number;
