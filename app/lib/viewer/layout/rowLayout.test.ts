@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  isHalfWidthRow,
   resolveObjectTemplate,
   resolveObjectWidth,
   rowItemAlign,
   rowJustifyClass,
+  rowTemplateClass,
 } from './rowLayout';
 
 import type { ProjectObj, ProjectRow } from '~/lib/types/v1';
@@ -67,5 +69,30 @@ describe('choicesShareTemplate', () => {
     expect(resolveObjectWidth(obj({ objectWidth: '' }), row({}))).toBe(
       'col-md-4',
     );
+  });
+});
+
+describe('rowTemplateClass', () => {
+  it.each([
+    ['1', 'row-template-top'],
+    ['2', 'row-template-right'],
+    [3, 'row-template-left'],
+    ['4', 'row-template-bottom'],
+    [undefined, 'row-template-top'],
+    ['7', 'row-template-top'],
+  ])('maps %j', (template, expected) => {
+    expect(rowTemplateClass(template, true)).toBe(expected);
+  });
+
+  it('is image-top when there is no image', () => {
+    expect(rowTemplateClass('2', false)).toBe('row-template-top');
+  });
+});
+
+describe('isHalfWidthRow', () => {
+  it('follows the row width flag', () => {
+    expect(isHalfWidthRow(row({ width: true }))).toBe(true);
+    expect(isHalfWidthRow(row({ width: false }))).toBe(false);
+    expect(isHalfWidthRow(row({}))).toBe(false);
   });
 });

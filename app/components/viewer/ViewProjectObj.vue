@@ -22,14 +22,7 @@
         class="project-obj-content"
         :class="[objTemplateClass, objHeightClass]"
       >
-        <div
-          v-if="
-            isNotNil(obj.image) &&
-            isNotEmpty(obj.image) &&
-            !display?.hideObjectImages
-          "
-          class="obj-image-container"
-        >
+        <div v-if="hasImage" class="obj-image-container">
           <ViewImage :element="obj" :always-enable="alwaysEnable" />
         </div>
         <div class="obj-header">
@@ -173,10 +166,17 @@ const objShowAddons = computed(() => {
   return false;
 });
 
+const hasImage = computed(
+  () =>
+    isNotNil($props.obj.image) &&
+    isNotEmpty($props.obj.image) &&
+    !$props.display?.hideObjectImages,
+);
+
 // Allow to override the template
 // Used in the search results since the object view is always single-column
 const objTemplateClass = computed(() =>
-  objectTemplateClass($props.template ?? $props.obj.template),
+  objectTemplateClass($props.template ?? $props.obj.template, hasImage.value),
 );
 
 const objContentRef = useTemplateRef('objContentRef');
