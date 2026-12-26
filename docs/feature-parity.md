@@ -15,9 +15,9 @@ ICC-Neo has two independent sides, tracked separately on every row:
 ## Scope
 
 - **In scope:** functional capability parity — can a project express the same
-  behaviour, and does the target honour it at runtime / on authoring.
-- **Out of scope:** UI and visual-styling fidelity. Style knobs are tracked only
-  at the "is this class of styling supported at all" level.
+  behaviour, and does the target honour it at runtime / on authoring. In the
+  viewer this includes styling: every style setting should have a visible effect.
+- **Out of scope:** pixel fidelity. Spacing, layout and defaults are Neo's own.
 - **Standard (text-adventure) CYOA mode** — the legacy app also had a non-image
   "Standard CYOA" mode (chapters → pages → children, branching redirects). ICC-Neo
   and MeanDelay's hosted iCYOA are image-CYOA only. Tracked as one Deferred block
@@ -44,11 +44,11 @@ and `[?]` do not. Recompute the affected header when you retag a row.
 **Maintenance:** edit a status inline when it changes; add rows under the right
 section; keep "Last reviewed" current on a sweep.
 
-Last reviewed: 2026-12-23 (re-checked viewer styling, layout and `deselectChoices`
-against the code; the editor column and most other `[Done]` rows were not
-re-audited)
+Last reviewed: 2026-12-26 (viewer styling checked in the browser with
+`docs/samples/styling-test.json`; the editor column and most other `[Done]` rows
+were not re-audited)
 
-Overall: **viewer 71/103 · editor 21/104**
+Overall: **viewer 80/105 · editor 21/104**
 
 ---
 
@@ -77,7 +77,7 @@ Overall: **viewer 71/103 · editor 21/104**
 - Per-group score subtotals in the backpack — viewer: [Done] · editor: [N/A]
 - Export backpack as image (PNG via SVG/canvas) — viewer: [Done] · editor: [N/A]
 - Export backpack as standalone HTML — viewer: [Done] · editor: [N/A]
-- Backpack styling (`Manage Backpack Design`, `backPackWidth`) — viewer: [Partial] · editor: [Missing] — visual, mostly out of scope
+- Backpack styling (`Manage Backpack Design`, `backPackWidth`) — viewer: [Partial] · editor: [Missing] — row and choice styles apply to the backpack body; `backPackWidth` waits for the modal redesign
 - "Import selected choices from an id list" dialog (`importedChoicesIsOpen` / ActivatedViewer) — viewer: [Done] · editor: [N/A] — superseded by build codes + saved builds
 
 ## Choice selection behaviour (viewer: 7/8; editor: 1/8)
@@ -114,7 +114,7 @@ Overall: **viewer 71/103 · editor 21/104**
 - Button adds a sum to a point type (`btnPointAddon` / `pointTypeRandom`) — viewer: [Missing] · editor: [Missing]
 - Button bound to a boolean toggle variable (`variables[]`; `row.buttonRandom` false path) — viewer: [Missing] · editor: [Missing] — the only real "variable" behaviour in the legacy image viewer. A button row names a variable id; clicking the button toggles that id in `activated`, and conditions referencing the id then resolve through the ordinary selected-id check. Legacy's `variables[].isTrue` field is dead (rendered `disabled`, never written, never read) — moved here from "Requirements & conditions". **Neo note:** do not emulate by pushing synthetic ids into the selection set; model toggle variables as their own runtime state that `conditions.ts` can read alongside `selected` / point totals.
 
-## Scoring & points (viewer: 10/10; editor: 5/10)
+## Scoring & points (viewer: 12/12; editor: 5/10)
 
 - Point types with starting sum (`pointTypes[]` / `startingSum`) — viewer: [Done] · editor: [Done] — V2 `ProjectScore.defaultValue`
 - Additive scores on choices (`scores[]` / `value`) — viewer: [Done] · editor: [Done] — V2 `ObjectScore` `type: gain | cost`
@@ -126,8 +126,8 @@ Overall: **viewer 71/103 · editor 21/104**
 - Per-score before/after label text (`beforeText` / `afterText`) — viewer: [Done] · editor: [Partial] — V2 has one `unit`, no per-score text
 - Clamp at zero — block a selection that would push a point type below zero (`belowZeroNotAllowed`, enforced in `checkPoints`) — viewer: [Done] · editor: [Missing] — `violatesBelowZero` guard in `setSelected` rejects an interactive select whose totals would go negative for a flagged point type; bulk import bypasses it, matching legacy
 - `+` / `-` sign prefix and its inversion (`plussOrMinusAdded` / `plussOrMinusInverted`) — viewer: [Done] · editor: [Missing] — `applyScoreSign` in `scoreSign.ts` ports the legacy `ObjectScore` badge: magnitude only, with an optional sign when `plussOrMinusAdded` is set (legacy-default polarity: negative value shows `+`, `plussOrMinusInverted` flips it). Row/point-bar totals keep the real signed value, matching legacy
-- Positive / negative point colours (`pointColorsIsOn` / `positiveColor` / `negativeColor`, plus `barPointPos` / `barPointNeg` on the bar) — viewer: [Deferred] · editor: [Deferred] — visual, out of scope
-- Point type icon / image (`iconIsOn` / `image` / `imageOnSide` / `imageSidePlacement`) — viewer: [Deferred] · editor: [Deferred] — visual, out of scope
+- Positive / negative point colours (`pointColorsIsOn` / `positiveColor` / `negativeColor`, plus `barPointPos` / `barPointNeg` on the bar) — viewer: [Done] · editor: [Deferred] — score labels use the point type colours, the score strip uses `barPointPos` / `barPointNeg`
+- Point type icon / image (`iconIsOn` / `image` / `imageOnSide` / `imageSidePlacement`) — viewer: [Done] · editor: [Deferred] — shown beside score labels
 - Fixed point bar showing all (gated) point types — viewer: [Done] · editor: [N/A] — `ViewScoreStatus` / `RowScores`
 
 ## Requirements & conditions (viewer: 8/8; editor: 5/8)
@@ -170,20 +170,20 @@ Overall: **viewer 71/103 · editor 21/104**
 - Equalise choice heights within a row (`styling.objectHeight`) — viewer: [Done] · editor: [Missing] — global flag only (matches legacy); `false` disables the row stretch via `.obj-height-natural`
 - Hide all choice text in a row (`textIsRemoved`) — viewer: [Done] · editor: [Missing] — `ViewProjectObj` gates the `.obj-text` body element on `!row.textIsRemoved`, matching `imageCyoaViewer/Object.vue` which hides only that paragraph (title, scores, requirements, addons stay). The "More…" expander is unchanged
 
-## Styling (capability level only — visual fidelity out of scope) (viewer: 4/11; editor: 2/14)
+## Styling (capability level only — visual fidelity out of scope) (viewer: 11/11; editor: 2/14)
 
 - Global project style — viewer: [Done] · editor: [Partial] — V2 redesigned into simple / advanced / CSS frameworks; not a 1:1 port of V1's ~150 properties
 - Per-row / per-choice private styling (`isPrivateStyling` + inline `styling`) — viewer: [Done] · editor: [Partial] — V2 uses shared style rules referenced by id (`styles[]`)
 - Reusable style rules shared by id — viewer: [N/A] · editor: [Done] — Neo improvement
 - Raw CSS / Tailwind class override — viewer: [N/A] · editor: [Done] — Neo `advanced` / `css` style types
-- Backgrounds (colour + image) for project / row / choice — viewer: [Partial] · editor: [Partial] — viewer applies colours only; `rowBackgroundImage` / `objectBackgroundImage` are parsed but not applied
-- Gradient backgrounds, incl. distinct gradient when selected / blocked (`objectGradient*`) — viewer: [Missing] · editor: [Missing] — no gradient is read by the style engine (`style/engine.ts`)
-- Borders, corner radius, overflow (row / choice / row-image / choice-image) — viewer: [Partial] · editor: [Partial] — viewer lacks choice-image borders (`objectImgBorder*`), choice-image overflow (`objectImgOverflowIsOn`) and choice overflow (`objectOverflowIsOn`)
-- Drop shadow (row / choice) — viewer: [Missing] · editor: [?] — no shadow setting is read by the style engine
-- Selected-choice and blocked-choice image filters (blur / brightness / contrast / grayscale / hue / invert / opacity / saturate / sepia + bg colour) — viewer: [Partial] · editor: [Missing] — viewer applies grayscale and background colour only
+- Backgrounds (colour + image) for project / row / choice — viewer: [Done] · editor: [Partial] — applied at project, row and choice level; remote pictures obey "hide remote images"; not added to the offline cache
+- Gradient backgrounds, incl. distinct gradient when selected / blocked (`objectGradient*`) — viewer: [Done] · editor: [Missing]
+- Borders, corner radius, overflow (row / choice / row-image / choice-image) — viewer: [Done] · editor: [Partial]
+- Drop shadow (row / choice) — viewer: [Done] · editor: [?]
+- Selected-choice and blocked-choice image filters (blur / brightness / contrast / grayscale / hue / invert / opacity / saturate / sepia + bg colour) — viewer: [Done] · editor: [Missing] — choices keep the non-selected style in the backpack
 - Per-slot text font / size / colour / alignment (row/choice/addon/score × title/text) — viewer: [Done] · editor: [Partial]
-- Point-bar styling — viewer: [Missing] · editor: [?] — legacy `bar*` settings are not applied
-- Multi-choice control styling (`Manage Multi Choice Design`) — viewer: [Missing] · editor: [Missing] — `ProjectObjMulti.vue` is styled with fixed classes; legacy `multiChoice*` settings are not applied
+- Point-bar styling — viewer: [Done] · editor: [?] — applied to the score strip; vertical spacing is capped inside the fixed-height menu bar
+- Multi-choice control styling (`Manage Multi Choice Design`) — viewer: [Done] · editor: [Missing]
 - Image object-fit / fixed container height (`objectImgObjectFillIsOn` / `objectImgObjectFillHeight`) — viewer: [Done] · editor: [?]
 - Style Templates — one-click preset themes (Fall, Book, Dark, Rainbow, …) — viewer: [N/A] · editor: [Missing]
 
