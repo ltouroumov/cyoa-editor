@@ -24,7 +24,7 @@ image upload → rare features and unmeasured items.
 - Editor (V2) styling.
 - Row templates and half-width rows (next sub-project).
 - The backpack modal itself, including `backPackWidth`. It is due a redesign.
-  Styles apply only to the body where the choices are displayed.
+  All other styles do apply to the body where the choices are displayed.
 - Hardening against hostile project files. Not a priority for now.
 - Row button padding (`rowButtonXPadding`, `rowButtonYPadding`): there are no
   button rows yet, so it moves to the buttons sub-project.
@@ -95,6 +95,18 @@ keep them, except for the deliberate changes below.
 
 When a choice is both eligible and selected, the selected style applies. When its
 requirements fail, the blocked style applies.
+
+### Backpack
+
+Everything except the width applies to the backpack body, even where the result
+is not pretty.
+
+- A backpack row's private style applies to its heading (title, background,
+  border, shadow and the rest) and to the choices listed under it. This is new:
+  today only project styles and private choice styles reach the backpack.
+- A choice's private style wins over the backpack row's. The style of the row the
+  choice came from is not used, as in legacy.
+- Image and HTML export show the same styles.
 
 ### Added by my judgement
 
