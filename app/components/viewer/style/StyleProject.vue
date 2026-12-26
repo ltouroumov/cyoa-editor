@@ -51,6 +51,11 @@ const stylesheet = computed(() => {
   }
 }
 
+.backpack-container .score-strip {
+  // The strip's text is light here, so it needs a dark ground of its own
+  background-color: var(--bar-bg-color, var(--p-surface-900));
+}
+
 .project-row {
   background-color: var(--row-body-bg-color);
   background-image: var(--row-body-bg-image);
@@ -76,6 +81,10 @@ const stylesheet = computed(() => {
     margin-left: auto;
     margin-right: auto;
 
+    img {
+      border-radius: inherit;
+    }
+
     overflow: var(--row-img-overflow);
     border: var(--row-img-border);
     border-radius: var(--row-img-border-radius);
@@ -89,10 +98,11 @@ const stylesheet = computed(() => {
     border: var(--row-border);
     border-radius: var(--row-border-radius);
     filter: var(--row-filter);
+    // Clips to the rounded corners; `auto` keeps the margins from collapsing
+    overflow: var(--row-overflow, auto);
   }
 
   margin: var(--row-body-margin);
-  overflow: var(--row-overflow);
 }
 
 .project-obj.obj-default {
@@ -173,12 +183,12 @@ const stylesheet = computed(() => {
   filter: var(--obj-filter);
 
   &.selected {
-    background-color: var(--obj-selected-bg-color);
+    background-color: var(--obj-selected-bg-color, var(--obj-bg-color));
     background-image: var(--obj-selected-bg-image);
     filter: var(--obj-selected-filter);
   }
   &.disabled {
-    background-color: var(--obj-disabled-bg-color);
+    background-color: var(--obj-disabled-bg-color, var(--obj-bg-color));
     background-image: var(--obj-disabled-bg-image);
     filter: var(--obj-disabled-filter);
   }

@@ -95,7 +95,7 @@ const showParents = () => {
       rgba(from var(--obj-addon-disabled-bg-color) r g b / 100%) 250px,
       var(--obj-addon-disabled-bg-color) 100%
     );
-    filter: var(--obj-addon-disabled-filter);
+    filter: var(--obj-details-disabled-filter);
   }
 }
 </style>

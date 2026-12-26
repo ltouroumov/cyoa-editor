@@ -120,7 +120,6 @@ import { useViewerStore } from '~/composables/viewer/useViewerStore';
 import type { ProjectObj, ProjectRow } from '~/lib/types/v1';
 import {
   hasDetails,
-  objectBackgroundColor,
   objectHeightClass,
   objectTemplateClass,
 } from '~/lib/viewer/choiceView';
@@ -178,10 +177,6 @@ const objShowAddons = computed(() => {
 // Used in the search results since the object view is always single-column
 const objTemplateClass = computed(() =>
   objectTemplateClass($props.template ?? $props.obj.template),
-);
-
-const objBgColor = computed(() =>
-  objectBackgroundColor($props.obj, $props.row, store.project?.data.styling),
 );
 
 const objContentRef = useTemplateRef('objContentRef');
@@ -275,12 +270,6 @@ const isHidden = computed<boolean>(() => {
   );
 });
 </script>
-
-<style scoped lang="scss">
-.project-obj.obj-default {
-  --obj-bg-color: v-bind('objBgColor');
-}
-</style>
 
 <style lang="scss">
 // Legacy `styling.objectHeight === false`: don't stretch choices to equal
@@ -432,9 +421,9 @@ const isHidden = computed<boolean>(() => {
       bottom: 0;
       background: linear-gradient(
         180deg,
-        rgba(from var(--obj-bg-color) r g b / 0%) 0%,
-        rgba(from var(--obj-bg-color) r g b / 75%) 1.5rem,
-        rgba(from var(--obj-bg-color) r g b / 100%) 100%
+        rgba(from var(--obj-bg-color, transparent) r g b / 0%) 0%,
+        rgba(from var(--obj-bg-color, transparent) r g b / 75%) 1.5rem,
+        rgba(from var(--obj-bg-color, transparent) r g b / 100%) 100%
       );
       z-index: -1;
     }

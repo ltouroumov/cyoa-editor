@@ -134,9 +134,5 @@ const objTemplateOverride = computed(() => resolveObjectTemplate($props.row));
     display: flex;
     flex-direction: column;
   }
-
-  .row-header {
-    overflow: auto;
-  }
 }
 </style>

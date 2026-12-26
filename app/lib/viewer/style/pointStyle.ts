@@ -13,3 +13,19 @@ export const scoreColor = (
   if (!pointType?.pointColorsIsOn) return undefined;
   return color(value < 0 ? pointType.positiveColor : pointType.negativeColor);
 };
+
+export type IconPlacement = 'start' | 'end' | 'beforeValue' | 'afterValue';
+
+/**
+ * Where a point type's icon sits in a choice's score label, always inline:
+ * outside the whole label, or (`imageSidePlacement`) next to the number.
+ */
+export const iconPlacement = (
+  pointType: PointType | undefined,
+): IconPlacement => {
+  const after = Boolean(pointType?.imageOnSide);
+  if (pointType?.imageSidePlacement) {
+    return after ? 'afterValue' : 'beforeValue';
+  }
+  return after ? 'end' : 'start';
+};

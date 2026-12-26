@@ -44,11 +44,11 @@ const isEnabled = computed(() =>
   }
 
   &.selected {
-    filter: var(--obj-selected-filter);
+    filter: var(--obj-details-selected-filter);
     background-color: var(--obj-selected-bg-color);
   }
   &.disabled {
-    filter: var(--obj-disabled-filter);
+    filter: var(--obj-details-disabled-filter);
     background-color: var(--obj-disabled-bg-color);
   }
 }

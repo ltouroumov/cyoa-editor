@@ -1,22 +1,40 @@
 <template>
   <div
     class="obj-score"
-    :class="{ disabled: !isEnabled, 'obj-score-stacked': isStacked }"
+    :class="{ disabled: !isEnabled }"
     :style="{ color: labelColor }"
   >
     <img
-      v-if="iconSrc && !pointType?.imageOnSide"
+      v-if="iconSrc && placement === 'start'"
       :src="iconSrc"
       :style="iconStyle"
+      class="obj-score-icon"
       alt=""
     />
-    <span>{{
-      score.beforeText + ' ' + displayValue + ' ' + score.afterText
-    }}</span>
+    <span>
+      {{ score.beforeText }}
+      <img
+        v-if="iconSrc && placement === 'beforeValue'"
+        :src="iconSrc"
+        :style="iconStyle"
+        class="obj-score-icon"
+        alt=""
+      />
+      {{ displayValue }}
+      <img
+        v-if="iconSrc && placement === 'afterValue'"
+        :src="iconSrc"
+        :style="iconStyle"
+        class="obj-score-icon"
+        alt=""
+      />
+      {{ score.afterText }}
+    </span>
     <img
-      v-if="iconSrc && pointType?.imageOnSide"
+      v-if="iconSrc && placement === 'end'"
       :src="iconSrc"
       :style="iconStyle"
+      class="obj-score-icon"
       alt=""
     />
   </div>
@@ -33,7 +51,7 @@ import { useViewerProjectRefs } from '~/composables/viewer/useViewerProjectStore
 import type { HasImage, Score } from '~/lib/types/v1';
 import { buildConditions } from '~/lib/viewer/conditions';
 import { applyScoreSign } from '~/lib/viewer/points/scoreSign';
-import { scoreColor } from '~/lib/viewer/style/pointStyle';
+import { iconPlacement, scoreColor } from '~/lib/viewer/style/pointStyle';
 
 const { score } = defineProps<{ score: Score }>();
 
@@ -60,9 +78,7 @@ const iconStyle = computed(() => ({
   width: `${Number.parseFloat(pointType.value?.iconWidth ?? '') || 16}px`,
   height: `${Number.parseFloat(pointType.value?.iconHeight ?? '') || 16}px`,
 }));
-const isStacked = computed(
-  () => Boolean(iconSrc.value) && !pointType.value?.imageSidePlacement,
-);
+const placement = computed(() => iconPlacement(pointType.value));
 
 const condition = buildConditions(score);
 const isEnabled = computed<boolean>(() => {
@@ -82,6 +98,12 @@ const isEnabled = computed<boolean>(() => {
   display: flex;
   flex-direction: row;
   gap: 5px;
+
+  // Images are blocks by default, which would break the label apart
+  .obj-score-icon {
+    display: inline-block;
+    vertical-align: middle;
+  }
 
   &.disabled {
     color: darkgray;

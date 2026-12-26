@@ -24,6 +24,8 @@ import type {
 /** CSS variable name to the function building its value. */
 export type Variables<T> = Record<`--${string}`, (s: T) => string>;
 
+const isGrey = (filter: string): boolean => filter.startsWith('grayscale(');
+
 export const projectVariables: Variables<ProjectStyles> = {
   '--project-bg-image': (s) => backgroundUrl(s, 'backgroundImage') ?? 'none',
 };
@@ -128,7 +130,7 @@ export const objVariables: Variables<ObjStyles> = {
   '--obj-img-border': (s) => border(s, 'objectImgBorder'),
   '--obj-img-border-radius': (s) => borderRadius(s, 'objectImgBorder'),
   '--obj-img-overflow': (s) =>
-    isOn(s, 'objectImgOverflowIsOn') ? 'hidden' : 'visible',
+    isOn(s, 'objectImgOverflowIsOn') ? 'hidden' : 'clip',
   '--obj-overflow': (s) =>
     isOn(s, 'objectOverflowIsOn') ? 'hidden' : 'visible',
   '--obj-multi-font': (s) => font(s, 'multiChoiceTextFont'),
@@ -153,9 +155,12 @@ export const objVariables: Variables<ObjStyles> = {
     'none',
   // Legacy drops the background picture of a selected choice
   '--obj-selected-bg-image': (s) =>
-    gradient(s, 'objectGradientIsOn', 'objectGradientOnSelect') ?? 'none',
+    gradient(s, 'objectGradientIsOn', 'objectGradientOnSelect') ??
+    gradient(s, 'objectGradientIsOn', 'objectGradient') ??
+    'none',
   '--obj-disabled-bg-image': (s) =>
     gradient(s, 'objectGradientIsOn', 'objectGradientOnReq') ??
+    gradient(s, 'objectGradientIsOn', 'objectGradient') ??
     backgroundUrl(s, 'objectBackgroundImage') ??
     'none',
   '--obj-margin': (s) => length(s, 'objectMargin', 'px'), // Not used by the CSS
@@ -170,6 +175,12 @@ export const objVariables: Variables<ObjStyles> = {
     toggled(s, 'reqBgColorIsOn', 'reqFilterBgColor', 'initial'),
   '--obj-disabled-filter': (s) =>
     filterValue(dropShadow(s, 'object'), filters(s, 'reqFilter')),
+  // Text-heavy views take the grey filter only: blur, opacity or a shadow
+  // there would make the text unreadable
+  '--obj-details-selected-filter': (s) =>
+    filterValue(filters(s, 'selFilter').filter(isGrey)),
+  '--obj-details-disabled-filter': (s) =>
+    filterValue(filters(s, 'reqFilter').filter(isGrey)),
   '--obj-addon-disabled-bg-color': (s) =>
     toggled(s, 'reqBgColorIsOn', 'reqFilterBgColor', 'initial'),
   '--obj-addon-disabled-filter': (s) => filterValue(filters(s, 'reqFilter')),

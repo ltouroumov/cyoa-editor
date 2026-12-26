@@ -276,7 +276,8 @@ describe('style engine', () => {
     expect(v['--obj-image-width']).toBe('100%');
     expect(v['--obj-img-object-fit']).toBe('contain');
     expect(v['--obj-img-border']).toBe('none');
-    expect(v['--obj-img-overflow']).toBe('visible');
+    // `visible` on an <img> would undo its corner radius and fill cropping
+    expect(v['--obj-img-overflow']).toBe('clip');
     expect(v['--obj-overflow']).toBe('visible');
   });
 
@@ -310,5 +311,44 @@ describe('style engine', () => {
       '--bar-pos-color': '#0f0',
       '--bar-neg-color': '#f00',
     });
+  });
+
+  it('keeps a background on selected and blocked choices with empty gradients', () => {
+    const v = vars(
+      createStyles(
+        {
+          objectBackgroundImage: 'bg.png',
+          objectGradientIsOn: true,
+          objectGradient: 'red, blue',
+          objectGradientOnSelect: '',
+          objectGradientOnReq: '',
+        } as unknown as ProjectStyles,
+        [new ObjStylesGen()],
+      ),
+    );
+    expect(v['--obj-selected-bg-image']).toBe('linear-gradient(red, blue)');
+    expect(v['--obj-disabled-bg-image']).toBe('linear-gradient(red, blue)');
+  });
+
+  it('keeps shadows and heavy filters off the text of the details window', () => {
+    const v = vars(
+      createStyles(
+        {
+          objectDropShadowIsOn: true,
+          objectDropShadowColor: '#000',
+          selFilterGrayIsOn: true,
+          selFilterGray: 10,
+          reqFilterGrayIsOn: true,
+          reqFilterGray: 50,
+          reqFilterOpacIsOn: true,
+          reqFilterOpac: 0,
+          reqFilterBlurIsOn: true,
+          reqFilterBlur: 8,
+        } as unknown as ProjectStyles,
+        [new ObjStylesGen()],
+      ),
+    );
+    expect(v['--obj-details-selected-filter']).toBe('grayscale(10%)');
+    expect(v['--obj-details-disabled-filter']).toBe('grayscale(50%)');
   });
 });
