@@ -1,4 +1,4 @@
-# Viewer row layouts — design
+# Viewer row and choice layouts — design
 
 ## Intent
 
@@ -7,15 +7,24 @@ ICC-Neo ignores today: the row template (`row.template`) and half-width rows
 (`row.width`). In a sample of 156 readable projects from the public index, about
 50 used row templates and 7 used half-width rows.
 
+Choice templates (`obj.template`) are already read, but their side layouts do not
+behave well. Checked in the browser on 2026-12-26:
+
+- The image column is always a third of the card, whatever the image's size. A
+  small image is scaled up.
+- A side layout with no image leaves that third empty.
+- Cards keep the side layout however narrow they are.
+
 ## Goals
 
 - Image-left, image-right and image-bottom row templates have a visible effect.
+- Choice side layouts follow the same image column rules as rows.
 - Flagged rows sit two to a line on wide screens.
 
 ## Non-goals
 
 - Pixel fidelity with the legacy viewer.
-- The backpack, which is due a redesign and stays as it is.
+- Backpack row layout, which is due a redesign and stays as it is.
 - Button rows, which belong to a later sub-project.
 - Editor support.
 
@@ -48,6 +57,28 @@ ICC-Neo ignores today: the row template (`row.template`) and half-width rows
   title and text the full width.
 - Row background and border stay around the title and text only, as in
   template `1`.
+
+### Choice templates
+
+| `template` | Layout |
+|---|---|
+| `1`, missing or unknown | image, then title and text |
+| `2` | image on the left, title and text on the right |
+| `3` | title and text on the left, image on the right |
+
+The numbers for `2` and `3` are the reverse of the row ones, as in the legacy
+data.
+
+- The image column follows the row rules: only as wide as the image needs, at
+  most half the card (`objectImageWidth` lowers that limit when under 50%),
+  centred vertically, and absent when there is no image to show.
+- Where the project fixes the image height, the image's width follows its
+  proportions up to the column limit, then the object-fit setting applies.
+- Addons stay in the text column.
+- A card narrower than 300px uses template `1`. This looks at the card, not the
+  window, because cards in a row of many are narrow on any screen.
+- The backpack shows choices with these layouts too, since it draws the same
+  cards.
 
 ### Half-width rows
 
