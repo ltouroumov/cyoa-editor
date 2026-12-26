@@ -31,19 +31,16 @@
         />
         <div class="row-header text-primary">
           <div class="pack-row-title-container">
-            <!-- eslint-disable-next-line vue/no-v-html -->
-            <div class="row-title" v-html="formatText(packRow.title)" />
+            <RichText class="row-title" :text="packRow.title" />
             <div class="pack-row-info">
               <RowScores :scores="scores" :horizontal="true" />
             </div>
           </div>
-          <!-- eslint-disable vue/no-v-html -->
-          <div
+          <RichText
             v-if="packRow.titleText && !display.hideRowText"
             class="row-text text-surface-0"
-            v-html="formatText(packRow.titleText)"
+            :text="packRow.titleText"
           />
-          <!-- eslint-enable vue/no-v-html -->
         </div>
         <div class="row g-2">
           <ViewProjectObj
@@ -68,10 +65,10 @@ import { computed } from 'vue';
 
 import RowScores from '~/components/viewer/RowScores.vue';
 import StyleRow from '~/components/viewer/style/StyleRow.vue';
+import RichText from '~/components/viewer/utils/RichText.vue';
 import { useBackpack } from '~/composables/viewer/useBackpack';
 import { useViewerProjectStore } from '~/composables/viewer/useViewerProjectStore';
 import type { DisplaySettings } from '~/lib/viewer/displaySettings';
-import { formatText } from '~/lib/viewer/text';
 import { ViewContext } from '~/lib/viewer/viewContext';
 
 const $props = defineProps<{

@@ -11,9 +11,7 @@
     @click="toggle"
   >
     <div class="obj-header">
-      <div class="obj-title">
-        {{ obj.title }}
-      </div>
+      <RichText class="obj-title" :text="obj.title" />
       <ProjectObjMulti
         v-if="obj.isSelectableMultiple"
         :obj="obj"
@@ -27,20 +25,18 @@
       />
     </div>
     <div ref="objContentRef" class="obj-content">
-      <!-- eslint-disable vue/no-v-html -->
-      <div v-if="obj.text" class="obj-text" v-html="formatText(obj.text)"></div>
-      <!-- eslint-enable vue/no-v-html -->
+      <RichText v-if="obj.text" class="obj-text" :text="obj.text" />
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import ProjectObjMulti from '~/components/viewer/ProjectObjMulti.vue';
+import RichText from '~/components/viewer/utils/RichText.vue';
 import ViewScores from '~/components/viewer/ViewScores.vue';
 import { useObject } from '~/composables/viewer/useObject';
 import { useViewerStore } from '~/composables/viewer/useViewerStore';
 import type { ProjectObj, ProjectRow } from '~/lib/types/v1';
-import { formatText } from '~/lib/viewer/text';
 
 const $props = defineProps<{
   row: ProjectRow;

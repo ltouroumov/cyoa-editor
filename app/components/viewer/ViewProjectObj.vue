@@ -27,9 +27,7 @@
         </div>
         <div class="obj-body">
           <div class="obj-header">
-            <div class="obj-title">
-              {{ obj.title }}
-            </div>
+            <RichText class="obj-title" :text="obj.title" />
             <ProjectObjMulti
               v-if="obj.isSelectableMultiple"
               :obj="obj"
@@ -52,13 +50,11 @@
             class="obj-content"
             :class="{ 'hide-overflow': objHideOverflow }"
           >
-            <!-- eslint-disable vue/no-v-html -->
-            <div
+            <RichText
               v-if="obj.text && !display?.hideObjectText && !row.textIsRemoved"
               class="obj-text"
-              v-html="formatText(obj.text)"
-            ></div>
-            <!-- eslint-enable vue/no-v-html -->
+              :text="obj.text"
+            />
             <div v-if="objShowAddons" class="obj-addons">
               <LazyViewAddon
                 v-for="(addon, idx) in obj.addons"
@@ -111,6 +107,7 @@ import { isEmpty, isNotEmpty, isNotNil, length } from 'ramda';
 import StyleObj from './style/StyleObj.vue';
 
 import ProjectObjMulti from '~/components/viewer/ProjectObjMulti.vue';
+import RichText from '~/components/viewer/utils/RichText.vue';
 import ViewScores from '~/components/viewer/ViewScores.vue';
 import { useObject } from '~/composables/viewer/useObject';
 import { useViewerProjectStore } from '~/composables/viewer/useViewerProjectStore';
@@ -124,7 +121,6 @@ import {
 import type { DisplaySettings } from '~/lib/viewer/displaySettings';
 import { resolveReqFilterVisible } from '~/lib/viewer/layout/reqFilterVisible';
 import { getSizeClasses } from '~/lib/viewer/layout/sizes';
-import { formatText } from '~/lib/viewer/text';
 import { ViewContext } from '~/lib/viewer/viewContext';
 
 const LazyViewAddon = defineAsyncComponent(() => import('./ViewAddon.vue'));

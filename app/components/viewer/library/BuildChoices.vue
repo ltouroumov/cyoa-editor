@@ -2,10 +2,14 @@
   <div class="choices-list">
     <template v-for="(row, idx) in groups" :key="row.rowId">
       <span v-if="idx > 0" class="group-spacer">|</span>
-      <strong class="choice-group-title">{{ row.title }}:</strong>
+      <strong class="choice-group-title">
+        <!-- eslint-disable-next-line vue/no-v-html -->
+        <span v-html="row.title"></span>:
+      </strong>
       <template v-for="(item, idx2) in row.items" :key="item.objId">
         <span class="choice-name">
-          {{ item.title }}
+          <!-- eslint-disable-next-line vue/no-v-html -->
+          <span v-html="item.title"></span>
           <span v-if="item.count > 1" class="choice-count">
             (x{{ item.count }})
           </span>

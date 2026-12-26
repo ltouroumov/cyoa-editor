@@ -7,7 +7,7 @@
       >
         <div v-if="idx > 0" class="notes-ruler"></div>
         <div class="notes-row">
-          <span class="row-title">{{ packRow.title }}</span>
+          <RichText tag="span" class="row-title" :text="packRow.title" />
           <RowScores :scores="scores" vertical />
         </div>
         <div class="notes-object-list">
@@ -35,6 +35,7 @@ import { assoc, chain, filter, has, isEmpty, isNotEmpty } from 'ramda';
 
 import RowNote from '~/components/viewer/notes/RowNote.vue';
 import RowScores from '~/components/viewer/RowScores.vue';
+import RichText from '~/components/viewer/utils/RichText.vue';
 import { useBackpack } from '~/composables/viewer/useBackpack';
 import { useBuildNotes } from '~/composables/viewer/useBuildNotes';
 import type { PackRow } from '~/lib/types/viewer/backpack';

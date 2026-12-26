@@ -11,7 +11,7 @@
         :decoding="`sync`"
         :loading="`eager`"
         :src="imageSrc"
-        :alt="obj.title"
+        :alt="stripHtml(expand(obj.title))"
       />
     </div>
 
@@ -46,7 +46,7 @@
           class="size-4 flex-none iconify carbon--cube"
           :class="{ 'text-emerald-500': isChoiceSelected }"
         />
-        <div class="flex-auto label font-bold">{{ obj.title }}</div>
+        <RichText class="flex-auto label font-bold" :text="obj.title" />
         <div
           class="size-4 iconify carbon--chevron-left"
           :class="{ invisible: showTab !== 'main' }"
@@ -70,7 +70,7 @@
             class="size-4 flex-none iconify carbon--hexagon-vertical-outline"
             :class="{ 'text-emerald-500': addonStates[idx].value }"
           />
-          <div class="flex-auto label">{{ addon.title }}</div>
+          <RichText class="flex-auto label" :text="addon.title" />
           <div
             class="size-4 iconify carbon--chevron-left"
             :class="{
@@ -97,20 +97,24 @@ import type { ComputedRef } from 'vue';
 
 import AddonDetails from '~/components/viewer/details/AddonDetails.vue';
 import MainDetails from '~/components/viewer/details/MainDetails.vue';
+import RichText from '~/components/viewer/utils/RichText.vue';
 import { useImageCache } from '~/composables/viewer/useImageCache';
 import { usePoints } from '~/composables/viewer/usePoints';
 import {
   useViewerProjectRefs,
   useViewerProjectStore,
 } from '~/composables/viewer/useViewerProjectStore';
+import { useWords } from '~/composables/viewer/useWords';
 import type { ProjectObj, ProjectRow } from '~/lib/types/v1';
 import { isAddonEnabled } from '~/lib/viewer/addons';
 import type { DisplaySettings } from '~/lib/viewer/displaySettings';
+import { stripHtml } from '~/lib/viewer/text';
 
 const store = useViewerProjectStore();
 const { selectedIds, selected } = useViewerProjectRefs();
 const { loadImageSrc } = useImageCache();
 const { points } = usePoints();
+const { expand } = useWords();
 
 const $props = defineProps<{
   row: ProjectRow;
