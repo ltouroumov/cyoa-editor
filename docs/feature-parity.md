@@ -45,10 +45,10 @@ and `[?]` do not. Recompute the affected header when you retag a row.
 section; keep "Last reviewed" current on a sweep.
 
 Last reviewed: 2026-12-26 (viewer styling checked in the browser with
-`docs/samples/styling-test.json`; the editor column and most other `[Done]` rows
+`docs/samples/styling-test.json`, layouts with `layout-test.json`; the editor column and most other `[Done]` rows
 were not re-audited)
 
-Overall: **viewer 80/105 · editor 21/104**
+Overall: **viewer 82/105 · editor 21/104**
 
 ---
 
@@ -158,14 +158,14 @@ Overall: **viewer 80/105 · editor 21/104**
 - Project default text fills (`defaultRowText`, `defaultChoiceTitle`, `defaultBeforePoint`, …) — viewer: [N/A] · editor: [Missing] — authoring convenience; values bake into the saved file
 - "Change all ids to titles" bulk authoring helper — viewer: [N/A] · editor: [Missing]
 
-## Layout (viewer: 7/9; editor: 1/9)
+## Layout (viewer: 9/9; editor: 1/9)
 
 - Choice image layout: image top / left / right (`obj.template` 1/2/3) — viewer: [Done] · editor: [Partial] — V2 `header.layout` string; mapping unverified
-- Row layout: image top / right / left / bottom (`row.template` 1/2/3/4) — viewer: [Missing] · editor: [?] — ICC-Neo renders one row layout
+- Row layout: image top / right / left / bottom (`row.template` 1/2/3/4) — viewer: [Done] · editor: [?] — side layouts above 1000px, the image column sized to the image (`rowLayout.ts`)
 - Force all choices in a row to share one template (`choicesShareTemplate`) — viewer: [Done] · editor: [Missing] — forces the image-top template and the row's `objectWidth` on every choice, as legacy does (`rowLayout.ts`)
 - Responsive fallback to single-column below ~1000px — viewer: [Done] · editor: [?]
 - Row flex justification (`rowJustify` start/center/end/space-around/space-between) — viewer: [Done] · editor: [Done] — V1→V2 import maps it to V2 `RowLayoutProps.itemAlign` (`space-*` fall back to left); viewer maps it to a `justify-*` class on the row's flex container (`rowLayout.ts`)
-- Half-width rows on wide screens (`row.width`) — viewer: [Missing] · editor: [?] — legacy `ImageCyoaViewer.vue` places a flagged row at half width above 1200px
+- Half-width rows on wide screens (`row.width`) — viewer: [Done] · editor: [?] — flagged rows pair up above 1200px, as in legacy `ImageCyoaViewer.vue`
 - Per-choice / per-row width via 60-column grid (`objectWidth`, `col-*` / `w-*` classes) — viewer: [Done] · editor: [Partial] — V2 `itemWidth` is a bare number; class mapping TBD
 - Equalise choice heights within a row (`styling.objectHeight`) — viewer: [Done] · editor: [Missing] — global flag only (matches legacy); `false` disables the row stretch via `.obj-height-natural`
 - Hide all choice text in a row (`textIsRemoved`) — viewer: [Done] · editor: [Missing] — `ViewProjectObj` gates the `.obj-text` body element on `!row.textIsRemoved`, matching `imageCyoaViewer/Object.vue` which hides only that paragraph (title, scores, requirements, addons stay). The "More…" expander is unchanged

@@ -1,5 +1,9 @@
 <template>
-  <div :id="`row-${row.id}`" class="project-row-wrapper">
+  <div
+    :id="`row-${row.id}`"
+    class="project-row-wrapper"
+    :class="{ 'half-width': isHalfWidthRow(row), hidden: !isVisible }"
+  >
     <StyleRow
       v-if="row.isPrivateStyling"
       :styles="row.styling!"
@@ -7,7 +11,7 @@
     />
     <div
       class="project-row"
-      :class="{ hidden: !isVisible, hasPrivateStyling: row.isPrivateStyling }"
+      :class="{ hasPrivateStyling: row.isPrivateStyling }"
     >
       <div class="row-intro" :class="templateClass">
         <ViewImage
@@ -87,6 +91,7 @@ import type { ProjectRow } from '~/lib/types/v1';
 import { buildConditions } from '~/lib/viewer/conditions';
 import type { DisplaySettings } from '~/lib/viewer/displaySettings';
 import {
+  isHalfWidthRow,
   resolveObjectTemplate,
   rowJustifyClass,
   rowTemplateClass,
@@ -128,15 +133,15 @@ const objTemplateOverride = computed(() => resolveObjectTemplate($props.row));
 </script>
 
 <style lang="scss">
+.project-row-wrapper.hidden {
+  display: none;
+}
+
 .project-row {
   // Prevents collapsing margins with .row-body
   display: flex;
   flex-direction: column;
   align-items: stretch;
-
-  &.hidden {
-    display: none;
-  }
 
   .row-intro {
     display: flex;
