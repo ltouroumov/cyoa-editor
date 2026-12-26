@@ -53,6 +53,7 @@ const stylesheet = computed(() => {
     margin-right: var(--row-margin);
     border: var(--row-border);
     border-radius: var(--row-border-radius);
+    filter: var(--row-filter);
   }
 
   margin: var(--row-body-margin);
@@ -118,6 +119,7 @@ const stylesheet = computed(() => {
 
   border: var(--obj-border);
   border-radius: var(--obj-border-radius);
+  filter: var(--obj-filter);
 
   &.selected {
     background-color: var(--obj-selected-bg-color);

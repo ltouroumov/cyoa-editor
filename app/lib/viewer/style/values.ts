@@ -70,3 +70,40 @@ export const borderRadius = (s: Settings, prefix: string): string => {
   const unit = isOn(s, `${prefix}RadiusIsPixels`) ? 'px' : '%';
   return values.map((value) => `${(value ?? 0) * 10}${unit}`).join(' ');
 };
+
+const FILTERS: [name: string, css: string, unit: string][] = [
+  ['Blur', 'blur', 'px'],
+  ['Bright', 'brightness', '%'],
+  ['Cont', 'contrast', '%'],
+  ['Gray', 'grayscale', '%'],
+  ['Hue', 'hue-rotate', 'deg'],
+  ['Invert', 'invert', '%'],
+  ['Opac', 'opacity', '%'],
+  ['Satur', 'saturate', ''],
+  ['Sepia', 'sepia', '%'],
+];
+
+/** The CSS filters switched on for the selected or blocked state. */
+export const filters = (
+  s: Settings,
+  prefix: 'selFilter' | 'reqFilter',
+): string[] =>
+  FILTERS.flatMap(([name, css, unit]) => {
+    const value = num(s, `${prefix}${name}`);
+    return isOn(s, `${prefix}${name}IsOn`) && value !== undefined
+      ? [`${css}(${value}${unit})`]
+      : [];
+  });
+
+export const dropShadow = (s: Settings, prefix: 'row' | 'object'): string[] => {
+  const colour = color(read(s, `${prefix}DropShadowColor`));
+  if (!isOn(s, `${prefix}DropShadowIsOn`) || !colour) return [];
+  const [x, y, blur] = ['H', 'V', 'Blur'].map(
+    (part) => `${num(s, `${prefix}DropShadow${part}`) ?? 0}px`,
+  );
+  return [`drop-shadow(${x} ${y} ${blur} ${colour})`];
+};
+
+/** Several filter lists as one `filter` value. */
+export const filterValue = (...parts: string[][]): string =>
+  parts.flat().join(' ') || 'none';

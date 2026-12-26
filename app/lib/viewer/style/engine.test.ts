@@ -144,4 +144,44 @@ describe('style engine', () => {
     ]);
     expect(vars(css)['--row-overflow']).toBe('hidden');
   });
+
+  it('repeats the shadow in the selected and blocked choice states', () => {
+    const v = vars(
+      createStyles(
+        {
+          objectDropShadowIsOn: true,
+          objectDropShadowH: 1,
+          objectDropShadowV: 2,
+          objectDropShadowBlur: 3,
+          objectDropShadowColor: '#000',
+          selFilterSepiaIsOn: true,
+          selFilterSepia: 40,
+          reqFilterGrayIsOn: true,
+          reqFilterGray: 50,
+        } as unknown as ProjectStyles,
+        [new ObjStylesGen()],
+      ),
+    );
+    const shadow = 'drop-shadow(1px 2px 3px #000)';
+    expect(v['--obj-filter']).toBe(shadow);
+    expect(v['--obj-selected-filter']).toBe(`${shadow} sepia(40%)`);
+    expect(v['--obj-disabled-filter']).toBe(`${shadow} grayscale(50%)`);
+    expect(v['--obj-addon-disabled-filter']).toBe('grayscale(50%)');
+  });
+
+  it('gives rows their own drop shadow', () => {
+    const v = vars(
+      createStyles(
+        {
+          rowDropShadowIsOn: true,
+          rowDropShadowH: 0,
+          rowDropShadowV: 0,
+          rowDropShadowBlur: 4,
+          rowDropShadowColor: 'red',
+        } as unknown as ProjectStyles,
+        [new RowStylesGen()],
+      ),
+    );
+    expect(v['--row-filter']).toBe('drop-shadow(0px 0px 4px red)');
+  });
 });

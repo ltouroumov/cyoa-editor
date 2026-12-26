@@ -66,6 +66,48 @@ export type ObjStyles = ScoreStyles &
     reqBgColorIsOn: boolean;
     reqFilterBgColor: string;
     reqFilterVisibleIsOn?: boolean;
+
+    selFilterBlurIsOn?: boolean;
+    selFilterBlur?: number | string;
+    selFilterBrightIsOn?: boolean;
+    selFilterBright?: number | string;
+    selFilterContIsOn?: boolean;
+    selFilterCont?: number | string;
+    selFilterGrayIsOn?: boolean;
+    selFilterGray?: number | string;
+    selFilterHueIsOn?: boolean;
+    selFilterHue?: number | string;
+    selFilterInvertIsOn?: boolean;
+    selFilterInvert?: number | string;
+    selFilterOpacIsOn?: boolean;
+    selFilterOpac?: number | string;
+    selFilterSaturIsOn?: boolean;
+    selFilterSatur?: number | string;
+    selFilterSepiaIsOn?: boolean;
+    selFilterSepia?: number | string;
+    reqFilterBlurIsOn?: boolean;
+    reqFilterBlur?: number | string;
+    reqFilterBrightIsOn?: boolean;
+    reqFilterBright?: number | string;
+    reqFilterContIsOn?: boolean;
+    reqFilterCont?: number | string;
+    reqFilterGrayIsOn?: boolean;
+    reqFilterGray?: number | string;
+    reqFilterHueIsOn?: boolean;
+    reqFilterHue?: number | string;
+    reqFilterInvertIsOn?: boolean;
+    reqFilterInvert?: number | string;
+    reqFilterOpacIsOn?: boolean;
+    reqFilterOpac?: number | string;
+    reqFilterSaturIsOn?: boolean;
+    reqFilterSatur?: number | string;
+    reqFilterSepiaIsOn?: boolean;
+    reqFilterSepia?: number | string;
+    objectDropShadowIsOn?: boolean;
+    objectDropShadowH?: number | string;
+    objectDropShadowV?: number | string;
+    objectDropShadowBlur?: number | string;
+    objectDropShadowColor?: string;
   };
 
 export type RowStyles = ObjStyles &
@@ -111,6 +153,12 @@ export type RowStyles = ObjStyles &
     rowImgOverflowIsOn: boolean;
 
     rowMargin: number;
+
+    rowDropShadowIsOn?: boolean;
+    rowDropShadowH?: number | string;
+    rowDropShadowV?: number | string;
+    rowDropShadowBlur?: number | string;
+    rowDropShadowColor?: string;
   };
 
 export type BarStyles = {

@@ -1,6 +1,17 @@
 import { describe, expect, it } from 'vitest';
 
-import { border, borderRadius, color, font, length, num, text } from './values';
+import {
+  border,
+  borderRadius,
+  color,
+  dropShadow,
+  filterValue,
+  filters,
+  font,
+  length,
+  num,
+  text,
+} from './values';
 
 describe('style values', () => {
   it('reads numbers stored as strings', () => {
@@ -34,5 +45,47 @@ describe('style values', () => {
 
   it('needs width, style and colour for a border', () => {
     expect(border({ rowBorderIsOn: true }, 'rowBorder')).toBe('none');
+  });
+
+  it('lists the switched-on filters in legacy order with their units', () => {
+    expect(
+      filters(
+        {
+          selFilterSaturIsOn: true,
+          selFilterSatur: 3,
+          selFilterBlurIsOn: true,
+          selFilterBlur: 2,
+          selFilterHueIsOn: true,
+          selFilterHue: 90,
+        },
+        'selFilter',
+      ),
+    ).toEqual(['blur(2px)', 'hue-rotate(90deg)', 'saturate(3)']);
+  });
+
+  it('applies a zero value but skips a filter without a value', () => {
+    expect(
+      filters({ reqFilterOpacIsOn: true, reqFilterOpac: 0 }, 'reqFilter'),
+    ).toEqual(['opacity(0%)']);
+    expect(filters({ reqFilterOpacIsOn: true }, 'reqFilter')).toEqual([]);
+  });
+
+  it('builds a drop shadow only when it is on and coloured', () => {
+    const shadow = {
+      objectDropShadowIsOn: true,
+      objectDropShadowH: 1,
+      objectDropShadowV: 2,
+      objectDropShadowBlur: 3,
+      objectDropShadowColor: '#000',
+    };
+    expect(dropShadow(shadow, 'object')).toEqual([
+      'drop-shadow(1px 2px 3px #000)',
+    ]);
+    expect(dropShadow({ objectDropShadowIsOn: true }, 'object')).toEqual([]);
+  });
+
+  it('joins filter lists, or gives none', () => {
+    expect(filterValue(['a'], [], ['b', 'c'])).toBe('a b c');
+    expect(filterValue([], [])).toBe('none');
   });
 });

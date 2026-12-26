@@ -1,6 +1,9 @@
 import {
   border,
   borderRadius,
+  dropShadow,
+  filterValue,
+  filters,
   font,
   isOn,
   length,
@@ -17,13 +20,6 @@ import type {
 
 /** CSS variable name to the function building its value. */
 export type Variables<T> = Record<`--${string}`, (s: T) => string>;
-
-const grayscale = (s: object, prefix: string): string => {
-  const value = num(s, `${prefix}Gray`);
-  return isOn(s, `${prefix}GrayIsOn`) && value !== undefined
-    ? `grayscale(${value}%)`
-    : 'none';
-};
 
 export const projectVariables: Variables<ProjectStyles> = {};
 
@@ -60,6 +56,7 @@ export const rowVariables: Variables<RowStyles> = {
   '--row-border': (s) => border(s, 'rowBorder'),
   '--row-border-radius': (s) => borderRadius(s, 'rowBorder'),
   '--row-body-margin': bodyMargin,
+  '--row-filter': (s) => filterValue(dropShadow(s, 'row')),
   '--row-overflow': (s) => (isOn(s, 'rowOverflowIsOn') ? 'hidden' : 'initial'),
 };
 
@@ -108,13 +105,16 @@ export const objVariables: Variables<ObjStyles> = {
   '--obj-margin': (s) => length(s, 'objectMargin', 'px'), // Not used by the CSS
   '--obj-border': (s) => border(s, 'objectBorder'),
   '--obj-border-radius': (s) => borderRadius(s, 'objectBorder'),
+  '--obj-filter': (s) => filterValue(dropShadow(s, 'object')),
   '--obj-selected-bg-color': (s) =>
     toggled(s, 'selBgColorIsOn', 'selFilterBgColor', 'initial'),
-  '--obj-selected-filter': (s) => grayscale(s, 'selFilter'),
+  '--obj-selected-filter': (s) =>
+    filterValue(dropShadow(s, 'object'), filters(s, 'selFilter')),
   '--obj-disabled-bg-color': (s) =>
     toggled(s, 'reqBgColorIsOn', 'reqFilterBgColor', 'initial'),
-  '--obj-disabled-filter': (s) => grayscale(s, 'reqFilter'),
+  '--obj-disabled-filter': (s) =>
+    filterValue(dropShadow(s, 'object'), filters(s, 'reqFilter')),
   '--obj-addon-disabled-bg-color': (s) =>
     toggled(s, 'reqBgColorIsOn', 'reqFilterBgColor', 'initial'),
-  '--obj-addon-disabled-filter': (s) => grayscale(s, 'reqFilter'),
+  '--obj-addon-disabled-filter': (s) => filterValue(filters(s, 'reqFilter')),
 };
