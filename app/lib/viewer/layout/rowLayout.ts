@@ -28,3 +28,18 @@ export const resolveObjectWidth = (obj: ProjectObj, row: ProjectRow): string =>
   row.choicesShareTemplate || !obj.objectWidth
     ? row.objectWidth
     : obj.objectWidth;
+
+// Not the choice numbering: for rows `2` puts the image on the right.
+const RowTemplateClasses: Record<string, string> = {
+  '2': 'row-template-right',
+  '3': 'row-template-left',
+  '4': 'row-template-bottom',
+};
+
+export const rowTemplateClass = (
+  template: string | number | undefined,
+  hasImage: boolean,
+): string =>
+  (hasImage && RowTemplateClasses[String(template)]) || 'row-template-top';
+
+export const isHalfWidthRow = (row: ProjectRow): boolean => row.width === true;

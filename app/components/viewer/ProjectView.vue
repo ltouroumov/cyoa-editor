@@ -49,13 +49,25 @@ const display = computed(() => {
   .rows {
     // Prevents collapsing margins
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
+    flex-wrap: wrap;
     align-items: stretch;
 
+    // Choice cards are size containers, so they add nothing to a
+    // shrink-to-fit width
+    width: 100%;
     max-width: 2000px;
 
     .project-row-wrapper {
       flex: 1 1 100%;
+      min-width: 0;
+    }
+
+    @media screen and (min-width: 1201px) {
+      .project-row-wrapper.half-width {
+        flex: 0 0 50%;
+        max-width: 50%;
+      }
     }
   }
 }

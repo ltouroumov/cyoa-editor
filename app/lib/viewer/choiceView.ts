@@ -32,8 +32,13 @@ export function objectHeightClass(
   return objectSize in ObjectHeights ? ObjectHeights[objectSize] : 'mh-3';
 }
 
-export function objectTemplateClass(template: string | number): string {
-  switch (template) {
+export function objectTemplateClass(
+  template: string | number,
+  hasImage: boolean,
+): string {
+  // With nothing to put beside the text, a side layout is just the top one
+  if (!hasImage) return 'obj-template-top';
+  switch (String(template)) {
     case '2':
       return 'obj-template-left';
     case '3':

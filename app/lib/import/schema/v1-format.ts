@@ -392,7 +392,7 @@ const ProjectObjSchema = z.toZod<ProjectObj>()(
     idOfAllowChoice: z.string(),
     isPrivateStyling: z.boolean(),
     styling: z.union([ObjStylesSchema, z.null()]),
-    template: z.number(),
+    template: z.union([z.string(), z.number()]),
   }),
 );
 
@@ -405,6 +405,8 @@ const ProjectRowSchema = z.toZod<ProjectRow>()(
     titleText: z.string().optional(),
     objectWidth: z.string(),
     rowJustify: z.string().optional(),
+    template: z.union([z.string(), z.number()]).optional(),
+    width: z.boolean().optional(),
     textIsRemoved: z.boolean().optional(),
     choicesShareTemplate: z.boolean().optional(),
     deselectChoices: z.boolean().optional(),

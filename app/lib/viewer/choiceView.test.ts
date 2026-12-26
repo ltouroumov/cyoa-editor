@@ -7,9 +7,17 @@ import {
 } from '~/lib/viewer/choiceView';
 
 describe('choice layout', () => {
-  it('maps templates, defaulting to image on top', () => {
-    expect(objectTemplateClass('2')).toBe('obj-template-left');
-    expect(objectTemplateClass('9')).toBe('obj-template-top');
+  it.each([
+    ['2', 'obj-template-left'],
+    [2, 'obj-template-left'],
+    [3, 'obj-template-right'],
+    ['9', 'obj-template-top'],
+  ])('maps template %j', (template, expected) => {
+    expect(objectTemplateClass(template, true)).toBe(expected);
+  });
+
+  it('puts a side template on top when there is no image', () => {
+    expect(objectTemplateClass('2', false)).toBe('obj-template-top');
   });
 
   it('limits the height by width unless overflow is allowed', () => {

@@ -1,5 +1,9 @@
 <template>
-  <div :id="`row-${row.id}`" class="project-row-wrapper">
+  <div
+    :id="`row-${row.id}`"
+    class="project-row-wrapper"
+    :class="{ 'half-width': isHalfWidthRow(row), hidden: !isVisible }"
+  >
     <StyleRow
       v-if="row.isPrivateStyling"
       :styles="row.styling!"
@@ -7,23 +11,29 @@
     />
     <div
       class="project-row"
-      :class="{ hidden: !isVisible, hasPrivateStyling: row.isPrivateStyling }"
+      :class="{ hasPrivateStyling: row.isPrivateStyling }"
     >
-      <ViewImage
-        v-if="row.image && !display?.hideRowImages"
-        class="row-image"
-        :element="row"
-        :always-enable="false"
-      />
-      <div v-if="hasTitle || hasTitleText" class="row-header">
-        <!-- eslint-disable vue/no-v-html -->
-        <div v-if="hasTitle" class="row-title" v-html="formatText(row.title)" />
-        <div
-          v-if="hasTitleText && !display?.hideRowText"
-          class="row-text"
-          v-html="formatText(row.titleText ?? '')"
+      <div class="row-intro" :class="templateClass">
+        <ViewImage
+          v-if="hasImage"
+          class="row-image"
+          :element="row"
+          :always-enable="false"
         />
-        <!-- eslint-enable vue/no-v-html -->
+        <div v-if="hasTitle || hasTitleText" class="row-header">
+          <!-- eslint-disable vue/no-v-html -->
+          <div
+            v-if="hasTitle"
+            class="row-title"
+            v-html="formatText(row.title)"
+          />
+          <div
+            v-if="hasTitleText && !display?.hideRowText"
+            class="row-text"
+            v-html="formatText(row.titleText ?? '')"
+          />
+          <!-- eslint-enable vue/no-v-html -->
+        </div>
       </div>
       <CollectionLoader
         v-if="row.objects.length > 0"
@@ -81,8 +91,10 @@ import type { ProjectRow } from '~/lib/types/v1';
 import { buildConditions } from '~/lib/viewer/conditions';
 import type { DisplaySettings } from '~/lib/viewer/displaySettings';
 import {
+  isHalfWidthRow,
   resolveObjectTemplate,
   rowJustifyClass,
+  rowTemplateClass,
 } from '~/lib/viewer/layout/rowLayout';
 import { getSizeClasses } from '~/lib/viewer/layout/sizes';
 import { formatText } from '~/lib/viewer/text';
@@ -107,6 +119,12 @@ const equaliseHeights = computed(
   () => project.value?.data.styling.objectHeight !== false,
 );
 
+const hasImage = computed(
+  () => !!$props.row.image && !$props.display?.hideRowImages,
+);
+const templateClass = computed(() =>
+  rowTemplateClass($props.row.template, hasImage.value),
+);
 const hasTitle = computed(() => isNotEmpty($props.row.title));
 const hasTitleText = computed(() => isNotEmpty($props.row.titleText));
 
@@ -115,14 +133,63 @@ const objTemplateOverride = computed(() => resolveObjectTemplate($props.row));
 </script>
 
 <style lang="scss">
+.project-row-wrapper.hidden {
+  display: none;
+}
+
 .project-row {
   // Prevents collapsing margins with .row-body
   display: flex;
   flex-direction: column;
   align-items: stretch;
 
-  &.hidden {
-    display: none;
+  .row-intro {
+    display: flex;
+    flex-direction: column;
+
+    &.row-template-bottom {
+      flex-direction: column-reverse;
+    }
+  }
+
+  // Side templates: the image takes what it needs, up to half the row or the
+  // project's image width if that is less
+  @media screen and (min-width: 1001px) {
+    .row-intro {
+      --row-image-column: fit-content(min(50%, var(--row-image-width, 100%)));
+
+      &.row-template-left,
+      &.row-template-right {
+        display: grid;
+        align-items: center;
+
+        .row-header {
+          grid-area: header;
+        }
+
+        .row-image {
+          grid-area: image;
+          width: auto;
+          height: auto;
+          margin-inline: 5px;
+
+          img.image {
+            width: auto;
+            max-width: 100%;
+          }
+        }
+      }
+
+      &.row-template-left {
+        grid-template-columns: var(--row-image-column) 1fr;
+        grid-template-areas: 'image header';
+      }
+
+      &.row-template-right {
+        grid-template-columns: 1fr var(--row-image-column);
+        grid-template-areas: 'header image';
+      }
+    }
   }
 
   .margin {

@@ -101,7 +101,7 @@ export type ProjectObj = {
 
   isPrivateStyling: boolean;
   styling: ObjStyles | null;
-  template: number;
+  template: string | number;
 };
 
 export type ProjectRow = {
@@ -116,6 +116,8 @@ export type ProjectRow = {
 
   objectWidth: string;
   rowJustify?: string;
+  template?: string | number;
+  width?: boolean;
   textIsRemoved?: boolean;
   choicesShareTemplate?: boolean;
   deselectChoices?: boolean;

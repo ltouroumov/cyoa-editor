@@ -91,6 +91,12 @@ const objectMode = computed(() => {
 </script>
 
 <style lang="scss">
+// Choice cards are size containers, so the export wrappers, which shrink to
+// fit, would otherwise collapse around them
+.backpack-container {
+  width: 100%;
+}
+
 .pack-info-container {
   display: flex;
   flex-direction: row;
