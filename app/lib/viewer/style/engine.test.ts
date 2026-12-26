@@ -1,0 +1,131 @@
+import { describe, expect, it } from 'vitest';
+
+import {
+  ObjStylesGen,
+  ProjectStylesGen,
+  RowStylesGen,
+  createStyles,
+} from './engine';
+
+import type { ProjectStyles } from '~/lib/types/v1/styles';
+
+/** Every setting the original template read. */
+export const baseStyles = {
+  backgroundColor: '#101010',
+  rowTitle: 'Times New Roman',
+  rowTitleTextSize: 200,
+  rowTitleAlign: 'center',
+  rowTitleColor: '#111111',
+  rowText: 'Arial',
+  rowTextAlign: 'left',
+  rowTextTextSize: 100,
+  rowTextColor: '#222222',
+  rowTextPaddingX: 5,
+  rowTextPaddingY: 1,
+  rowImageWidth: 80,
+  rowImageMarginTop: 1,
+  rowImageMarginBottom: 2,
+  rowImgBorderIsOn: true,
+  rowImgBorderWidth: 2,
+  rowImgBorderStyle: 'solid',
+  rowImgBorderColor: '#333333',
+  rowImgOverflowIsOn: true,
+  rowBgColorIsOn: true,
+  rowBgColor: '#444444',
+  rowMargin: 3,
+  rowBorderIsOn: true,
+  rowBorderWidth: 1,
+  rowBorderStyle: 'dashed',
+  rowBorderColor: '#555555',
+  rowBorderRadiusTopLeft: '1',
+  rowBorderRadiusTopRight: '2',
+  rowBorderRadiusBottomRight: '3',
+  rowBorderRadiusBottomLeft: '4',
+  rowBorderRadiusIsPixels: true,
+  rowBodyMarginTop: 25,
+  rowBodyMarginSides: 2,
+  rowBodyMarginBottom: 30,
+  rowOverFlowIsOn: true,
+  objectTitle: 'Times New Roman',
+  objectTitleTextSize: 150,
+  objectTitleAlign: 'center',
+  objectTitleColor: '#666666',
+  objectText: 'Arial',
+  objectTextAlign: 'left',
+  objectTextTextSize: 100,
+  objectTextColor: '#777777',
+  objectTextPadding: 10,
+  objectImageWidth: 90,
+  objectImageMarginTop: 3,
+  objectImageMarginBottom: 4,
+  objectImgObjectFillIsOn: true,
+  objectImgObjectFillStyle: 'cover',
+  objectImgObjectFillHeight: '200',
+  addonText: 'Arial',
+  addonTextTextSize: 90,
+  addonTextColor: '#888888',
+  addonTextAlign: 'left',
+  addonTitle: 'Arial',
+  addonTitleTextSize: 110,
+  addonTitleColor: '#999999',
+  addonTitleAlign: 'center',
+  scoreText: 'Courier',
+  scoreTextSize: 95,
+  scoreTextAlign: 'center',
+  scoreTextColor: '#aaaaaa',
+  objectBgColorIsOn: true,
+  objectBgColor: '#bbbbbb',
+  objectMargin: 10,
+  objectBorderIsOn: true,
+  objectBorderWidth: 2,
+  objectBorderStyle: 'solid',
+  objectBorderColor: '#cccccc',
+  objectBorderRadiusTopLeft: '1',
+  objectBorderRadiusTopRight: '1',
+  objectBorderRadiusBottomRight: '1',
+  objectBorderRadiusBottomLeft: '1',
+  objectBorderRadiusIsPixels: false,
+  selBgColorIsOn: true,
+  selFilterBgColor: '#dddddd',
+  selFilterGrayIsOn: true,
+  selFilterGray: 20,
+  reqBgColorIsOn: true,
+  reqFilterBgColor: '#eeeeee',
+  reqFilterGrayIsOn: true,
+  reqFilterGray: 50,
+} as unknown as ProjectStyles;
+
+export const vars = (css: string): Record<string, string> =>
+  Object.fromEntries(
+    [...css.matchAll(/(--[a-z-]+):\s*([^;]*);/g)].map((m) => [m[1], m[2]]),
+  );
+
+describe('style engine', () => {
+  it('keeps project variables', () => {
+    const css = createStyles(baseStyles, [new ProjectStylesGen()]);
+    expect(css).toContain('background-color: #101010');
+  });
+
+  it('keeps row variables', () => {
+    expect(
+      vars(createStyles(baseStyles, [new RowStylesGen()])),
+    ).toMatchSnapshot();
+  });
+
+  it('keeps obj variables', () => {
+    expect(
+      vars(createStyles(baseStyles, [new ObjStylesGen()])),
+    ).toMatchSnapshot();
+  });
+
+  it('wraps blocks in the same selectors', () => {
+    const css = createStyles(baseStyles, [
+      new RowStylesGen({ global: true }),
+      new RowStylesGen({ container: '#row-a' }),
+      new ObjStylesGen({ container: '#obj-b' }),
+    ]);
+    expect(css).toContain('.project-row:not(.hasPrivateStyling)');
+    expect(css).toContain('#row-a .project-row');
+    expect(css).toContain('#obj-b .project-obj');
+  });
+});
