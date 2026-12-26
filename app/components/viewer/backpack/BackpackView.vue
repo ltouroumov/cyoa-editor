@@ -93,17 +93,12 @@ const objectMode = computed(() => {
 <style lang="scss">
 .pack-info-container {
   display: flex;
+  flex-direction: row;
+  justify-content: end;
   position: relative;
 
   .pack-scores {
     margin-bottom: 0.5rem;
-  }
-
-  .pack-selection-controls {
-    display: flex;
-    position: absolute;
-    right: 0;
-    padding-right: 0.5rem;
   }
 }
 
@@ -117,6 +112,12 @@ const objectMode = computed(() => {
     flex-direction: row;
     justify-content: space-between;
     align-items: center;
+  }
+
+  // The point tally sits beside the title, so any other alignment is off centre.
+  // `.project-row` outweighs the project's own title alignment.
+  .project-row .row-title {
+    text-align: left;
   }
 
   .row-title {

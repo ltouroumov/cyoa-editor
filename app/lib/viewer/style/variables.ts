@@ -33,13 +33,27 @@ export const projectVariables: Variables<ProjectStyles> = {
 const colour = (s: ProjectStyles, key: keyof ProjectStyles): string =>
   color(s[key]) ?? 'initial';
 
+/**
+ * White is the legacy default for the point bar. Legacy paints its whole bar
+ * with it; on the dark strip here it is an ugly box, so it counts as unset.
+ */
+const isWhiteBar = (s: ProjectStyles): boolean =>
+  /^#(fff|ffffff(ff)?)$/i.test(color(s.barBackgroundColor) ?? '');
+
+/** A colour of the bar itself, which only makes sense with its background. */
+const barColour = (
+  s: ProjectStyles,
+  key: keyof ProjectStyles,
+  orElse: string,
+): string => (isWhiteBar(s) ? orElse : colour(s, key));
+
 export const barVariables: Variables<ProjectStyles> = {
   '--bar-font': (s) => font(s, 'barTextFont'),
   '--bar-size': (s) => length(s, 'barTextSize', 'px'),
-  '--bar-color': (s) => colour(s, 'barTextColor'),
+  '--bar-color': (s) => barColour(s, 'barTextColor', 'initial'),
   '--bar-text-margin': (s) => length(s, 'barTextMargin', 'px'),
   '--bar-text-padding': (s) => length(s, 'barTextPadding', 'px'),
-  '--bar-bg-color': (s) => colour(s, 'barBackgroundColor'),
+  '--bar-bg-color': (s) => barColour(s, 'barBackgroundColor', 'transparent'),
   '--bar-margin': (s) => length(s, 'barMargin', 'px'),
   '--bar-padding': (s) => length(s, 'barPadding', 'px'),
   '--bar-pos-color': (s) => colour(s, 'barPointPos'),

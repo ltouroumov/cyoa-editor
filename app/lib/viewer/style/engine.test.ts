@@ -313,6 +313,27 @@ describe('style engine', () => {
     });
   });
 
+  it.each(['#FFFFFFFF', '#ffffff', '#fff'])(
+    'leaves the score strip to the theme on a white point bar (%s)',
+    (white) => {
+      const v = vars(
+        createStyles(
+          {
+            barBackgroundColor: white,
+            barTextColor: '#000000',
+            barPointPos: { hex: '#0f0' },
+          } as unknown as ProjectStyles,
+          [new ProjectStylesGen()],
+        ),
+      );
+      expect(v).toMatchObject({
+        '--bar-bg-color': 'transparent',
+        '--bar-color': 'initial',
+        '--bar-pos-color': '#0f0',
+      });
+    },
+  );
+
   it('keeps a background on selected and blocked choices with empty gradients', () => {
     const v = vars(
       createStyles(
