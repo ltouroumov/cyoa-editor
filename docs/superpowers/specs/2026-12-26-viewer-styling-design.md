@@ -23,6 +23,9 @@ image upload → rare features and unmeasured items.
 - A 100% visual match with the legacy viewer. Spacing, layout and defaults stay ours.
 - Editor (V2) styling.
 - Row templates and half-width rows (next sub-project).
+- The backpack modal itself, including `backPackWidth`. It is due a redesign.
+  Styles apply only to the body where the choices are displayed.
+- Hardening against hostile project files. Not a priority for now.
 - Row button padding (`rowButtonXPadding`, `rowButtonYPadding`): there are no
   button rows yet, so it moves to the buttons sub-project.
 - Loading web fonts. Font names are passed to CSS as now.
@@ -42,8 +45,7 @@ image upload → rare features and unmeasured items.
   `undefined` in the CSS.
 - New fields in the V1 types must be optional in `app/lib/import/schema/v1-format.ts`,
   so projects without them still import into the editor.
-- Project files are untrusted. Values placed in CSS must not be able to close the
-  declaration or rule, and image URLs must be quoted and escaped.
+- Image URLs are quoted in CSS so that ordinary URLs and data URIs work.
 
 ## Approaches
 
@@ -96,15 +98,13 @@ requirements fail, the blocked style applies.
 
 ### Added by my judgement
 
-The parity tracker defers the first two as visual, and counts backpack styling as
-partly done. "Full styling support" covers them. Strike any you do not want.
+The parity tracker defers these as visual. "Full styling support" covers them. Strike any you do not want.
 
 - Point type colours: `pointColorsIsOn`, `positiveColor`, `negativeColor`
   (`{ hex }` objects), applied to score labels on choices. The score strip uses
   `barPointPos`/`barPointNeg`.
 - Point type icons: `iconIsOn`, `image`, `iconWidth`, `iconHeight`, `imageOnSide`,
   `imageSidePlacement`.
-- Backpack width: `backPackWidth`, as a maximum width.
 
 ### Fixes
 
@@ -143,6 +143,7 @@ commits.
 
 ## Known limits
 
+- Style values from a project file are written into CSS without sanitising.
 - Background images are not added to the offline image cache.
 - Usage numbers come from 156 projects sampled from a public index. Several of the
   most common settings are switched on by default by the legacy creator.
