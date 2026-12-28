@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   hasDetails,
+  isUnclickable,
   objectHeightClass,
   objectTemplateClass,
 } from '~/lib/viewer/choiceView';
@@ -33,5 +34,13 @@ describe('choice layout', () => {
     expect(hasDetails({ text: '', addons: [] } as any)).toBe(false);
     expect(hasDetails({ text: 'x', addons: [] } as any)).toBe(true);
     expect(hasDetails({ text: '', addons: [{}] } as any)).toBe(true);
+  });
+});
+
+describe('unclickable choices', () => {
+  it('covers non-selectable choices and object buttons', () => {
+    expect(isUnclickable({ isNotSelectable: true } as any)).toBe(true);
+    expect(isUnclickable({ isButtonObject: true } as any)).toBe(true);
+    expect(isUnclickable({} as any)).toBe(false);
   });
 });

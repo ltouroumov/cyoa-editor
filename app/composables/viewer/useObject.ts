@@ -7,6 +7,7 @@ import {
   useViewerProjectStore,
 } from '~/composables/viewer/useViewerProjectStore';
 import type { ProjectObj, ProjectRow } from '~/lib/types/v1';
+import { isUnclickable } from '~/lib/viewer/choiceView';
 import { buildConditions } from '~/lib/viewer/conditions';
 export function useObject({
   obj,
@@ -31,7 +32,7 @@ export function useObject({
   const canToggle = computed<boolean>(() => {
     return (
       isEnabled.value &&
-      !obj.value.isNotSelectable &&
+      !isUnclickable(obj.value) &&
       !row?.value.isInfoRow &&
       (options.canToggle?.value ?? true)
     );

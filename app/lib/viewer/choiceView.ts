@@ -12,6 +12,10 @@ type HeightOptions = {
   showObjectOverflow?: boolean;
 };
 
+/** Object buttons are only ever unclickable, as in the legacy viewer. */
+export const isUnclickable = (obj: ProjectObj): boolean =>
+  obj.isNotSelectable || obj.isButtonObject === true;
+
 /** The class limiting the height of a choice, if it is limited. */
 export function objectHeightClass(
   obj: ProjectObj,

@@ -9,6 +9,7 @@ import {
   drawCount,
   rollRange,
 } from '~/lib/viewer/buttons/rules';
+import { isUnclickable } from '~/lib/viewer/choiceView';
 import { buildConditions } from '~/lib/viewer/conditions';
 import { computePointTotals } from '~/lib/viewer/points/totals';
 import {
@@ -35,7 +36,7 @@ function drawable(
 
   return (obj) =>
     !row.isInfoRow &&
-    !obj.isNotSelectable &&
+    !isUnclickable(obj) &&
     !R.has(obj.id, state.selected) &&
     !drawn.has(obj.id) &&
     (!row.isWeightedRandom || choiceWeight(obj) > 0) &&

@@ -88,6 +88,7 @@ export type ProjectObj = {
 
   isSelectableMultiple: boolean;
   isNotSelectable: boolean;
+  isButtonObject?: boolean;
   isVisible: boolean;
   isImageUpload: boolean;
   numMultipleTimesMinus: number | string;

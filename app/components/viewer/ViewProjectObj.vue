@@ -11,7 +11,7 @@
       :class="{
         selected: isSelected && !isInBackpack,
         disabled: !isEnabled,
-        notSelectable: obj.isNotSelectable || row.isInfoRow,
+        notSelectable: isUnclickable(obj) || row.isInfoRow,
         canToggle: canToggle,
         hideDisabledAddons: $props.display?.hideDisabledAddons,
         hasPrivateStyling: obj.isPrivateStyling,
@@ -124,6 +124,7 @@ import { useViewerStore } from '~/composables/viewer/useViewerStore';
 import type { ProjectObj, ProjectRow } from '~/lib/types/v1';
 import {
   hasDetails,
+  isUnclickable,
   objectHeightClass,
   objectTemplateClass,
 } from '~/lib/viewer/choiceView';
