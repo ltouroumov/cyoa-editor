@@ -9,7 +9,11 @@ import type {
   ProjectObj,
 } from '~/lib/types/v1';
 import type { PackRow, PackRowChoice } from '~/lib/types/viewer/backpack';
-import type { ButtonState, Selections } from '~/lib/types/viewer/selection';
+import type {
+  ButtonState,
+  Pictures,
+  Selections,
+} from '~/lib/types/viewer/selection';
 import { emptyButtonState } from '~/lib/viewer/buttons/rules';
 import { buildConditions } from '~/lib/viewer/conditions';
 import { stripHtml } from '~/lib/viewer/text';
@@ -124,11 +128,17 @@ export const formatLegacyExportCode = (
   selected: Selections,
   getObject: (id: string) => ProjectObj,
   variables: string[] = [],
+  pictures: Pictures = {},
 ): string => {
   const choices = R.pipe(
     R.map(([id, amt]) => {
       const object = getObject(id);
-      return amt > 1 || object.isSelectableMultiple ? `${id}/ON#${amt}` : id;
+      if (amt > 1 || object.isSelectableMultiple) return `${id}/ON#${amt}`;
+      // The legacy viewer crashes on a bare id of an upload choice. Commas
+      // separate entries, so a picture spells its own as `/CHAR#`.
+      return object.isImageUpload
+        ? `${id}/IMG#${(pictures[id] ?? '').replaceAll(',', '/CHAR#')}`
+        : id;
     }),
   )(R.toPairs(selected));
 
@@ -140,6 +150,7 @@ export const formatExportCode = (
   selected: Selections,
   buildNotes: Record<string, ProjectNote>,
   buttons: ButtonState = emptyButtonState(),
+  pictures: Pictures = {},
 ): string => {
   // TODO: Include build notes
   let result = R.pipe(
@@ -158,6 +169,7 @@ export const formatExportCode = (
   const sections = [
     ['variables', buttons.variables],
     ['points', buttons.amounts],
+    ['images', pictures],
   ] as const;
   for (const [key, value] of sections) {
     if (R.isEmpty(value)) continue;

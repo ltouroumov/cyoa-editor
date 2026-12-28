@@ -1,0 +1,65 @@
+import { describe, expect, it, vi } from 'vitest';
+
+import type { ProjectObj } from '~/lib/types/v1';
+import { formatExportCode, formatLegacyExportCode } from '~/lib/viewer/export';
+import { parseImportCode } from '~/lib/viewer/importCode';
+
+vi.spyOn(console, 'log').mockImplementation(() => {});
+vi.spyOn(console, 'error').mockImplementation(() => {});
+
+const objects: Record<string, object> = {
+  a: {},
+  u: { isImageUpload: true },
+  v: { isImageUpload: true },
+  um: { isImageUpload: true, isSelectableMultiple: true },
+};
+const getObject = (id: string) => objects[id] as ProjectObj;
+
+const F = 'data:image/png;base64,iVBOR+/w==';
+const L = 'https://x/a,b,c.png';
+
+describe('build codes with pictures', () => {
+  it('writes upload choices the way the legacy viewer reads them', () => {
+    expect(
+      formatLegacyExportCode({ a: 1, u: 1, v: 1, um: 2 }, getObject, [], {
+        u: F,
+        um: F,
+      }),
+    ).toBe('a,u/IMG#data:image/png;base64/CHAR#iVBOR+/w==,v/IMG#,um/ON#2');
+  });
+
+  it('leaves a picture on an unselected choice out of a legacy code', () =>
+    expect(formatLegacyExportCode({ a: 1 }, getObject, [], { u: L })).toBe(
+      'a',
+    ));
+
+  it('round-trips a legacy code, commas in a link included', () => {
+    const code = formatLegacyExportCode({ a: 1, u: 1, v: 1 }, getObject, [], {
+      u: L,
+    });
+    expect(parseImportCode(code)).toMatchObject({
+      selections: { a: 1, u: 1, v: 1 },
+      pictures: { u: L },
+    });
+  });
+
+  it('round-trips the new format, unselected pictures and a picture-only code included', () => {
+    expect(
+      parseImportCode(formatExportCode({ a: 1 }, {}, undefined, { u: F })),
+    ).toMatchObject({ selections: { a: 1 }, pictures: { u: F } });
+    expect(
+      parseImportCode(formatExportCode({}, {}, undefined, { u: L })),
+    ).toMatchObject({ selections: {}, pictures: { u: L } });
+  });
+
+  it('ignores unsafe and damaged pictures', () => {
+    expect(parseImportCode('a,u/IMG#javascript:alert(1)')).toMatchObject({
+      selections: { a: 1, u: 1 },
+      pictures: {},
+    });
+    expect(parseImportCode('a;images=%%%')).toMatchObject({
+      selections: { a: 1 },
+      pictures: {},
+    });
+  });
+});

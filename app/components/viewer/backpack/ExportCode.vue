@@ -12,6 +12,10 @@
       />
       <label for="useNewStyleCodesSwitch"> Use new style of build codes </label>
     </div>
+    <div v-if="hasFilePictures" class="flex flex-row gap-1">
+      <ToggleSwitch v-model="includeFiles" input-id="includePicturesSwitch" />
+      <label for="includePicturesSwitch"> Include uploaded pictures </label>
+    </div>
     <Button
       variant="outlined"
       class="export-code-btn"
@@ -29,11 +33,15 @@ import { computed, ref } from 'vue';
 
 import { useBackpackExport } from '~/composables/viewer/useBackpackExport';
 
-const { createExportCode } = useBackpackExport();
+const { createExportCode, hasFilePictures } = useBackpackExport();
 
 const exportNewCodeStyle = ref<boolean>(true);
+const includeFiles = ref<boolean>(false);
 const exportCode = computed<string>(() =>
-  createExportCode({ legacy: !exportNewCodeStyle.value }),
+  createExportCode({
+    legacy: !exportNewCodeStyle.value,
+    includeFiles: includeFiles.value,
+  }),
 );
 
 const isCodeCopied = ref(false);

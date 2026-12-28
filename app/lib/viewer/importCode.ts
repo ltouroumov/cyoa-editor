@@ -2,7 +2,11 @@ import { Base64 } from 'js-base64';
 import * as R from 'ramda';
 
 import type { ProjectNote } from '~/lib/types/v1';
-import type { Selections } from '~/lib/types/viewer/selection';
+import type { Pictures, Selections } from '~/lib/types/viewer/selection';
+import { readPictures } from '~/lib/viewer/pictures/values';
+
+// A picture entry of a legacy code: the choice id, then the picture.
+const PICTURE_RX = /^([^/;,]+)\/IMG#(.*)$/;
 
 const LEGACY_RX =
   /^(?:[a-zA-Z0-9-_!@&.]+(?:\/ON#\d+)?)(?:,[a-zA-Z0-9-_!@&.]+(?:\/ON#\d+)?)*$/;
@@ -11,6 +15,7 @@ export type ImportResult = {
   selections: Selections;
   variables: string[];
   amounts: Record<string, number>;
+  pictures: Pictures;
   notes?: Record<string, ProjectNote>;
 };
 
@@ -54,16 +59,28 @@ export function parseImportCode(
   let notes: Record<string, ProjectNote> | undefined;
   let variables: string[] = [];
   let amounts: Record<string, number> = {};
+  let pictures: Pictures = {};
 
   // Variable ids may hold spaces, so they are taken out of a legacy list before
   // the rest is checked against the legacy shape.
   const parts = R.split(',', _code);
   const listed = parts.filter((part) => knownVariables.includes(part));
-  const choices = parts.filter((part) => !knownVariables.includes(part));
+  const others = parts.filter((part) => !knownVariables.includes(part));
+  // Picture entries do not fit the legacy shape either.
+  const uploads = others.flatMap((part) => {
+    const match = PICTURE_RX.exec(part);
+    return match ? [{ id: match[1], picture: match[2] }] : [];
+  });
+  const choices = others.filter((part) => !PICTURE_RX.test(part));
 
   if (choices.length === 0 || LEGACY_RX.test(choices.join(','))) {
     console.log(`Legacy Import Mode`);
     variables = listed;
+    uploads.forEach(({ id, picture }) => {
+      selections[id] = 1;
+      pictures[id] = picture.replaceAll('/CHAR#', ',');
+    });
+    pictures = readPictures(pictures);
     choices.forEach((part) => {
       const sepIdx = part.indexOf('/ON#');
       if (sepIdx === -1) {
@@ -83,6 +100,10 @@ export function parseImportCode(
       }
       if (part.startsWith('variables=')) {
         variables = readVariables(readSection('variables', part.substring(10)));
+        return;
+      }
+      if (part.startsWith('images=')) {
+        pictures = readPictures(readSection('images', part.substring(7)));
         return;
       }
       if (part.startsWith('points=')) {
@@ -107,6 +128,7 @@ export function parseImportCode(
     selections: R.omit(stray, selections),
     variables: R.uniq([...variables, ...stray]),
     amounts,
+    pictures,
     notes,
   };
 }
