@@ -19,6 +19,15 @@
     <div v-if="error" class="text-red-400" role="alert">
       The export failed: {{ error }}
     </div>
+    <Button
+      v-if="failedImages > 0 || error"
+      class="self-end"
+      severity="secondary"
+      variant="outlined"
+      @click="$emit('dismiss')"
+    >
+      Dismiss
+    </Button>
   </div>
 </template>
 
@@ -29,6 +38,6 @@ defineProps<{
   error: string | null;
 }>();
 defineEmits<{
-  (e: 'cancel'): void;
+  (e: 'cancel' | 'dismiss'): void;
 }>();
 </script>

@@ -18,6 +18,7 @@
         <BackpackActions
           class="col-start-1 row-start-1 self-start justify-self-start"
           :is-exporting="isExporting"
+          @mousedown.self="isBackpackVisible = false"
           @image="exportToImage()"
           @html="downloadHtml()"
           @markdown="downloadMarkdown()"
@@ -26,11 +27,12 @@
           class="relative flex flex-col min-h-0 overflow-hidden rounded-xl bg-surface-900 col-start-1 col-span-3 row-start-2 md:col-start-2 md:col-span-1 md:row-start-1"
         >
           <BackpackExportStatus
-            class="absolute top-2 inset-x-2 z-10"
+            class="absolute top-2 left-2 z-10 max-w-[calc(100%-1rem)]"
             :progress="progress"
             :failed-images="failedImages"
             :error="exportError"
             @cancel="cancel()"
+            @dismiss="clearExportMessages()"
           />
           <div class="flex-1 min-h-0 overflow-y-auto overflow-x-hidden">
             <BackpackView
@@ -46,6 +48,7 @@
         <Button
           class="col-start-3 row-start-1 self-start"
           aria-label="Close"
+          autofocus
           icon="iconify carbon--close size-5"
           severity="secondary"
           :rounded="true"
@@ -105,8 +108,15 @@ const downloadHtml = async () => {
   }
 };
 
+const clearExportMessages = () => {
+  failedImages.value = 0;
+  exportError.value = null;
+};
+
 watch(isBackpackVisible, (visible) => {
-  if (!visible) cancel();
+  if (visible) return;
+  cancel();
+  clearExportMessages();
 });
 
 const display = computed(() => {
