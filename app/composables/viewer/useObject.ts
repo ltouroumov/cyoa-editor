@@ -9,6 +9,7 @@ import {
 import type { ProjectObj, ProjectRow } from '~/lib/types/v1';
 import { isUnclickable } from '~/lib/viewer/choiceView';
 import { buildConditions } from '~/lib/viewer/conditions';
+import { nextAmount } from '~/lib/viewer/selection/select';
 export function useObject({
   obj,
   row,
@@ -70,6 +71,19 @@ export function useObject({
       : obj.value.numMultipleTimesPluss,
   );
 
+  // The count one more or one less pick would give
+  const amountAfter = (by: number): number =>
+    nextAmount(
+      store.lookup,
+      { selected: selected.value, ...store.buttons },
+      obj.value,
+      by,
+    );
+  const canIncrement = computed(() => amountAfter(1) > selectedAmount.value);
+  const canDecrement = computed(
+    () => selectedAmount.value > 0 && amountAfter(-1) < selectedAmount.value,
+  );
+
   const toggle = () => {
     if (canToggle.value && !obj.value.isSelectableMultiple) {
       store.setSelected(obj.value.id, !isSelected.value);
@@ -94,6 +108,8 @@ export function useObject({
     selectedAmount,
     minSelectedAmount,
     maxSelectedAmount,
+    canIncrement,
+    canDecrement,
     toggle,
     increment,
     decrement,

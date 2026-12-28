@@ -94,6 +94,7 @@ export type ProjectObj = {
   numMultipleTimesMinus: number | string;
   numMultipleTimesPluss: number | string;
   multipleUseVariable: number;
+  isMultipleUseVariable?: boolean;
   multipleScoreId: string;
 
   addToAllowChoice: boolean;

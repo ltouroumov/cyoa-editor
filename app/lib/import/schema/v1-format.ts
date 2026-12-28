@@ -389,6 +389,7 @@ const ProjectObjSchema = z.toZod<ProjectObj>()(
     numMultipleTimesMinus: z.union([z.number(), z.string()]),
     numMultipleTimesPluss: z.union([z.number(), z.string()]),
     multipleUseVariable: z.number(),
+    isMultipleUseVariable: z.boolean().optional(),
     multipleScoreId: z.string(),
     addToAllowChoice: z.boolean(),
     numbAddToAllowChoice: z.number(),

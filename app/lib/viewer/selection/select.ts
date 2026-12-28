@@ -10,6 +10,7 @@ import type {
 import { emptyButtonState } from '~/lib/viewer/buttons/rules';
 import { buildConditions } from '~/lib/viewer/conditions';
 import { violatesBelowZero } from '~/lib/viewer/points/belowZero';
+import { counterPointType } from '~/lib/viewer/points/counter';
 import { computePointTotals } from '~/lib/viewer/points/totals';
 import { resolveDeactivateTargets } from '~/lib/viewer/selection/deactivate';
 import { resolveRowDeselectIds } from '~/lib/viewer/selection/rowDeselect';
@@ -190,9 +191,51 @@ export const decrementAmount = (
   by: number,
 ): number => Math.max(current - by, asNumber(obj.numMultipleTimesMinus));
 
+/** A choice's pick count after adding `by`, which is negative to remove. */
+export function nextAmount(
+  lookup: ProjectLookup,
+  state: BuildState,
+  obj: ProjectObj,
+  by: number,
+): number {
+  const current = state.selected[obj.id] ?? 0;
+  const pointTypeId = counterPointType(lookup, obj);
+  if (pointTypeId === null) {
+    return by > 0
+      ? incrementAmount(obj, current, by)
+      : decrementAmount(obj, current, -by);
+  }
+
+  // The limits of a counted choice apply to its point type, which other
+  // choices may share
+  const total = computePointTotals(lookup, state.selected, state)[pointTypeId];
+  const room =
+    by > 0
+      ? asNumber(obj.numMultipleTimesPluss) - total
+      : total - asNumber(obj.numMultipleTimesMinus);
+  return current + Math.sign(by) * Math.max(Math.min(Math.abs(by), room), 0);
+}
+
+/** Whether there is no room left to pick a counted choice. */
+function counterIsFull(
+  lookup: ProjectLookup,
+  selected: Selections,
+  buttons: ButtonState,
+  obj: ProjectObj,
+): boolean {
+  const pointTypeId = counterPointType(lookup, obj);
+  return (
+    pointTypeId !== null &&
+    computePointTotals(lookup, R.omit([obj.id], selected), buttons)[
+      pointTypeId
+    ] >= asNumber(obj.numMultipleTimesPluss)
+  );
+}
+
 /**
  * The build that results from selecting or deselecting choices, or `null` when
- * the change is blocked by a point type that must not go below zero.
+ * the change is blocked by a point type that must not go below zero, or by a
+ * counter that is full.
  */
 export function applySelection(
   lookup: ProjectLookup,
@@ -267,6 +310,14 @@ export function applySelection(
       lookup.pointTypes,
       computePointTotals(lookup, newSelected, buttons),
     )
+  ) {
+    return null;
+  }
+
+  if (
+    typeof target === 'string' &&
+    addedIds.includes(target) &&
+    counterIsFull(lookup, newSelected, buttons, lookup.getObject(target))
   ) {
     return null;
   }

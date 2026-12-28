@@ -5,7 +5,7 @@
         <div
           v-if="canToggle"
           class="btn-decrement"
-          :class="{ 'opacity-40': selectedAmount <= minSelectedAmount }"
+          :class="{ 'opacity-40': !canDecrement }"
           @click="decrement"
         >
           <i class="pi pi-minus" />
@@ -35,7 +35,7 @@
         <div
           v-if="canToggle"
           class="btn-increment"
-          :class="{ 'opacity-40': selectedAmount >= maxSelectedAmount }"
+          :class="{ 'opacity-40': !canIncrement }"
           @click="increment"
         >
           <i class="pi pi-plus" />
@@ -72,6 +72,8 @@ const {
   selectedAmount,
   minSelectedAmount,
   maxSelectedAmount,
+  canIncrement,
+  canDecrement,
   increment,
   decrement,
 } = useObject({
