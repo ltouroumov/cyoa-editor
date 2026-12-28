@@ -7,6 +7,9 @@ import type {
 
 export type Selections = Record<string, number>;
 
+/** Player pictures: choice id to a link or data URL. */
+export type Pictures = Record<string, string>;
+
 export type IndexMapT = Record<
   string,
   { index: number; objects: Record<string, number> }
