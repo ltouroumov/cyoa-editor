@@ -75,6 +75,9 @@ builds, and share it.
   multiple-selection choice goes to 1). If selection is refused (info row, not
   selectable, not enough points, limits), the picture is kept and the choice
   stays unselected.
+- Adding a picture never takes anything away: if selecting would deselect
+  another choice (full row, `deactivateOtherChoice`, a requirement that stops
+  holding), the choice stays unselected. A click on the card still does it.
 - A choice that clears the rest of the build when selected
   (`cleanACtivatedOnSelect`) is not selected by adding a picture; only a click on
   the card does that. Clearing done this way is not a reset: pictures are kept.
