@@ -18,15 +18,27 @@
 import { isNotEmpty } from 'ramda';
 
 import BackpackView from '~/components/viewer/backpack/BackpackView.vue';
+import NotesView from '~/components/viewer/notes/NotesView.vue';
+import {
+  type ImageSourceFn,
+  ImageSourceKey,
+} from '~/composables/viewer/backpackImageSource';
 import { useBuildNotes } from '~/composables/viewer/useBuildNotes';
 import {
   useSettingRefs,
   useSettingStore,
 } from '~/composables/viewer/useSettingStore';
 
+const $props = defineProps<{ imageSource: ImageSourceFn }>();
+provide(ImageSourceKey, $props.imageSource);
+
 const { buildNotes } = useBuildNotes();
 const { resolveDisplaySettings } = useSettingStore();
-const { hideTextInBackpack, hideImagesInBackpack } = useSettingRefs();
+const {
+  hideTextInBackpack,
+  hideImagesInBackpack,
+  showDisabledAddonsInBackpack,
+} = useSettingRefs();
 
 const display = computed(() => {
   const hideImages = hideImagesInBackpack.value;
@@ -36,7 +48,7 @@ const display = computed(() => {
     hideObjectText: hideText,
     hideObjectRequirementMore: true,
     hideObjectRequirementStatus: true,
-    hideDisabledAddons: true,
+    hideDisabledAddons: !showDisabledAddonsInBackpack.value,
     hideAddonText: hideText,
   });
 });

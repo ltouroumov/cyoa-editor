@@ -61,7 +61,7 @@
               :text="obj.text"
             />
             <div v-if="objShowAddons" class="obj-addons">
-              <LazyViewAddon
+              <ViewAddon
                 v-for="(addon, idx) in obj.addons"
                 :key="idx"
                 :index="idx"
@@ -114,6 +114,7 @@ import StyleObj from './style/StyleObj.vue';
 import PictureButton from '~/components/viewer/PictureButton.vue';
 import ProjectObjMulti from '~/components/viewer/ProjectObjMulti.vue';
 import RichText from '~/components/viewer/utils/RichText.vue';
+import ViewAddon from '~/components/viewer/ViewAddon.vue';
 import ViewScores from '~/components/viewer/ViewScores.vue';
 import { useObject } from '~/composables/viewer/useObject';
 import {
@@ -133,8 +134,6 @@ import { resolveReqFilterVisible } from '~/lib/viewer/layout/reqFilterVisible';
 import { getSizeClasses } from '~/lib/viewer/layout/sizes';
 import { displayedImage } from '~/lib/viewer/pictures/values';
 import { ViewContext } from '~/lib/viewer/viewContext';
-
-const LazyViewAddon = defineAsyncComponent(() => import('./ViewAddon.vue'));
 
 const $props = defineProps<{
   row: ProjectRow;

@@ -3077,13 +3077,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/canvas-size@npm:1.2.2":
-  version: 1.2.2
-  resolution: "@types/canvas-size@npm:1.2.2"
-  checksum: 10/d0e43a312677f7bd85530cc7d884119b0d55a1aaa60225c422e1df35f1bf88f0448c91d851161a53a74aa456e36d9cf1932e85cfe7dc6ee51a8e4ee33473aeb5
-  languageName: node
-  linkType: hard
-
 "@types/chai@npm:^5.2.2":
   version: 5.2.3
   resolution: "@types/chai@npm:5.2.3"
@@ -4142,6 +4135,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@zumer/snapdom@npm:3.11.1":
+  version: 3.11.1
+  resolution: "@zumer/snapdom@npm:3.11.1"
+  checksum: 10/5a2281493631d60c8fa912a82260b930210fbe05ab91bb3938dfaa7243d9ccfa1dea94756642ab2b02bca793a5998ae737eb291bc3a90bc61678fa6ffb318420
+  languageName: node
+  linkType: hard
+
 "abbrev@npm:^3.0.0":
   version: 3.0.1
   resolution: "abbrev@npm:3.0.1"
@@ -4638,13 +4638,6 @@ __metadata:
   version: 1.0.30001835
   resolution: "caniuse-lite@npm:1.0.30001835"
   checksum: 10/ed977261c5fb5b214544656f2eed853858912b3cbbe34bae65e39ea451f9e87593a4de8b2ae146331de80e04f385e08ad8b0bc306872b766b93e978b23de8d83
-  languageName: node
-  linkType: hard
-
-"canvas-size@npm:2.0.0":
-  version: 2.0.0
-  resolution: "canvas-size@npm:2.0.0"
-  checksum: 10/9062b02cca85091a4e1e68603e06acfe2076c4a0ec0f9b95faea9f8650586da73fc4d1663a55f442919d18f64a21ceb49712f500d91a0601cd9ed138bc8ee1dd
   languageName: node
   linkType: hard
 
@@ -5174,28 +5167,6 @@ __metadata:
     domhandler: "npm:^5.0.2"
     entities: "npm:^4.2.0"
   checksum: 10/e3bf9027a64450bca0a72297ecdc1e3abb7a2912268a9f3f5d33a2e29c1e2c3502c6e9f860fc6625940bfe0cfb57a44953262b9e94df76872fdfb8151097eeb3
-  languageName: node
-  linkType: hard
-
-"dom-to-svg@npm:0.12.2":
-  version: 0.12.2
-  resolution: "dom-to-svg@npm:0.12.2"
-  dependencies:
-    gradient-parser: "npm:^1.0.2"
-    postcss: "npm:^8.2.9"
-    postcss-value-parser: "npm:^4.1.0"
-  checksum: 10/eb0e2a19cc6e164c64322551846f9ac38576c4cfde3f32f526160f81a1f27d6adffda38ec19a03d00479adf1c5c680419245cff29204ec10606abd7a1ea8594c
-  languageName: node
-  linkType: hard
-
-"dom-to-svg@patch:dom-to-svg@npm:0.12.2#./.yarn/patches/dom-to-svg-npm-0.12.2-dfe442df49.patch::locator=icc-neo%40workspace%3A.":
-  version: 0.12.2
-  resolution: "dom-to-svg@patch:dom-to-svg@npm%3A0.12.2#./.yarn/patches/dom-to-svg-npm-0.12.2-dfe442df49.patch::version=0.12.2&hash=f1f7fe&locator=icc-neo%40workspace%3A."
-  dependencies:
-    gradient-parser: "npm:^1.0.2"
-    postcss: "npm:^8.2.9"
-    postcss-value-parser: "npm:^4.1.0"
-  checksum: 10/db1a0ff19f92773ba4ce3f9679467586ff8a3f3a2280246f306cfb717b18e162025d58e5712fb1353b7072cc7ec93396c974483c08113c5aec069638195bcc12
   languageName: node
   linkType: hard
 
@@ -6069,7 +6040,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"fflate@npm:^0.8.3":
+"fflate@npm:0.8.4, fflate@npm:^0.8.3":
   version: 0.8.4
   resolution: "fflate@npm:0.8.4"
   checksum: 10/b7a25a73496394f13675d5f1012d28beb5032e4bbf1dd9728b2de21edbae68e70a32d9b6243c363234e3a21cabee13346d8213ec45caa0cc06b2d5a21074f71e
@@ -6334,13 +6305,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"gradient-parser@npm:^1.0.2":
-  version: 1.2.0
-  resolution: "gradient-parser@npm:1.2.0"
-  checksum: 10/5b5fde8019e5a2ca31e4609457af36ecc6453e4880a912bd9c8d97932b12d266f0b47fd2c003ae558b64b762dae9dea1cd08616996ec4406e37aa2678ec29d14
-  languageName: node
-  linkType: hard
-
 "gzip-size@npm:^7.0.0":
   version: 7.0.0
   resolution: "gzip-size@npm:7.0.0"
@@ -6515,7 +6479,6 @@ __metadata:
     "@primevue/themes": "npm:4.5.4"
     "@tailwindcss/postcss": "npm:^4.3.5"
     "@tailwindcss/vite": "npm:4.3.5"
-    "@types/canvas-size": "npm:1.2.2"
     "@types/node": "npm:26.6.12"
     "@types/ramda": "npm:0.32.0"
     "@vite-pwa/nuxt": "npm:2.0.5"
@@ -6523,19 +6486,19 @@ __metadata:
     "@vueuse/core": "npm:15.1.0"
     "@vueuse/nuxt": "npm:15.1.0"
     "@vueuse/rxjs": "npm:15.1.0"
+    "@zumer/snapdom": "npm:3.11.1"
     autoprefixer: "npm:10.7.1"
     bootstrap: "npm:5.3.9"
     browserslist: "npm:4.30.0"
-    canvas-size: "npm:2.0.0"
     date-fns: "npm:4.4.0"
     dexie: "npm:4.4.7"
-    dom-to-svg: "patch:dom-to-svg@npm:0.12.2#./.yarn/patches/dom-to-svg-npm-0.12.2-dfe442df49.patch"
     eslint: "npm:10.17.0"
     eslint-config-prettier: "npm:10.2.0"
     eslint-plugin-import-x: "npm:4.20.4"
     eslint-plugin-prettier: "npm:5.5.7"
     eslint-plugin-unused-imports: "npm:4.4.1"
     eslint-plugin-vue: "npm:10.14.0"
+    fflate: "npm:0.8.4"
     js-base64: "npm:3.9.11"
     nanoid: "npm:6.0.2"
     nuxt: "npm:^4.7.1"
@@ -8201,14 +8164,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"postcss-value-parser@npm:^4.1.0, postcss-value-parser@npm:^4.2.0":
+"postcss-value-parser@npm:^4.2.0":
   version: 4.2.0
   resolution: "postcss-value-parser@npm:4.2.0"
   checksum: 10/e4e4486f33b3163a606a6ed94f9c196ab49a37a7a7163abfcd469e5f113210120d70b8dd5e33d64636f41ad52316a3725655421eb9a1094f1bcab1db2f555c62
   languageName: node
   linkType: hard
 
-"postcss@npm:8.5.35, postcss@npm:^8.2.9, postcss@npm:^8.5.25, postcss@npm:^8.5.32, postcss@npm:^8.5.34, postcss@npm:^8.5.35":
+"postcss@npm:8.5.35, postcss@npm:^8.5.25, postcss@npm:^8.5.32, postcss@npm:^8.5.34, postcss@npm:^8.5.35":
   version: 8.5.35
   resolution: "postcss@npm:8.5.35"
   dependencies:

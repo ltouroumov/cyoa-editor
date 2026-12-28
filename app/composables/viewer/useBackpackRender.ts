@@ -1,50 +1,49 @@
-import { h, render } from 'vue';
-
-import BackpackExportWrapper from '~/components/viewer/backpack/BackpackExportWrapper.vue';
-import { downloadUrl } from '~/lib/shared/download';
-import {
-  copyStyles,
-  elementToSvgBlob,
-  loadFrame,
-  openWindow,
-  svgToPngUrl,
-} from '~/lib/viewer/render';
+import type { ImageSourceFn } from '~/composables/viewer/backpackImageSource';
+import { useBackpackStage } from '~/composables/viewer/useBackpackStage';
+import { useImageCache } from '~/composables/viewer/useImageCache';
+import { useSettingRefs } from '~/composables/viewer/useSettingStore';
+import { useViewerProjectRefs } from '~/composables/viewer/useViewerProjectStore';
+import { downloadBlob } from '~/lib/shared/download';
+import { exportFileName } from '~/lib/viewer/backpackExport/fileNames';
+import { htmlImageSource } from '~/lib/viewer/backpackExport/sources';
+import { imageToDataUrl } from '~/lib/viewer/cache/images';
+import { toStandaloneHtml } from '~/lib/viewer/standaloneHtml';
 
 export function useBackpackRender() {
-  const config = useRuntimeConfig();
-  const exportPage = `${config.app.baseURL}export.html`;
+  const { createStage } = useBackpackStage();
+  const { resolveImage } = useImageCache();
+  const { project, isLocal, isOriginLocal } = useViewerProjectRefs();
+  const { hideRemoteImages } = useSettingRefs();
 
-  const renderBackpack = (doc: Document): HTMLElement => {
-    copyStyles(window.document, doc);
-    doc.documentElement.classList.add('dark-theme');
+  // The file keeps the project's own image data rather than a cached copy
+  const htmlSource: ImageSourceFn = async (element) => {
+    const source = htmlImageSource(element.image, {
+      isOriginLocal: isOriginLocal.value,
+      hideRemoteImages: hideRemoteImages.value,
+      baseUrl: document.baseURI,
+    });
+    if (source.kind === 'src') return source.src;
+    if (source.kind === 'omit') return null;
 
-    const vNode = h(BackpackExportWrapper, {});
-    render(vNode, doc.body);
-    return doc.getElementById('backpack')!;
-  };
-
-  const exportToImage = async () => {
-    // Render the backpack inside a hidden iframe
-    const frame = await loadFrame(exportPage);
-    const node = renderBackpack(frame.contentDocument!);
-    // Wait for the renderer to catch up
-    await nextTick();
-
-    // Render the frame body into an image using SVG and canvas
-    const imgURL = await svgToPngUrl(await elementToSvgBlob(node));
-
-    // Ensure the URL is valid before trying to download it
-    if (imgURL.startsWith('data:image/png')) {
-      downloadUrl(imgURL, `backpack-${new Date().toLocaleString()}.png`);
-    }
-
-    frame.remove();
+    const projectId = project.value?.projectId;
+    if (!isLocal.value || !projectId) return null;
+    const cached = await resolveImage(projectId, element.image);
+    return cached ? imageToDataUrl(cached) : null;
   };
 
   const exportToHtml = async () => {
-    const win = await openWindow(exportPage);
-    renderBackpack(win.document);
+    const stage = await createStage(htmlSource);
+    try {
+      await stage.settle();
+      const html = toStandaloneHtml(stage.doc, document.baseURI);
+      downloadBlob(
+        new Blob([html], { type: 'text/html;charset=utf-8' }),
+        exportFileName('html', new Date()),
+      );
+    } finally {
+      stage.dispose();
+    }
   };
 
-  return { exportToHtml, exportToImage };
+  return { exportToHtml };
 }

@@ -45,6 +45,7 @@ import * as R from 'ramda';
 import { isNotNil } from 'ramda';
 import { computed } from 'vue';
 
+import { ImageSourceKey } from '~/composables/viewer/backpackImageSource';
 import { useImageCache } from '~/composables/viewer/useImageCache';
 import { usePoints } from '~/composables/viewer/usePoints';
 import { useViewerProjectRefs } from '~/composables/viewer/useViewerProjectStore';
@@ -66,11 +67,13 @@ const displayValue = computed<string>(() =>
 const labelColor = computed(() => scoreColor(rawValue.value, pointType.value));
 
 const { loadImageSrc } = useImageCache();
+// So that an export waits for the icon, and addresses it its own way
+const imageSource = inject(ImageSourceKey, loadImageSrc);
 const iconSrc = ref<string | null>(null);
 watch(
   () => (pointType.value?.iconIsOn ? pointType.value.image : undefined),
   async (image) => {
-    iconSrc.value = image ? await loadImageSrc({ image } as HasImage) : null;
+    iconSrc.value = image ? await imageSource({ image } as HasImage) : null;
   },
   { immediate: true },
 );
