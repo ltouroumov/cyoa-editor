@@ -24,5 +24,7 @@ export type SavedBuildData = {
   project: SavedBuildProject;
   groups: SavedBuildGroup[];
   selected?: Selections;
+  variables?: string[];
+  amounts?: Record<string, number>;
   notes?: Record<string, ProjectNote>;
 };

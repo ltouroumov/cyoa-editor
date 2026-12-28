@@ -11,7 +11,7 @@
         </button>
       </div>
       <div v-if="build.selected" class="choices">
-        {{ buildCode(build.selected) }}
+        {{ buildCode(build) }}
       </div>
     </template>
     <template v-else>
@@ -82,19 +82,16 @@
 <script setup lang="ts">
 import { useConfirm } from 'primevue/useconfirm';
 import { useToast } from 'primevue/usetoast';
-import * as R from 'ramda';
-import { isNotEmpty } from 'ramda';
 
 import BuildChoices from '~/components/viewer/library/BuildChoices.vue';
 import { useBuildLibrary } from '~/composables/viewer/useBuildLibrary';
 import { useViewerProjectRefs } from '~/composables/viewer/useViewerProjectStore';
 import type { SavedBuildData } from '~/lib/shared/tables/viewer_builds';
 import { ProjectMatch } from '~/lib/types/viewer/builds';
-import type { Selections } from '~/lib/types/viewer/selection';
 import { isCodeOnlyBuild, matchBuild } from '~/lib/viewer/builds';
 import { formatExportCode } from '~/lib/viewer/export';
 
-const { selected, project } = useViewerProjectRefs();
+const { hasChoices, project } = useViewerProjectRefs();
 const $confirm = useConfirm();
 const $toast = useToast();
 
@@ -112,7 +109,15 @@ const toggleChoices = () => {
 };
 
 // Saved builds keep their notes apart from the code
-const buildCode = (selected: Selections = {}) => formatExportCode(selected, {});
+const buildCode = ({ selected = {}, variables, amounts }: SavedBuildData) =>
+  formatExportCode(
+    selected,
+    {},
+    {
+      variables: variables ?? [],
+      amounts: amounts ?? {},
+    },
+  );
 
 const isCompatible = computed(() => {
   const _project = project.value;
@@ -122,7 +127,7 @@ const isCompatible = computed(() => {
 const $lib = useBuildLibrary();
 
 const updateBuild = async ($event: any) => {
-  if (R.isEmpty(selected.value)) {
+  if (!hasChoices.value) {
     // $toast.error("No selections are made,\nThere's nothing to save.");
     return;
   }
@@ -184,7 +189,7 @@ const deleteBuild = async ($event: any) => {
 };
 
 const loadBuild = () => {
-  if (isNotEmpty(selected.value)) {
+  if (hasChoices.value) {
     $confirm.require({
       header: 'Load this build?',
       message: 'There are choices already selected.',

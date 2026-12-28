@@ -139,4 +139,53 @@ describe('useBuildLibrary', () => {
       skipped: 0,
     });
   });
+
+  const withButtons = () => {
+    const file = makeProject();
+    file.data.variables = [{ id: 'v1' }];
+    file.data.rows.push({
+      id: 'pb',
+      isButtonRow: true,
+      buttonTypeRadio: 'sumaddon',
+      btnPointAddon: true,
+      pointTypeRandom: 'p',
+      requireds: [],
+      objects: [],
+    } as any);
+    store.store = { status: 'loaded', file, local: false };
+  };
+  const buttons = { variables: ['v1'], amounts: { pb: 4 } };
+
+  it('saves and restores variables and rolled points', async () => {
+    withButtons();
+    store.setButtons(buttons);
+    const library = useBuildLibrary();
+
+    const build = await library.saveBuild('mine');
+    expect(build).toMatchObject(buttons);
+    store.clearChoices();
+    library.loadBuild(build);
+
+    expect([store.variables, store.amounts]).toEqual([['v1'], { pb: 4 }]);
+  });
+
+  it('turns everything off for a build saved without them', () => {
+    withButtons();
+    store.setButtons(buttons);
+
+    useBuildLibrary().loadBuild({ groups: [], selected: { a: 1 } } as any);
+
+    expect([store.variables, store.amounts]).toEqual([[], {}]);
+  });
+
+  it('updates a build whose only content is a variable', async () => {
+    withButtons();
+    store.setButtons({ variables: ['v1'], amounts: {} });
+
+    const updated = await useBuildLibrary().updateBuild({ id: 1 } as any, {
+      $choices: true,
+    });
+
+    expect(updated.variables).toEqual(['v1']);
+  });
 });

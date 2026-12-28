@@ -9,7 +9,8 @@ import type {
   ProjectObj,
 } from '~/lib/types/v1';
 import type { PackRow, PackRowChoice } from '~/lib/types/viewer/backpack';
-import type { Selections } from '~/lib/types/viewer/selection';
+import type { ButtonState, Selections } from '~/lib/types/viewer/selection';
+import { emptyButtonState } from '~/lib/viewer/buttons/rules';
 import { buildConditions } from '~/lib/viewer/conditions';
 import { stripHtml } from '~/lib/viewer/text';
 
@@ -118,19 +119,23 @@ export const formatExportText = (
 export const formatLegacyExportCode = (
   selected: Selections,
   getObject: (id: string) => ProjectObj,
+  variables: string[] = [],
 ): string => {
-  return R.pipe(
+  const choices = R.pipe(
     R.map(([id, amt]) => {
       const object = getObject(id);
       return amt > 1 || object.isSelectableMultiple ? `${id}/ON#${amt}` : id;
     }),
-    R.join(','),
   )(R.toPairs(selected));
+
+  // Legacy codes keep variables in the same list as choices.
+  return [...choices, ...variables].join(',');
 };
 
 export const formatExportCode = (
   selected: Selections,
   buildNotes: Record<string, ProjectNote>,
+  buttons: ButtonState = emptyButtonState(),
 ): string => {
   // TODO: Include build notes
   let result = R.pipe(
@@ -144,6 +149,16 @@ export const formatExportCode = (
     const notesJson = JSON.stringify(buildNotes);
     const notesB64 = Base64.toBase64(notesJson, true);
     result += `;notes=${notesB64}`;
+  }
+
+  const sections = [
+    ['variables', buttons.variables],
+    ['points', buttons.amounts],
+  ] as const;
+  for (const [key, value] of sections) {
+    if (R.isEmpty(value)) continue;
+    const section = `${key}=${Base64.toBase64(JSON.stringify(value), true)}`;
+    result = result ? `${result};${section}` : section;
   }
 
   return result;

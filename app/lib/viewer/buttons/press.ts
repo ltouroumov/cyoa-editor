@@ -2,10 +2,7 @@
 import * as R from 'ramda';
 
 import type { ProjectObj, ProjectRow } from '~/lib/types/v1';
-import type {
-  BuildState,
-  ProjectLookup,
-} from '~/lib/types/viewer/selection';
+import type { BuildState, ProjectLookup } from '~/lib/types/viewer/selection';
 import {
   buttonKind,
   choiceWeight,

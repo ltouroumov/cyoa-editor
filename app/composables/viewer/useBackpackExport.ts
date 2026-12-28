@@ -43,8 +43,8 @@ export function useBackpackExport() {
 
   const createExportCode = (options: ExportCodeOptions) =>
     options.legacy
-      ? formatLegacyExportCode(selected.value, store.getObject)
-      : formatExportCode(selected.value, buildNotes.value);
+      ? formatLegacyExportCode(selected.value, store.getObject, store.variables)
+      : formatExportCode(selected.value, buildNotes.value, store.buttons);
 
   const downloadMarkdown = () => {
     const content = formatExportMarkdown({
