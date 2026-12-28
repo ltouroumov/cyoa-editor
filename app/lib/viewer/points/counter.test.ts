@@ -26,6 +26,17 @@ describe('point-type counters', () => {
     expect(counterPointType(lookup, lookup.getObject('lost'))).toBeNull();
   });
 
+  it('does not count in a point type the choice itself scores on', () => {
+    expect(counterPointType(lookup, lookup.getObject('paid'))).toBeNull();
+    expect(computePointTotals(lookup, { paid: 2 }).p).toBe(0);
+
+    // A balance above the maximum does not stop the pick
+    const rich = { ...empty, selected: {} };
+    expect(applySelection(lookup, rich, 'paid', true)?.selected).toEqual({
+      paid: 1,
+    });
+  });
+
   it('keeps imported counts, even past the limit', () => {
     const next = applySelection(lookup, empty, { x: 2, y: 2 }, true);
     expect(next?.selected).toEqual({ x: 2, y: 2 });

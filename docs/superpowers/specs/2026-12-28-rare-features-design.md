@@ -21,7 +21,9 @@ projects get the behaviour those projects were written for.
 ## Point-type counters
 
 A multiple choice with `isMultipleUseVariable` off and a `multipleScoreId`
-naming a point type counts in that point type.
+naming a point type counts in that point type, unless the choice also has a
+score on it. (Added after review: real projects leave ordinary choices in this
+mode, naming the currency they cost.)
 
 - The point type's total includes the sum of the pick counts of every choice
   that counts in it (plus its usual scores).

@@ -41,6 +41,11 @@ export const makeCounterProject = ({ start = 0, min = '0' } = {}) => {
       counter('y'),
       counter('own', { isMultipleUseVariable: true }),
       counter('lost', { multipleScoreId: 'nope' }),
+      // Names the currency it is paid in, as choices left in this mode do
+      counter('paid', {
+        multipleScoreId: 'p',
+        scores: [{ id: 'p', value: '5', requireds: [] }],
+      }),
       obj('need', {
         requireds: [
           {

@@ -87,7 +87,7 @@ Overall: **viewer 100/102 · editor 21/104**
 - Single-select choice — viewer: [Done] · editor: [Done]
 - Non-selectable choice (`isNotSelectable`) — viewer: [Done] · editor: [Missing]
 - Multi-select choice, point-sum backed (`isSelectableMultiple` + `multipleScoreId`) — viewer: [Done] · editor: [Partial] — V2 `MultiSelectComponent`; backing model differs
-- Multi-select choice, own-counter backed (`isMultipleUseVariable` + `multipleUseVariable`) — viewer: [Done] · editor: [Missing] — with the flag off and `multipleScoreId` set, the point type is the counter: its total is derived from the pick counts and min / max apply to it (`counter.ts`). Unlike legacy, those picks are ordinary selections
+- Multi-select choice, own-counter backed (`isMultipleUseVariable` + `multipleUseVariable`) — viewer: [Done] · editor: [Missing] — with the flag off and `multipleScoreId` set, the point type is the counter (unless the choice also scores on it): its total is derived from the pick counts and min / max apply to it (`counter.ts`). Unlike legacy, those picks are ordinary selections
 - Multi-select min / max (`numMultipleTimesMinus` / `numMultipleTimesPluss`) — viewer: [Done] · editor: [Partial] — `minAmount` / `maxAmount`
 - Per-row choice limit (`allowedChoices`), auto-deselecting oldest over the limit — viewer: [Done] · editor: [Partial] — field on `RowRequirements`; enforcement unverified
 - Choice raises/lowers another row's limit on select (`addToAllowChoice` / `idOfAllowChoice` / `numbAddToAllowChoice`) — viewer: [Done] · editor: [Missing]
