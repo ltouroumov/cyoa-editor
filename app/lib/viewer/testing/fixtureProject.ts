@@ -1,5 +1,12 @@
 /** A small V1 project for tests, covering the choice functions. */
 import type { ProjectFile, ProjectObj, ProjectRow } from '~/lib/types/v1';
+import type { ProjectLookup } from '~/lib/types/viewer/selection';
+import {
+  indexObjects,
+  indexPointTypes,
+  indexRows,
+  mapObjectRows,
+} from '~/lib/viewer/projectIndex';
 
 const obj = (id: string, extra: object = {}) =>
   ({
@@ -77,3 +84,13 @@ export const makeProject = (): ProjectFile =>
       ],
     },
   }) as unknown as ProjectFile;
+
+export const makeLookup = ({ data }: ProjectFile): ProjectLookup => ({
+  rows: data.rows,
+  groups: data.groups,
+  pointTypes: data.pointTypes,
+  getObject: (id) => indexObjects(data.rows)[id],
+  getRow: (id) => indexRows(data.rows)[id],
+  getObjectRow: (id) => mapObjectRows(data.rows)[id],
+  getPointType: (id) => indexPointTypes(data.pointTypes)[id],
+});
