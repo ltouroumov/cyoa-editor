@@ -75,6 +75,9 @@ builds, and share it.
   multiple-selection choice goes to 1). If selection is refused (info row, not
   selectable, not enough points, limits), the picture is kept and the choice
   stays unselected.
+- A choice that clears the rest of the build when selected
+  (`cleanACtivatedOnSelect`) is not selected by adding a picture; only a click on
+  the card does that. Clearing done this way is not a reset: pictures are kept.
 - Deselecting keeps the picture. Removing the picture leaves the selection as
   it is.
 - Resetting the build and switching projects clear all pictures.
@@ -102,7 +105,11 @@ Builds store pictures (files as data URLs) and restore them; backups carry them.
 - Legacy format: an upload choice is written as `id/IMG#<picture>` with every
   comma as `/CHAR#`, and never as a bare `id` (the legacy viewer crashes on a
   bare id of an upload choice). A selected one without a picture to include is
-  `id/IMG#` with nothing after it.
+  `id/IMG#` with nothing after it. A picture on an unselected choice is left
+  out, because this format would select it.
+- Legacy format, multiple-selection upload choice: `id/ON#<n>` only. The legacy
+  viewer never reads a picture for such a choice (no public project has one).
+- New format: `images=` also carries pictures of unselected choices.
 - Links are always included. The export panel offers **Include uploaded
   pictures** (off by default), shown only when the build has uploaded files.
 - Loading a code replaces the whole build, pictures included: an uploaded file
