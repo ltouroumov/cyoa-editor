@@ -383,6 +383,7 @@ const ProjectObjSchema = z.toZod<ProjectObj>()(
     divideWithThis: z.union([z.number(), z.string()]),
     isSelectableMultiple: z.boolean(),
     isNotSelectable: z.boolean(),
+    isButtonObject: z.boolean().optional(),
     isVisible: z.boolean(),
     isImageUpload: z.boolean(),
     numMultipleTimesMinus: z.union([z.number(), z.string()]),
