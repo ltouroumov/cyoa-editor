@@ -12,8 +12,12 @@ const LOAD_TIMEOUT = 30_000;
 
 export type Stage = {
   doc: Document;
-  root: HTMLElement;
-  /** Resolves once every image has an address and has loaded or failed. */
+  /** After `settle()`, a copy that later changes in the app do not reach. */
+  readonly root: HTMLElement;
+  /**
+   * Resolves once every image has an address and has loaded or failed, and
+   * freezes the backpack as it then is.
+   */
   settle(): Promise<void>;
   dispose(): void;
 };
@@ -53,9 +57,6 @@ export function useBackpackStage() {
   const createStage = async (source: ImageSourceFn): Promise<Stage> => {
     const frame = await createFrame();
     const doc = frame.contentDocument!;
-    copyStyles(window.document, doc);
-    doc.documentElement.classList.add('dark-theme');
-
     const pending: Promise<unknown>[] = [];
     const imageSource: ImageSourceFn = (element) => {
       const request = source(element);
@@ -66,13 +67,22 @@ export function useBackpackStage() {
     const vNode = h(BackpackExportWrapper, { imageSource });
     // Without it, app-wide components and plugins do not resolve
     vNode.appContext = appContext;
+    let mounted = true;
+    const unmount = () => {
+      if (mounted) render(null, doc.body);
+      mounted = false;
+    };
     const dispose = () => {
-      render(null, doc.body);
+      unmount();
       frame.remove();
     };
 
+    let root: HTMLElement;
     try {
+      copyStyles(window.document, doc);
+      doc.documentElement.classList.add('dark-theme');
       render(vNode, doc.body);
+      root = doc.getElementById('backpack')!;
     } catch (error) {
       dispose();
       throw error;
@@ -101,11 +111,18 @@ export function useBackpackStage() {
         ),
       ]);
       await doc.fonts.ready;
+
+      const still = root.cloneNode(true) as HTMLElement;
+      unmount();
+      doc.body.replaceChildren(still);
+      root = still;
     };
 
     return {
       doc,
-      root: doc.getElementById('backpack')!,
+      get root() {
+        return root;
+      },
       settle,
       dispose,
     };

@@ -1,4 +1,9 @@
 import { isCacheable, resolveUrl } from '~/lib/shared/url';
+import {
+  STANDALONE_CSP,
+  escapeStyleText,
+  isScriptUrl,
+} from '~/lib/viewer/backpackExport/safety';
 import { rewriteCssUrls } from '~/lib/viewer/backpackExport/sources';
 
 /**
@@ -13,13 +18,15 @@ export function toStandaloneHtml(source: Document, baseUrl: string): string {
   for (const element of root.querySelectorAll('script')) element.remove();
   for (const element of root.querySelectorAll('*')) {
     for (const { name, value } of Array.from(element.attributes)) {
-      if (name.startsWith('on') || /^\s*javascript:/i.test(value)) {
+      if (name.startsWith('on') || name === 'srcdoc' || isScriptUrl(value)) {
         element.removeAttribute(name);
       }
     }
   }
   for (const style of root.querySelectorAll('style')) {
-    style.textContent = rewriteCssUrls(style.textContent ?? '', absolute);
+    style.textContent = escapeStyleText(
+      rewriteCssUrls(style.textContent ?? '', absolute),
+    );
   }
   for (const element of root.querySelectorAll('[style]')) {
     element.setAttribute(
@@ -39,6 +46,7 @@ export function toStandaloneHtml(source: Document, baseUrl: string): string {
   head.insertAdjacentHTML(
     'afterbegin',
     '<meta charset="utf-8">' +
+      `<meta http-equiv="Content-Security-Policy" content="${STANDALONE_CSP}">` +
       '<meta name="viewport" content="width=device-width, initial-scale=1">',
   );
   return `<!DOCTYPE html>\n${root.outerHTML}`;

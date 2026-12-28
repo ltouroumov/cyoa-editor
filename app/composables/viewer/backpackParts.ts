@@ -66,14 +66,54 @@ export function measureBlocks(root: HTMLElement): Block[] {
 /** A copy of the backpack holding only the given pieces. */
 export function buildPart(root: HTMLElement, items: number[]): HTMLElement {
   const wanted = new Set(items.map(String));
-  const part = root.cloneNode(true) as HTMLElement;
-  for (const element of part.querySelectorAll(`[${ITEM}]`)) {
-    if (!wanted.has(element.getAttribute(ITEM)!)) element.remove();
-  }
-  for (const row of part.querySelectorAll('.pack-row')) {
-    if (!row.querySelector(`[${ITEM}]`)) row.remove();
-  }
-  return part;
+  const isWanted = (element: Element) =>
+    wanted.has(element.getAttribute(ITEM) ?? '');
+
+  // Unwanted pieces are never cloned: a cloned image starts loading at once
+  const copy = (element: Element): Element | null => {
+    if (element.hasAttribute(ITEM)) {
+      return isWanted(element) ? (element.cloneNode(true) as Element) : null;
+    }
+    if (!element.querySelector(`[${ITEM}]`)) {
+      return element.cloneNode(true) as Element;
+    }
+    if (
+      element.classList.contains('pack-row') &&
+      !Array.from(element.querySelectorAll(`[${ITEM}]`)).some(isWanted)
+    ) {
+      return null;
+    }
+    const shell = element.cloneNode(false) as Element;
+    for (const child of element.childNodes) {
+      if (child.nodeType !== Node.ELEMENT_NODE) {
+        shell.append(child.cloneNode(true));
+        continue;
+      }
+      const kept = copy(child as Element);
+      if (kept) shell.append(kept);
+    }
+    return shell;
+  };
+
+  return copy(root) as HTMLElement;
+}
+
+/** Swaps pictures that could not even be shown for placeholders. */
+export async function replaceBroken(
+  root: HTMLElement,
+  failed: Set<string>,
+): Promise<void> {
+  const images = Array.from(root.querySelectorAll('img'));
+  await Promise.all(
+    images.map(async (img) => {
+      if (!img.getAttribute('src')) return;
+      await img.decode().catch(() => {
+        if (img.naturalWidth > 0) return;
+        failed.add(img.src);
+        img.src = placeholderImage(0, 0);
+      });
+    }),
+  );
 }
 
 const toDataUrl = (blob: Blob): Promise<string> =>
@@ -86,17 +126,19 @@ const toDataUrl = (blob: Blob): Promise<string> =>
 
 /**
  * Turns every picture in a part into inline data, so that the capture reads
- * nothing over the network. Returns the addresses that could not be read.
+ * nothing over the network. Addresses that cannot be read are added to
+ * `failed`, and those already there are not tried again.
  */
 export async function inlineImages(
   part: HTMLElement,
   signal: AbortSignal,
-): Promise<{ failed: Set<string> }> {
+  failed: Set<string>,
+): Promise<void> {
   const view = part.ownerDocument.defaultView!;
-  const failed = new Set<string>();
   const requests = new Map<string, Promise<string | null>>();
 
   const read = (url: string) => {
+    if (failed.has(url)) return Promise.resolve(null);
     let request = requests.get(url);
     if (!request) {
       request = fetch(url, {
@@ -145,5 +187,4 @@ export async function inlineImages(
   });
 
   await Promise.all([...images, ...backgrounds]);
-  return { failed };
 }

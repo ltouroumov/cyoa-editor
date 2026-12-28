@@ -45,6 +45,13 @@ describe('rewriteCssUrls', () => {
   });
 });
 
+describe('rewriteCssUrls with a large inline image', () => {
+  it.each(['"', "'"])('does not overflow the stack (%s)', (quote) => {
+    const css = `a{b:url(${quote}data:image/png;base64,${'A'.repeat(12_000_000)}${quote})}`;
+    expect(rewriteCssUrls(css, () => 'z').length).toBe(css.length);
+  });
+});
+
 describe('isFontUrl', () => {
   it('knows fonts by extension', () => {
     expect(isFontUrl('https://h/a.woff2?v=1#x')).toBe(true);

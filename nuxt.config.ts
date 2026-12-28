@@ -96,8 +96,8 @@ export default defineNuxtConfig({
         'workbox-window',
         'date-fns',
         'js-base64',
-        'canvas-size',
-        'dom-to-svg',
+        '@zumer/snapdom',
+        'fflate',
         'handlebars', // CJS
       ],
     },
@@ -152,7 +152,6 @@ export default defineNuxtConfig({
     },
     generateSW: {
       globPatterns: ['**/*.{js,css,html,png,svg,ico}'],
-      navigateFallbackDenylist: [/\/export\.html$/],
     },
     // injectManifest: {
     //   globPatterns: ['**/*.{js,css,html,png,svg,ico}'],

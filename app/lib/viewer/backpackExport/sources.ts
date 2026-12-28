@@ -17,9 +17,10 @@ export function htmlImageSource(
   return { kind: 'src', src: resolveUrl(image, ctx.baseUrl) };
 }
 
-// Each quoted form is consumed whole, so `url()` text inside one is not matched
+// Each quoted form is consumed whole, so `url()` text inside one is not matched.
+// The loops are unrolled: `(a|b)*` overflows the stack on a large data URL.
 const CSS_URL_RX =
-  /url\(\s*(?:"((?:\\.|[^"\\])*)"|'((?:\\.|[^'\\])*)'|([^)'"\s]+))\s*\)/g;
+  /url\(\s*(?:"([^"\\]*(?:\\.[^"\\]*)*)"|'([^'\\]*(?:\\.[^'\\]*)*)'|([^)'"\s]+))\s*\)/g;
 
 /** Replaces every address in a piece of CSS; inline data stays as it is. */
 export function rewriteCssUrls(

@@ -23,15 +23,17 @@ import type { HasImage } from '~/lib/types/v1';
 import { stripHtml } from '~/lib/viewer/text';
 
 const { loadImageSrc } = useImageCache();
-const imageSource = inject(ImageSourceKey, loadImageSrc);
+// Only an export provides a source
+const exportSource = inject(ImageSourceKey, null);
+const imageSource = exportSource ?? loadImageSrc;
 const { expand } = useWords();
 const $props = defineProps<{
   element: HasImage & { title?: string };
   alwaysEnable?: boolean;
 }>();
 
-// An image that must always show does not wait to be scrolled into view
-const isVisible = ref<boolean>($props.alwaysEnable ?? false);
+// An export draws off screen, where nothing is ever scrolled into view
+const isVisible = ref<boolean>(exportSource !== null);
 const imageSrc = ref<string | null>(null);
 
 const wrapper = ref<HTMLDivElement>();

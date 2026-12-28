@@ -5,6 +5,7 @@ import {
   buildPart,
   inlineImages,
   measureBlocks,
+  replaceBroken,
 } from '~/composables/viewer/backpackParts';
 import { useBackpackStage } from '~/composables/viewer/useBackpackStage';
 import { useImageCache } from '~/composables/viewer/useImageCache';
@@ -56,12 +57,15 @@ export function useBackpackImageExport() {
       signal.throwIfAborted();
 
       const { root, doc } = stage;
+      // Remembered across parts, so a dead host is waited for only once
+      const failed = new Set<string>();
+      // Before measuring: a placeholder is not the size of a broken image
+      await replaceBroken(root, failed);
       const parts = planParts(
         measureBlocks(root),
         MAX_PART_HEIGHT - PART_PADDING,
       );
       const total = Math.max(parts.length, 1);
-      const failed = new Set<string>();
 
       // Zipped as they come; PNGs are compressed already
       const zipped: Blob[] = [];
@@ -84,8 +88,7 @@ export function useBackpackImageExport() {
           root.remove();
           doc.body.append(part);
         }
-        const result = await inlineImages(part, signal);
-        for (const url of result.failed) failed.add(url);
+        await inlineImages(part, signal, failed);
         const png = await capture(part);
         if (part !== root) part.remove();
 
