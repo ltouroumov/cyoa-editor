@@ -44,15 +44,16 @@ and `[?]` do not. Recompute the affected header when you retag a row.
 **Maintenance:** edit a status inline when it changes; add rows under the right
 section; keep "Last reviewed" current on a sweep.
 
-Last reviewed: 2026-12-26 (viewer styling checked in the browser with
+Last reviewed: 2026-12-28 (button rows checked in the browser with
+`docs/samples/buttons-test.json`; viewer styling on 2026-12-26 with
 `docs/samples/styling-test.json`, layouts with `layout-test.json`; the editor column and most other `[Done]` rows
 were not re-audited)
 
-Overall: **viewer 86/105 · editor 21/104**
+Overall: **viewer 96/105 · editor 21/104**
 
 ---
 
-## Content model (viewer: 4/6; editor: 3/8)
+## Content model (viewer: 5/6; editor: 3/8)
 
 - Rows — viewer: [Done] · editor: [Done]
 - Choices (`objects[]`) — viewer: [Done] · editor: [Done]
@@ -60,7 +61,7 @@ Overall: **viewer 86/105 · editor 21/104**
 - Nested choices / sub-choice picking — viewer: [N/A] · editor: [Missing] — not in V1; V2 "planned features" list it
 - Info rows (`isInfoRow`: choices shown but not selectable) — viewer: [Done] · editor: [Missing]
 - Result rows (`isResultRow`: a row that renders every currently-selected choice inline, optionally filtered by `resultGroupId`) — viewer: [Missing] · editor: [Missing] — only `isResultRow` field parsed; ICC-Neo shows selections in the Backpack instead
-- Button rows (`isButtonRow`) — viewer: [Missing] · editor: [Missing] — see "Button rows" section
+- Button rows (`isButtonRow`) — viewer: [Done] · editor: [Missing] — see "Button rows" section
 - Chapters (`app.chapters`) — viewer: [Deferred] · editor: [Deferred] — Standard-CYOA only, always empty in image projects
 - Pages / multiple screens — viewer: [N/A] · editor: [Partial] — V2 `page` object type exists; "only one page supported" today. Not a V1 concept.
 
@@ -102,17 +103,17 @@ Overall: **viewer 86/105 · editor 21/104**
 - Score-dependency cascade: re-evaluating this choice re-toggles any selected choice whose *score* condition references it ("Scores Updated On …" notice) — viewer: [Done] · editor: [Missing] — covered structurally, not ported literally. Legacy bakes score deltas into `startingSum` at select time, so a later change to a referenced id leaves a stale total; its repair is to *deselect* every choice with an `X`-referencing conditional score (recursively) and pop a snackbar. Neo never bakes: `usePoints.computePointsForSelection` recomputes every total from zero each change, running `buildConditions(score)` against the live selection, and `clearIncompatibleChoices` transitively drops any choice that thereby becomes invalid. The legacy deselect-cascade + toast are deliberately omitted — they exist only to paper over non-reactive scoring and are actively harmful with conditional scores on drawbacks (e.g. a difficulty system where switching difficulty would wipe every drawback)
 - Object-level button (`isButtonObject`) — viewer: [Missing] · editor: [Missing]
 
-## Button rows (viewer: 0/9; editor: 0/9)
+## Button rows (viewer: 9/9; editor: 0/9)
 
-- Button row with custom label (`isButtonRow` / `buttonText` / `buttonId`) — viewer: [Missing] · editor: [Missing]
-- Toggleable vs permanent button (`buttonType`) — viewer: [Missing] · editor: [Missing]
-- "Select N random choices" (`buttonRandom` / `buttonRandomNumber`) — viewer: [Missing] · editor: [Missing]
-- Weighted random (`isWeightedRandom` + per-choice `randomWeight`) — viewer: [Missing] · editor: [Missing]
-- Random range (`randomMin` / `randomMax`) — viewer: [Missing] · editor: [Missing]
-- "Only pick from unselected choices" (`onlyUnselectedChoices`) — viewer: [Missing] · editor: [Missing]
-- "Button usable only if the row has no selection" (`onlyIfNoChoices`) — viewer: [Missing] · editor: [Missing]
-- Button adds a sum to a point type (`btnPointAddon` / `pointTypeRandom`) — viewer: [Missing] · editor: [Missing]
-- Button bound to a boolean toggle variable (`variables[]`; `row.buttonRandom` false path) — viewer: [Missing] · editor: [Missing] — the only real "variable" behaviour in the legacy image viewer. A button row names a variable id; clicking the button toggles that id in `activated`, and conditions referencing the id then resolve through the ordinary selected-id check. Legacy's `variables[].isTrue` field is dead (rendered `disabled`, never written, never read) — moved here from "Requirements & conditions". **Neo note:** do not emulate by pushing synthetic ids into the selection set; model toggle variables as their own runtime state that `conditions.ts` can read alongside `selected` / point totals.
+- Button row with custom label (`isButtonRow` / `buttonText` / `buttonId`) — viewer: [Done] · editor: [Missing]
+- Toggleable vs permanent button (`buttonType`) — viewer: [Done] · editor: [Missing]
+- "Select N random choices" (`buttonRandom` / `buttonRandomNumber`) — viewer: [Done] · editor: [Missing] — draws only from choices that could be clicked, unlike legacy
+- Weighted random (`isWeightedRandom` + per-choice `randomWeight`) — viewer: [Done] · editor: [Missing]
+- Random range (`randomMin` / `randomMax`) — viewer: [Done] · editor: [Missing]
+- "Only pick from unselected choices" (`onlyUnselectedChoices`) — viewer: [Done] · editor: [Missing] — rolls never draw a selected choice, so the flag is not read
+- "Button usable only if the row has no selection" (`onlyIfNoChoices`) — viewer: [Done] · editor: [Missing]
+- Button adds a sum to a point type (`btnPointAddon` / `pointTypeRandom`) — viewer: [Done] · editor: [Missing] — implemented by the legacy creator only; pressing again re-rolls
+- Button bound to a boolean toggle variable (`variables[]`; `row.buttonRandom` false path) — viewer: [Done] · editor: [Missing] — the only real "variable" behaviour in the legacy image viewer. A button row names a variable id; clicking the button toggles that id in `activated`, and conditions referencing the id then resolve through the ordinary selected-id check. Legacy's `variables[].isTrue` field is dead (rendered `disabled`, never written, never read) — moved here from "Requirements & conditions". **Neo note:** do not emulate by pushing synthetic ids into the selection set; model toggle variables as their own runtime state that `conditions.ts` can read alongside `selected` / point totals.
 
 ## Scoring & points (viewer: 12/12; editor: 5/10)
 

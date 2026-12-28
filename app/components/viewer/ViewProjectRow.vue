@@ -20,13 +20,17 @@
           :element="row"
           :always-enable="false"
         />
-        <div v-if="hasTitle || hasTitleText" class="row-header">
+        <div
+          v-if="hasTitle || hasTitleText || row.isButtonRow"
+          class="row-header"
+        >
           <RichText v-if="hasTitle" class="row-title" :text="row.title" />
           <RichText
             v-if="hasTitleText && !display?.hideRowText"
             class="row-text"
             :text="row.titleText"
           />
+          <RowButton v-if="row.isButtonRow" :row="row" />
         </div>
       </div>
       <CollectionLoader
@@ -77,6 +81,7 @@
 import { isNotEmpty } from 'ramda';
 import { computed } from 'vue';
 
+import RowButton from '~/components/viewer/RowButton.vue';
 import StyleRow from '~/components/viewer/style/StyleRow.vue';
 import CollectionLoader from '~/components/viewer/utils/CollectionLoader.vue';
 import RichText from '~/components/viewer/utils/RichText.vue';
