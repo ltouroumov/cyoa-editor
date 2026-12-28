@@ -44,23 +44,24 @@ and `[?]` do not. Recompute the affected header when you retag a row.
 **Maintenance:** edit a status inline when it changes; add rows under the right
 section; keep "Last reviewed" current on a sweep.
 
-Last reviewed: 2026-12-28 (button rows checked in the browser with
+Last reviewed: 2026-12-28 (result rows, counters and project download checked with
+`docs/samples/rare-features-test.json`; button rows checked in the browser with
 `docs/samples/buttons-test.json`; viewer styling on 2026-12-26 with
 `docs/samples/styling-test.json`, layouts with `layout-test.json`; the editor column and most other `[Done]` rows
 were not re-audited)
 
-Overall: **viewer 97/105 · editor 21/104**
+Overall: **viewer 100/102 · editor 21/104**
 
 ---
 
-## Content model (viewer: 5/6; editor: 3/8)
+## Content model (viewer: 6/6; editor: 3/8)
 
 - Rows — viewer: [Done] · editor: [Done]
 - Choices (`objects[]`) — viewer: [Done] · editor: [Done]
 - Addons under a choice (`addons[]`), each with own image + conditions — viewer: [Done] · editor: [Done]
 - Nested choices / sub-choice picking — viewer: [N/A] · editor: [Missing] — not in V1; V2 "planned features" list it
 - Info rows (`isInfoRow`: choices shown but not selectable) — viewer: [Done] · editor: [Missing]
-- Result rows (`isResultRow`: a row that renders every currently-selected choice inline, optionally filtered by `resultGroupId`) — viewer: [Missing] · editor: [Missing] — only `isResultRow` field parsed; ICC-Neo shows selections in the Backpack instead
+- Result rows (`isResultRow`: a row that renders every currently-selected choice inline, optionally filtered by `resultGroupId`) — viewer: [Done] · editor: [Missing] — `resultRow.ts`; honours `resultShowRowTitle`, `choicesShareTemplate` and `textIsRemoved`
 - Button rows (`isButtonRow`) — viewer: [Done] · editor: [Missing] — see "Button rows" section
 - Chapters (`app.chapters`) — viewer: [Deferred] · editor: [Deferred] — Standard-CYOA only, always empty in image projects
 - Pages / multiple screens — viewer: [N/A] · editor: [Partial] — V2 `page` object type exists; "only one page supported" today. Not a V1 concept.
@@ -81,18 +82,18 @@ Overall: **viewer 97/105 · editor 21/104**
 - Backpack styling (`Manage Backpack Design`, `backPackWidth`) — viewer: [Partial] · editor: [Missing] — row and choice styles apply to the backpack body; `backPackWidth` waits for the modal redesign
 - "Import selected choices from an id list" dialog (`importedChoicesIsOpen` / ActivatedViewer) — viewer: [Done] · editor: [N/A] — superseded by build codes + saved builds
 
-## Choice selection behaviour (viewer: 7/8; editor: 1/8)
+## Choice selection behaviour (viewer: 8/8; editor: 1/8)
 
 - Single-select choice — viewer: [Done] · editor: [Done]
 - Non-selectable choice (`isNotSelectable`) — viewer: [Done] · editor: [Missing]
 - Multi-select choice, point-sum backed (`isSelectableMultiple` + `multipleScoreId`) — viewer: [Done] · editor: [Partial] — V2 `MultiSelectComponent`; backing model differs
-- Multi-select choice, own-counter backed (`isMultipleUseVariable` + `multipleUseVariable`) — viewer: [Partial] · editor: [Missing] — ICC-Neo treats all multi-select the same; the two legacy modes are not distinguished
+- Multi-select choice, own-counter backed (`isMultipleUseVariable` + `multipleUseVariable`) — viewer: [Done] · editor: [Missing] — with the flag off and `multipleScoreId` set, the point type is the counter: its total is derived from the pick counts and min / max apply to it (`counter.ts`). Unlike legacy, those picks are ordinary selections
 - Multi-select min / max (`numMultipleTimesMinus` / `numMultipleTimesPluss`) — viewer: [Done] · editor: [Partial] — `minAmount` / `maxAmount`
 - Per-row choice limit (`allowedChoices`), auto-deselecting oldest over the limit — viewer: [Done] · editor: [Partial] — field on `RowRequirements`; enforcement unverified
 - Choice raises/lowers another row's limit on select (`addToAllowChoice` / `idOfAllowChoice` / `numbAddToAllowChoice`) — viewer: [Done] · editor: [Missing]
 - Row auto-deselects its choices when its own requirements stop being met (`deselectChoices`) — viewer: [Done] · editor: [Missing] — folded into `clearIncompatibleChoices`'s existing fixed-point loop (`resolveRowDeselectIds` in `rowDeselect.ts`): each iteration drops every selected choice belonging to a `deselectChoices` row whose own `requireds` fail against that iteration's snapshot, alongside the existing per-object requireds prune, so the same loop provides the transitive cascade for free. Runs identically for interactive selects and bulk build/code import, like legacy's per-render `checkIfDeselect` (`imageCyoaViewer/Row.vue`), except that on rows with a choice limit legacy only deselects when the row is at that limit (deliberately not ported). Unlike `cleanACtivatedOnSelect`/belowZero which are legacy interactive-only quirks
 
-## Choice "functions" (on-select / on-deselect actions) (viewer: 7/8; editor: 0/8)
+## Choice "functions" (on-select / on-deselect actions) (viewer: 8/8; editor: 0/8)
 
 - Activate & lock other choices (`activateOtherChoice` / `activateThisChoice`, comma list) — viewer: [Done] · editor: [Missing]
 - Deactivate other choices (`deactivateOtherChoice` / `deactivateThisChoice`, comma list) — viewer: [Done] · editor: [Missing] — matches choice ids, row `resultGroupId`, and declared group ids (`resolveDeactivateTargets`); like legacy, runs on select only
@@ -101,7 +102,7 @@ Overall: **viewer 97/105 · editor 21/104**
 - Divide a point type on select (`dividePointtypeIsOn` + `pointTypeToDivide` + `divideWithThis`) — viewer: [Done] · editor: [Missing] — same `resolvePointTotals` pipeline; `divideWithThis` is a constant only (legacy has no id form), and a `0` / `NaN` divisor is dropped in `collectPointMutators`
 - Set a Word's replacement text on select vs deselect (`textfieldIsOn` / `idOfTheTextfieldWord` / `wordChangeSelect` / `wordChangeDeselect`) — viewer: [Done] · editor: [Missing] — the viewer works phrases out from the current selection, so `wordChangeDeselect` is deliberately unused
 - Score-dependency cascade: re-evaluating this choice re-toggles any selected choice whose *score* condition references it ("Scores Updated On …" notice) — viewer: [Done] · editor: [Missing] — covered structurally, not ported literally. Legacy bakes score deltas into `startingSum` at select time, so a later change to a referenced id leaves a stale total; its repair is to *deselect* every choice with an `X`-referencing conditional score (recursively) and pop a snackbar. Neo never bakes: `usePoints.computePointsForSelection` recomputes every total from zero each change, running `buildConditions(score)` against the live selection, and `clearIncompatibleChoices` transitively drops any choice that thereby becomes invalid. The legacy deselect-cascade + toast are deliberately omitted — they exist only to paper over non-reactive scoring and are actively harmful with conditional scores on drawbacks (e.g. a difficulty system where switching difficulty would wipe every drawback)
-- Object-level button (`isButtonObject`) — viewer: [Missing] · editor: [Missing]
+- Object-level button (`isButtonObject`) — viewer: [Done] · editor: [Missing] — legacy only makes such a choice unclickable
 
 ## Button rows (viewer: 9/9; editor: 0/9)
 
@@ -131,7 +132,7 @@ Overall: **viewer 97/105 · editor 21/104**
 - Point type icon / image (`iconIsOn` / `image` / `imageOnSide` / `imageSidePlacement`) — viewer: [Done] · editor: [Deferred] — shown beside score labels
 - Fixed point bar showing all (gated) point types — viewer: [Done] · editor: [N/A] — `ViewScoreStatus` / `RowScores`
 
-## Requirements & conditions (viewer: 8/8; editor: 5/8)
+## Requirements & conditions (viewer: 7/8; editor: 5/8)
 
 - Require selected id, AND of up to four (`type: id`, `required: true`, `reqId`..`reqId3`) — viewer: [Done] · editor: [Done] — V2 `isSelected` / `allOf`
 - Incompatible with id(s) (`type: id`, `required: false`) — viewer: [Done] · editor: [Done] — V2 `isNotSelected`
@@ -139,7 +140,7 @@ Overall: **viewer 97/105 · editor 21/104**
 - Nested sub-conditions (`requireds` on a term) — viewer: [Done] · editor: [Done] — V2 `allOf` / `anyOf` nesting
 - Points threshold (`type: points`, operators `> >= == <= <`) — viewer: [Done] · editor: [Missing] — `conditions.ts` compiles a `points` term against live point totals threaded into the condition fn; legacy operator numbering `1:> 2:>= 3:== 4:<= 5:<`, absent operator ⇒ `>=`; `required: false` cleanly inverts the term. V1→V2 import still falls through; V2 has no score predicate
 - Point comparison of two point types (`type: pointCompare`, `reqId` vs `reqId1`) — viewer: [Done] · editor: [Missing] — same mechanism; `pointCompare` uses its own legacy numbering `1:> 2:== 3:>=`
-- Requirement display text (`showRequired` / `beforeText` / `afterText`, resolves ids and point names to titles) — viewer: [Done] · editor: [?]
+- Requirement display text (`showRequired` / `beforeText` / `afterText`, resolves ids and point names to titles) — viewer: [Partial] · editor: [?] — `points` and `pointCompare` terms read `(err:unknown-condition)`
 - Transitive incompatibility resolution (deselecting A cascades to anything that needed A) — viewer: [Done] · editor: [N/A] — `clearIncompatibleChoices`; a Neo improvement over legacy's ad-hoc handling
 - Split row-display condition vs choice-eligibility condition — viewer: [N/A] · editor: [Done] — Neo improvement (`RowRequirements.display` vs `.choices`); V1 has one list
 
@@ -200,18 +201,18 @@ Overall: **viewer 97/105 · editor 21/104**
 - Symbol / alt-code palette helper — viewer: [N/A] · editor: [Missing]
 - Image caching / offline use — viewer: [Done] · editor: [N/A] — Neo-only
 
-## Import / export / persistence (viewer: 6/10; editor: 2/7)
+## Import / export / persistence (viewer: 7/7; editor: 2/7)
 
 - Load a legacy (V1) project JSON — viewer: [Done] · editor: [Done] — editor converts V1 → V2 on import
-- Export project JSON — viewer: [?] · editor: [?] — editor exports V2; V1 round-trip export unconfirmed
+- Export project JSON — viewer: [Done] · editor: [?] — viewer: "Download project (.json)" in Save / Load; editor exports V2; V1 round-trip export unconfirmed
 - Export "finished" project as a zip with images split into a folder — viewer: [N/A] · editor: [Missing]
 - Save / restore a build (selected choices) — viewer: [Done] · editor: [N/A] — Dexie `builds`
 - Shareable build codes (`ImportCode` / `ExportCode`), incl. multi-select counts and uploaded images — viewer: [Done] · editor: [N/A]
 - Build notes / annotations — viewer: [Done] · editor: [N/A] — Neo-only
-- Download the whole rendered page as an image (`html2canvas`) — viewer: [Partial] · editor: [N/A] — ICC-Neo exports only the backpack as an image
-- Id / name reference list (`IdSearch`) — viewer: [Partial] · editor: [Partial] — covered by viewer `SearchModal` and editor `OmniBar`
+- Download the whole rendered page as an image (`html2canvas`) — viewer: [Deferred] · editor: [N/A] — not needed; the backpack can be exported as an image
+- Id / name reference list (`IdSearch`) — viewer: [Deferred] · editor: [Partial] — viewer: search is enough; editor `OmniBar`
 - Free-text search over choices — viewer: [Done] · editor: [?] — Neo improvement (web-worker search)
-- Project stats screen — viewer: [Missing] · editor: [Missing]
+- Project stats screen — viewer: [Deferred] · editor: [Missing] — viewer: not needed
 - Multi-project library / project menu — viewer: [Done] · editor: [Done]
 
 ## Deferred: Standard (text-adventure) CYOA mode (deferred)
