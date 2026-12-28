@@ -4142,6 +4142,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@zumer/snapdom@npm:3.11.1":
+  version: 3.11.1
+  resolution: "@zumer/snapdom@npm:3.11.1"
+  checksum: 10/5a2281493631d60c8fa912a82260b930210fbe05ab91bb3938dfaa7243d9ccfa1dea94756642ab2b02bca793a5998ae737eb291bc3a90bc61678fa6ffb318420
+  languageName: node
+  linkType: hard
+
 "abbrev@npm:^3.0.0":
   version: 3.0.1
   resolution: "abbrev@npm:3.0.1"
@@ -6069,7 +6076,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"fflate@npm:^0.8.3":
+"fflate@npm:0.8.4, fflate@npm:^0.8.3":
   version: 0.8.4
   resolution: "fflate@npm:0.8.4"
   checksum: 10/b7a25a73496394f13675d5f1012d28beb5032e4bbf1dd9728b2de21edbae68e70a32d9b6243c363234e3a21cabee13346d8213ec45caa0cc06b2d5a21074f71e
@@ -6523,6 +6530,7 @@ __metadata:
     "@vueuse/core": "npm:15.1.0"
     "@vueuse/nuxt": "npm:15.1.0"
     "@vueuse/rxjs": "npm:15.1.0"
+    "@zumer/snapdom": "npm:3.11.1"
     autoprefixer: "npm:10.7.1"
     bootstrap: "npm:5.3.9"
     browserslist: "npm:4.30.0"
@@ -6536,6 +6544,7 @@ __metadata:
     eslint-plugin-prettier: "npm:5.5.7"
     eslint-plugin-unused-imports: "npm:4.4.1"
     eslint-plugin-vue: "npm:10.14.0"
+    fflate: "npm:0.8.4"
     js-base64: "npm:3.9.11"
     nanoid: "npm:6.0.2"
     nuxt: "npm:^4.7.1"

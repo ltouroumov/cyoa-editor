@@ -113,6 +113,12 @@ the composable.
 - The zip library.
 - How line positions are measured and how a part is assembled.
 
+## Chosen library
+
+`@zumer/snapdom`, with `fflate` for the zip. On one 1985×7709 part of the V17
+project in Chromium: snapdom 1.2s, html-to-image 3.7s, modern-screenshot 17s;
+all three matched a browser screenshot. Firefox and Safari are not yet checked.
+
 ## Done when
 
 With a V17 build of over 1,000 choices, the image export finishes and every
