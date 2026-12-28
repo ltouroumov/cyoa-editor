@@ -35,7 +35,7 @@ const $props = defineProps<{
   short?: boolean;
 }>();
 
-const { selected, pointTypes } = useViewerProjectRefs();
+const { activeIds, pointTypes } = useViewerProjectRefs();
 const { points } = usePoints();
 
 const activeScores = computed<{ score: PointType; value: number }[]>(() => {
@@ -45,7 +45,7 @@ const activeScores = computed<{ score: PointType; value: number }[]>(() => {
     R.filter(
       (score: PointType) =>
         R.isEmpty(score.activatedId) ||
-        R.has(score.activatedId, selected.value),
+        activeIds.value.includes(score.activatedId),
     ),
     R.map((score) => ({ score, value: points.value[score.id] ?? 0 })),
   )(scores);

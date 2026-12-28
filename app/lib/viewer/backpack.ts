@@ -16,6 +16,7 @@ import {
 import type { ProjectRow } from '~/lib/types/v1';
 import type { PackRow, PackRowChoice } from '~/lib/types/viewer/backpack';
 import type {
+  ButtonState,
   IndexMapT,
   ProjectLookup,
   Selections,
@@ -29,6 +30,7 @@ type PackInput = {
   indexMap: IndexMapT;
   selected: Selections;
   points: Record<string, number>;
+  buttons?: ButtonState;
 };
 
 /** Groups the selected choices under the backpack rows that list them. */
@@ -38,10 +40,14 @@ export function groupPackRows({
   indexMap,
   selected,
   points,
+  buttons,
 }: PackInput): PackRow[] {
   const _indexMap = indexMap;
   const _selected = clone(selected);
-  const selectedIds = keys(selected) as string[];
+  const activeIds = [
+    ...(keys(selected) as string[]),
+    ...(buttons?.variables ?? []),
+  ];
 
   const cmp = (a: number, b: number): number => {
     return a === b ? 0 : a > b ? 1 : -1;
@@ -61,7 +67,7 @@ export function groupPackRows({
     const obj = lookup.getObject(id);
 
     const activeAddons = filter(
-      (addon) => isAddonEnabled(addon, selectedIds, points),
+      (addon) => isAddonEnabled(addon, activeIds, points),
       obj.addons,
     );
 
@@ -93,6 +99,7 @@ export function groupPackRows({
         lookup,
         selectedInGroup,
         _selected,
+        buttons,
       );
       const entry: PackRow = {
         packRow: row,

@@ -18,12 +18,12 @@ export function useObject({
   canToggle?: ComputedRef<boolean>;
 }) {
   const store = useViewerProjectStore();
-  const { selectedIds, selected } = useViewerProjectRefs();
+  const { activeIds, selected } = useViewerProjectRefs();
   const { points } = usePoints();
 
   const condition = computed(() => buildConditions(obj.value));
   const isEnabled = computed<boolean>(() => {
-    return condition.value(selectedIds.value, points.value);
+    return condition.value(activeIds.value, points.value);
   });
   const isSelected = computed<boolean>(() => {
     return R.has(obj.value.id, selected.value);

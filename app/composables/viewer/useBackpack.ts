@@ -19,6 +19,7 @@ export function useBackpack() {
       indexMap: indexMap.value,
       selected: selected.value,
       points: points.value,
+      buttons: store.buttons,
     }),
   );
 

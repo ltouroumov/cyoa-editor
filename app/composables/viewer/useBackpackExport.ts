@@ -13,6 +13,7 @@ import {
   formatExportText,
   formatLegacyExportCode,
 } from '~/lib/viewer/export';
+import { requirementName } from '~/lib/viewer/requirementNames';
 import { stripHtml } from '~/lib/viewer/text';
 import { expandObject, expandPackRows } from '~/lib/viewer/words';
 
@@ -56,6 +57,16 @@ export function useBackpackExport() {
       buildNotes: buildNotes.value,
       getObject: plainObject,
       getPointType: store.getPointType,
+      variables: store.variables,
+      nameOf: (id) => {
+        const name = requirementName(
+          id,
+          plainObject,
+          store.projectRows,
+          store.knownVariables,
+        );
+        return name === null ? null : plain(name);
+      },
     });
     downloadBlob(
       new Blob([content], { type: 'text/markdown' }),

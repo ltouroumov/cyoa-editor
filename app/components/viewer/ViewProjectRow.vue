@@ -98,12 +98,12 @@ const $props = defineProps<{
   display?: DisplaySettings;
 }>();
 
-const { project, selectedIds } = useViewerProjectRefs();
+const { project, activeIds } = useViewerProjectRefs();
 const { points } = usePoints();
 
 const condition = computed(() => buildConditions($props.row));
 const isVisible = computed(() =>
-  condition.value(selectedIds.value, points.value),
+  condition.value(activeIds.value, points.value),
 );
 
 // Legacy `styling.objectHeight` (global, default true): equalises choice

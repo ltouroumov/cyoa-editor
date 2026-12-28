@@ -40,6 +40,7 @@ import {
   indexRows,
   mapObjectRows,
 } from '~/lib/viewer/projectIndex';
+import { requirementName } from '~/lib/viewer/requirementNames';
 import {
   applyButtonState,
   applySelection,
@@ -166,6 +167,17 @@ export const useViewerProjectStore = defineStore('project', () => {
 
   const isLoaded = computed(() => !!project.value);
 
+  const knownVariables = computed<string[]>(() =>
+    project.value ? variableIds(project.value.data) : [],
+  );
+  const nameRequirement = (id: string): string | null =>
+    requirementName(
+      id,
+      getObject.value,
+      projectRows.value,
+      knownVariables.value,
+    );
+
   const buildState = (): BuildState => ({
     selected: selected.value,
     ...buttons.value,
@@ -274,8 +286,7 @@ export const useViewerProjectStore = defineStore('project', () => {
     selections: Selections,
     state: ButtonState = emptyButtonState(),
   ): void => {
-    const data = project.value?.data;
-    const known = new Set(data ? variableIds(data) : []);
+    const known = new Set(knownVariables.value);
     const loaded: ButtonState = {
       variables: state.variables.filter((id) => known.has(id)),
       amounts: R.pickBy((_, rowId) => {
@@ -337,6 +348,8 @@ export const useViewerProjectStore = defineStore('project', () => {
     buttons,
     activeIds,
     hasChoices,
+    knownVariables,
+    nameRequirement,
     buildData,
     buildNotes,
     buildModified,
