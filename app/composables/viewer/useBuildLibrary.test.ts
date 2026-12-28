@@ -16,7 +16,8 @@ vi.mock('~/composables/shared/useDexie', () => ({
       get: async (id: number) => builds.get(id),
       put: async (build: any) => builds.set(build.id, build),
       add: async (build: any) => {
-        builds.set(7, build);
+        // Like Dexie, keep the assigned key on the stored record
+        builds.set(7, { ...build, id: 7 });
         return 7;
       },
     },
