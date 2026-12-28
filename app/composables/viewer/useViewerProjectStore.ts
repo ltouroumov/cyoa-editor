@@ -22,6 +22,7 @@ import type {
   BuildState,
   ButtonState,
   IndexMapT,
+  Pictures,
   ProjectLookup,
   Selections,
 } from '~/lib/types/viewer/selection';
@@ -31,6 +32,11 @@ import {
   emptyButtonState,
   variableIds,
 } from '~/lib/viewer/buttons/rules';
+import {
+  meetsRequirements,
+  selectForPicture,
+} from '~/lib/viewer/pictures/select';
+import { isPictureValue, readPictures } from '~/lib/viewer/pictures/values';
 import { parseProjectFile } from '~/lib/viewer/projectFile';
 import {
   buildIndexMap,
@@ -89,6 +95,8 @@ export const useViewerProjectStore = defineStore('project', () => {
 
   const variables = ref<string[]>([]);
   const amounts = ref<Record<string, number>>({});
+  // Held beside the selection: deselecting a choice keeps its picture.
+  const pictures = ref<Pictures>({});
   const buttons = computed<ButtonState>(() => ({
     variables: variables.value,
     amounts: amounts.value,
@@ -102,7 +110,8 @@ export const useViewerProjectStore = defineStore('project', () => {
     () =>
       !R.isEmpty(selected.value) ||
       variables.value.length > 0 ||
-      !R.isEmpty(amounts.value),
+      !R.isEmpty(amounts.value) ||
+      !R.isEmpty(pictures.value),
   );
 
   const buildData = ref<SavedBuildData | null>(null);
@@ -193,8 +202,33 @@ export const useViewerProjectStore = defineStore('project', () => {
     variables.value = next.variables;
     amounts.value = next.amounts;
   };
-  const resetBuildState = (): void =>
+  const resetBuildState = (): void => {
     setBuildState({ selected: {}, ...emptyButtonState() });
+    pictures.value = {};
+  };
+
+  const takesPicture = (id: string): boolean =>
+    !!lookup.value.getObject(id)?.isImageUpload;
+
+  const setPicture = (objId: string, picture: string): boolean => {
+    if (
+      !takesPicture(objId) ||
+      !isPictureValue(picture) ||
+      !meetsRequirements(lookup.value, buildState(), objId)
+    )
+      return false;
+
+    pictures.value = { ...pictures.value, [objId]: picture };
+    const next = selectForPicture(lookup.value, buildState(), objId);
+    if (next) setBuildState(next);
+    buildModified.value = true;
+    return true;
+  };
+
+  const removePicture = (objId: string): void => {
+    pictures.value = R.omit([objId], pictures.value);
+    buildModified.value = true;
+  };
 
   const loadProject = async (provider: ProjectProvider) => {
     store.value = { status: 'loading' };
@@ -292,7 +326,7 @@ export const useViewerProjectStore = defineStore('project', () => {
   /** Replaces the whole build, as when loading a saved one or a code. */
   const loadSelection = (
     selections: Selections,
-    state: ButtonState = emptyButtonState(),
+    state: ButtonState & { pictures?: Pictures } = emptyButtonState(),
   ): void => {
     const known = new Set(knownVariables.value);
     const loaded: ButtonState = {
@@ -312,6 +346,10 @@ export const useViewerProjectStore = defineStore('project', () => {
     if (next === null) return;
 
     setBuildState(next);
+    pictures.value = R.pickBy(
+      (_, objId: string) => takesPicture(objId),
+      readPictures(state.pictures),
+    );
     buildModified.value = true;
   };
 
@@ -353,6 +391,7 @@ export const useViewerProjectStore = defineStore('project', () => {
     selectedIds,
     variables,
     amounts,
+    pictures,
     buttons,
     activeIds,
     hasChoices,
@@ -375,6 +414,8 @@ export const useViewerProjectStore = defineStore('project', () => {
     setButtons,
     loadSelection,
     clearChoices,
+    setPicture,
+    removePicture,
     pressButton,
     isButtonDisabled,
     incSelected,
