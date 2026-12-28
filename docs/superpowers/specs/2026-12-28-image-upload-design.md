@@ -103,8 +103,9 @@ Builds store pictures (files as data URLs) and restore them; backups carry them.
 
 ### Build codes
 
-- New format: an `images=` section, base64url JSON of choice id → data URL or
-  link, like `variables=` and `points=`.
+- New format: links go in an `images=` section, base64url JSON of choice id →
+  link, like `variables=` and `points=`. Each uploaded file is its own
+  `file=<id>:<type>:<base64>` section, so it is not encoded twice.
 - Legacy format: an upload choice is written as `id/IMG#<picture>` with every
   comma as `/CHAR#`, and never as a bare `id` (the legacy viewer crashes on a
   bare id of an upload choice). A selected one without a picture to include is
@@ -117,7 +118,7 @@ Builds store pictures (files as data URLs) and restore them; backups carry them.
   pictures** (off by default), shown only when the build has uploaded files.
 - Loading a code replaces the whole build, pictures included: an uploaded file
   that the code does not carry is gone.
-- On import, `images=` entries are pictures; legacy `id/IMG#...` entries select
+- On import, `images=` and `file=` entries are pictures; legacy `id/IMG#...` entries select
   the choice and set its picture. Only choices that are `isImageUpload` in the
   loaded project get a picture, and only `http(s)` links and base64 PNG, JPEG,
   WebP or GIF data URLs are accepted. Anything else is ignored.

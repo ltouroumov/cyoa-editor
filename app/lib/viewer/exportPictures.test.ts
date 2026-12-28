@@ -52,6 +52,24 @@ describe('build codes with pictures', () => {
     ).toMatchObject({ selections: {}, pictures: { u: L } });
   });
 
+  it('writes an uploaded file as it is, without encoding it again', () => {
+    const code = formatExportCode({ a: 1 }, {}, undefined, { u: F });
+    expect(code).toBe('a;file=u:png:iVBOR+/w==');
+  });
+
+  it('round-trips several files beside a link, with or without choices', () => {
+    const pictures = { u: F, 'v:1': 'data:image/webp;base64,UklG', um: L };
+    expect(
+      parseImportCode(formatExportCode({}, {}, undefined, pictures)),
+    ).toMatchObject({ selections: {}, pictures });
+  });
+
+  it('ignores a damaged file section', () => {
+    expect(
+      parseImportCode('a;file=u:svg+xml:AAAA;file=v:png:<x>;file=nothing'),
+    ).toMatchObject({ selections: { a: 1 }, pictures: {} });
+  });
+
   it('keeps the order of a legacy code', () => {
     const result = parseImportCode(
       `a,u/IMG#${L.replaceAll(',', '/CHAR#')},b/ON#2`,

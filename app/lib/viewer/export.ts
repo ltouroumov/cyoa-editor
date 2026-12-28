@@ -16,6 +16,10 @@ import type {
 } from '~/lib/types/viewer/selection';
 import { emptyButtonState } from '~/lib/viewer/buttons/rules';
 import { buildConditions } from '~/lib/viewer/conditions';
+import {
+  exportablePictures,
+  splitFilePicture,
+} from '~/lib/viewer/pictures/values';
 import { stripHtml } from '~/lib/viewer/text';
 
 export type ExportTextOptions = {
@@ -152,7 +156,6 @@ export const formatExportCode = (
   buttons: ButtonState = emptyButtonState(),
   pictures: Pictures = {},
 ): string => {
-  // TODO: Include build notes
   let result = R.pipe(
     R.map(([id, amt]) => {
       return amt > 1 ? `${id}:${amt}` : id;
@@ -160,20 +163,23 @@ export const formatExportCode = (
     R.join(';'),
   )(R.toPairs(selected));
 
-  if (isNotEmpty(buildNotes)) {
-    const notesJson = JSON.stringify(buildNotes);
-    const notesB64 = Base64.toBase64(notesJson, true);
-    result += `;notes=${notesB64}`;
-  }
-
   const sections = [
+    ['notes', buildNotes],
     ['variables', buttons.variables],
     ['points', buttons.amounts],
-    ['images', pictures],
+    ['images', exportablePictures(pictures, false)],
   ] as const;
   for (const [key, value] of sections) {
     if (R.isEmpty(value)) continue;
     const section = `${key}=${Base64.toBase64(JSON.stringify(value), true)}`;
+    result = result ? `${result};${section}` : section;
+  }
+
+  // Files are base64 already: wrapping them in a section would encode them twice
+  for (const [id, picture] of R.toPairs(pictures)) {
+    const file = splitFilePicture(picture);
+    if (!file) continue;
+    const section = `file=${id}:${file.type}:${file.payload}`;
     result = result ? `${result};${section}` : section;
   }
 

@@ -3,10 +3,13 @@ import * as R from 'ramda';
 
 import type { ProjectNote } from '~/lib/types/v1';
 import type { Pictures, Selections } from '~/lib/types/viewer/selection';
-import { readPictures } from '~/lib/viewer/pictures/values';
+import { joinFilePicture, readPictures } from '~/lib/viewer/pictures/values';
 
 // A picture entry of a legacy code: the choice id, then the picture.
 const PICTURE_RX = /^([^/;,]+)\/IMG#(.*)$/;
+
+// An uploaded file in a new-style code. Ids may hold `:`, the rest cannot.
+const FILE_RX = /^(.*):([a-z]+):([^:]*)$/;
 
 const LEGACY_RX =
   /^(?:[a-zA-Z0-9-_!@&.]+(?:\/ON#\d+)?)(?:,[a-zA-Z0-9-_!@&.]+(?:\/ON#\d+)?)*$/;
@@ -100,7 +103,21 @@ export function parseImportCode(
         return;
       }
       if (part.startsWith('images=')) {
-        pictures = readPictures(readSection('images', part.substring(7)));
+        Object.assign(
+          pictures,
+          readPictures(readSection('images', part.substring(7))),
+        );
+        return;
+      }
+      if (part.startsWith('file=')) {
+        const file = FILE_RX.exec(part.substring(5));
+        if (file) {
+          const [, id, type, payload] = file;
+          Object.assign(
+            pictures,
+            readPictures({ [id]: joinFilePicture(type, payload) }),
+          );
+        }
         return;
       }
       if (part.startsWith('points=')) {
