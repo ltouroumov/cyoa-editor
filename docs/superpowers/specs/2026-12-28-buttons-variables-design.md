@@ -14,18 +14,20 @@ Variables are part of the same work: a button is the only thing that changes one
 | One-time variable button | 0 | 0 |
 | Add to a point type | 0 | 0 |
 
+The last kind is unused because the legacy viewer ignores it, although the
+legacy creator implements it. It is built anyway, so that the editor can offer
+it.
+
 ## Goals
 
 - Button rows show their button and it works.
 - Random rolls, uniform and weighted.
 - Variable toggles, readable by every requirement in the project.
-- Toggle states survive saved builds and build codes.
+- Point buttons, adding a random amount to a point type.
+- Toggle states and rolled amounts survive saved builds and build codes.
 
 ## Non-goals
 
-- The "add to a point type" button and its min/max range (`btnPointAddon`,
-  `pointTypeRandom`, `randomMin`, `randomMax`, `buttonTypeRadio: sumaddon`). The
-  legacy image viewer never reads them. Mark N/A in `docs/feature-parity.md`.
 - `variables[].isTrue`: dead in legacy.
 - Matching legacy roll odds or its accidental deselects.
 - Editor support.
@@ -51,23 +53,29 @@ Optional fields in `lib/types/v1` and `lib/import/schema/v1-format.ts`
 - Row: `buttonText`, `buttonId`, `buttonType`, `buttonRandom`,
   `buttonRandomNumber` (number or string), `isWeightedRandom`,
   `onlyUnselectedChoices`, `onlyIfNoChoices`
+- Row, point buttons: `buttonTypeRadio`, `btnPointAddon`, `pointTypeRandom`,
+  `randomMin`, `randomMax` (numbers or strings)
 - Choice: `randomWeight` (number or string)
 
 ## Buttons
 
-On a row with `isButtonRow`, the button takes the place of the row image (the
-image is not shown, as in legacy), following the row's layout template. It is
-labelled `buttonText`, with words and HTML applied as for titles. It takes that
-place even when the row has no image, and the "hide row images" setting does not
-hide it. Padding is `rowButtonXPadding` (top and bottom) and
-`rowButtonYPadding` (sides) in px, from the row's styling when it has private
-styling and the project's otherwise; 0 or missing keeps the default look.
-The row's choices stay clickable as usual.
+On a row with `isButtonRow`, the button sits under the row text, inside the row
+header, in every layout template. The row image is still shown (legacy hides it;
+3 of 392 button rows have one). The button is labelled `buttonText`, with words
+and HTML applied as for titles. The "hide row text" setting does not hide it.
+Padding is `rowButtonXPadding` (top and bottom) and `rowButtonYPadding` (sides)
+in px, from the row's styling when it has private styling and the project's
+otherwise; 0 or missing keeps the default look. The row's choices stay clickable
+as usual.
 
 With `onlyIfNoChoices`, any button (roll or variable) is disabled while the row
 has a selection.
 
-`buttonRandom` decides the kind: true is a roll, otherwise a variable button.
+The kind of button:
+
+1. `buttonTypeRadio` is `sumaddon` and `btnPointAddon` is true: point button.
+2. Otherwise, `buttonRandom` is true: roll.
+3. Otherwise: variable button.
 
 ## Rolls
 
@@ -92,6 +100,25 @@ With `isWeightedRandom`, each candidate's chance is proportional to
 Otherwise all candidates are equally likely.
 
 A roll button is disabled when there is nothing to draw.
+
+## Point buttons
+
+A press draws a whole number from `randomMin` to `randomMax`, both included
+(missing or unreadable: 0; a reversed range is swapped), and adds it to the point
+type `pointTypeRandom`. A negative number subtracts. A button naming no known
+point type is disabled.
+
+Pressing again re-rolls: the new amount replaces the row's previous one. The
+button shows the amount currently applied *(my call)*.
+
+The amounts are separate state, one per row. An amount counts as part of the
+point type's starting value everywhere totals or point requirements are
+computed.
+
+A roll re-runs the same pruning as a selection change, so a lower re-roll can
+deselect choices. The below-zero guard does not block it *(my call)*. "Clear
+Choices", loading or unloading a project, and a choice with
+`cleanACtivatedOnSelect` remove all amounts *(my call, matching variables)*.
 
 ## Variables
 
@@ -122,23 +149,30 @@ only.
 
 ## Saved builds and codes
 
-- "Clear Choices" turns variables off too, and toggling one marks the build
-  modified. Everywhere that asks "is there anything here?" (import clear and
-  overwrite confirmation, build card confirmations, updating a build) counts
-  active variables as well as choices.
-- Saved builds gain an optional list of active variables. Loading a build
-  replaces the current variables with it (none, for older builds).
-- Both export code formats list active variable ids alongside choice ids, as
-  codes do. Import recognises variable ids, so codes made by the legacy viewer
-  restore toggles.
-- Text and Markdown exports have no list of variables. Requirement lines in the
-  Markdown export name them the same way as on screen.
+- "Clear Choices" turns variables off and removes rolled amounts, and pressing
+  any button marks the build modified. Everywhere that asks "is there anything
+  here?" (import clear and overwrite confirmation, build card confirmations,
+  updating a build) counts active variables and rolled amounts as well as
+  choices.
+- Saved builds gain optional lists of active variables and rolled amounts.
+  Loading a build replaces the current ones (none, for older builds).
+- The viewer's own code format gains two sections, encoded like `notes=`
+  (URL-safe base64 of JSON): `variables=` (a list of ids) and `points=` (row id
+  to amount). Variable ids do not appear among the choices.
+- The legacy code format lists active variable ids alongside choice ids, as the
+  legacy viewer does. It has no place for rolled amounts, which are left out.
+- Import reads both sections, and also treats a variable id found in a choice
+  list as a variable, so codes from the legacy viewer restore toggles. Amounts
+  for rows that are not point buttons are ignored.
+- Text and Markdown exports have no list of variables or amounts; their totals
+  include the amounts. Requirement lines in the Markdown export name variables
+  the same way as on screen.
 
 ## Testing
 
-Unit tests in `lib` for the draw (with an injected random source), for pruning
-after a toggle, and for code export and import. A sample project in
-`docs/samples/` covering both roll kinds and a toggle, and a browser check.
+Unit tests in `lib` for the draws (with an injected random source), for pruning
+after a toggle or a re-roll, and for code export and import. A sample project in
+`docs/samples/` covering all four button kinds, and a browser check.
 
 Update `docs/feature-parity.md`.
 
