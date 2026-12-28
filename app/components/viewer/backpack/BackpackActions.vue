@@ -26,6 +26,21 @@
       :rounded="true"
       @click="$emit('markdown')"
     />
+    <!-- Narrow screens are full width anyway -->
+    <Button
+      v-if="hasFixedWidth"
+      v-tooltip.bottom="widthLabel"
+      class="!hidden md:!inline-flex"
+      :aria-label="widthLabel"
+      :icon="
+        fullWidthBackpack
+          ? 'iconify carbon--minimize size-5'
+          : 'iconify carbon--maximize size-5'
+      "
+      severity="secondary"
+      :rounded="true"
+      @click="fullWidthBackpack = !fullWidthBackpack"
+    />
     <Button
       v-tooltip.bottom="'Settings'"
       aria-label="Settings"
@@ -80,7 +95,11 @@
 <script setup lang="ts">
 import { useSettingRefs } from '~/composables/viewer/useSettingStore';
 
-defineProps<{ isExporting: boolean }>();
+defineProps<{
+  isExporting: boolean;
+  /** Whether the project sets a backpack width to toggle away from. */
+  hasFixedWidth: boolean;
+}>();
 defineEmits<{
   (e: 'image' | 'html' | 'markdown'): void;
 }>();
@@ -90,7 +109,11 @@ const {
   hideImagesInBackpack,
   hideTextInBackpack,
   lockBackpackObjects,
+  fullWidthBackpack,
 } = useSettingRefs();
+const widthLabel = computed(() =>
+  fullWidthBackpack.value ? 'Project Width' : 'Full Width',
+);
 
 const settingsPopover = ref();
 const toggleSettings = (event: Event) => {

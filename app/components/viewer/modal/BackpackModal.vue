@@ -12,12 +12,14 @@
     <template #container>
       <!-- The dialog covers the mask, so clicks around the panel land here -->
       <div
-        class="grid grid-cols-[auto_minmax(0,1fr)_auto] grid-rows-[auto_minmax(0,1fr)] md:grid-rows-[minmax(0,1fr)] gap-2 p-2 md:p-4 w-full h-full"
+        class="grid justify-center grid-cols-[auto_minmax(0,1fr)_auto] md:grid-cols-[auto_minmax(0,var(--backpack-width,1fr))_auto] grid-rows-[auto_minmax(0,1fr)] md:grid-rows-[minmax(0,1fr)] gap-2 p-2 md:p-4 w-full h-full"
+        :style="{ '--backpack-width': panelWidth }"
         @mousedown.self="isBackpackVisible = false"
       >
         <BackpackActions
           class="col-start-1 row-start-1 self-start justify-self-start"
           :is-exporting="isExporting"
+          :has-fixed-width="configuredWidth !== undefined"
           @mousedown.self="isBackpackVisible = false"
           @image="exportToImage()"
           @html="downloadHtml()"
@@ -71,7 +73,9 @@ import {
   useSettingRefs,
   useSettingStore,
 } from '~/composables/viewer/useSettingStore';
+import { useViewerProjectRefs } from '~/composables/viewer/useViewerProjectStore';
 import { useViewerRefs } from '~/composables/viewer/useViewerStore';
+import { backpackWidth } from '~/lib/viewer/style/backpackWidth';
 
 const { resolveDisplaySettings } = useSettingStore();
 const { isBackpackVisible } = useViewerRefs();
@@ -80,6 +84,7 @@ const {
   hideImagesInBackpack,
   hideTextInBackpack,
   lockBackpackObjects,
+  fullWidthBackpack,
 } = useSettingRefs();
 const { exportToHtml } = useBackpackRender();
 const {
@@ -90,6 +95,14 @@ const {
   error: exportError,
 } = useBackpackImageExport();
 const { downloadMarkdown } = useBackpackExport();
+
+const { project } = useViewerProjectRefs();
+const configuredWidth = computed(() =>
+  backpackWidth(project.value?.data.styling),
+);
+const panelWidth = computed(() =>
+  fullWidthBackpack.value ? undefined : configuredWidth.value,
+);
 
 const isDownloadingHtml = ref(false);
 const isExporting = computed(

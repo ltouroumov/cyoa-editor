@@ -15,6 +15,7 @@ export const useSettingStore = defineStore(
     const hideImagesInBackpack = ref<boolean>(false);
     const hideTextInBackpack = ref<boolean>(false);
     const lockBackpackObjects = ref<boolean>(true);
+    const fullWidthBackpack = ref<boolean>(false);
     const loadProjectOnStartup = ref<string>('');
     const lightThemeUI = ref<boolean>(false);
     const hideRemoteImages = ref<boolean>(false);
@@ -41,6 +42,7 @@ export const useSettingStore = defineStore(
       hideImagesInBackpack,
       hideTextInBackpack,
       lockBackpackObjects,
+      fullWidthBackpack,
       loadProjectOnStartup,
       lightThemeUI,
       hideRemoteImages,

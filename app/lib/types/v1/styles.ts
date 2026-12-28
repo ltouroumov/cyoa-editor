@@ -204,4 +204,6 @@ export type BarStyles = {
 export type ProjectStyles = RowStyles &
   BarStyles & {
     backgroundColor: string;
+    /** In pixels; the backpack fills the window without it. */
+    backPackWidth?: number | string;
   };
