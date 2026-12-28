@@ -27,6 +27,11 @@ function drawable(
 ): (obj: ProjectObj) => boolean {
   const activeIds = [...R.keys(state.selected), ...state.variables];
   const points = computePointTotals(lookup, state.selected, state);
+  // Only a protected point type can refuse a selection. Trying one out is
+  // costly, so it is skipped when there is none.
+  const canBeRefused = lookup.pointTypes.some(
+    (pt) => pt.belowZeroNotAllowed === true,
+  );
 
   return (obj) =>
     !row.isInfoRow &&
@@ -35,7 +40,7 @@ function drawable(
     !drawn.has(obj.id) &&
     (!row.isWeightedRandom || choiceWeight(obj) > 0) &&
     buildConditions(obj)(activeIds, points) &&
-    applySelection(lookup, state, obj.id, true) !== null;
+    (!canBeRefused || applySelection(lookup, state, obj.id, true) !== null);
 }
 
 function pick(row: ProjectRow, candidates: ProjectObj[], rng: Rng): ProjectObj {
@@ -88,8 +93,10 @@ export function isButtonDisabled(
     case 'points':
       return !lookup.pointTypes.some((pt) => pt.id === row.pointTypeRandom);
     case 'variable':
+      // An id that names a choice is that choice, never a variable.
       return (
         !row.buttonId ||
+        !!lookup.getObject(row.buttonId) ||
         (!row.buttonType && state.variables.includes(row.buttonId))
       );
     case 'roll':

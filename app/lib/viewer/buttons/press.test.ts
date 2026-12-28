@@ -143,4 +143,25 @@ describe('pressing a button', () => {
     const unknown = setup('pb', { ...sumRow, pointTypeRandom: 'zz' });
     expect(isButtonDisabled(unknown.lookup, unknown.row, state())).toBe(true);
   });
+
+  it('never treats a choice id as a variable', () => {
+    const { lookup, row } = setup('vb', { buttonId: 'a', buttonType: true });
+    expect(isButtonDisabled(lookup, row, state())).toBe(true);
+    expect(pressButton(lookup, row, state()).variables).toEqual([]);
+  });
+
+  // Trying a selection re-checks every selected choice, and this runs for each
+  // roll button on every change. Only a protected point type can refuse one.
+  it('does not try out draws when no point type can refuse them', () => {
+    const { lookup, row } = setup('r2', { buttonRandom: true });
+    const requireds = vi.fn(() => []);
+    Object.defineProperty(lookup.getObject('a'), 'requireds', {
+      get: requireds,
+    });
+    const taken = state({ selected: { a: 1 } });
+    lookup.pointTypes.forEach((pt) => (pt.belowZeroNotAllowed = false));
+
+    expect(isButtonDisabled(lookup, row, taken)).toBe(false);
+    expect(requireds).not.toHaveBeenCalled();
+  });
 });
