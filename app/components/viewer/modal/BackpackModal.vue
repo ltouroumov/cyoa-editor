@@ -68,10 +68,30 @@
     <div class="pack-content flex-grow-1 bg-dark">
       <div class="pack-actions mb-3">
         <div class="pack-actions-download">
-          <Button @click="exportToImage()"> Download Image (Beta)</Button>
-          <Button @click="exportToHtml()"> Download HTML</Button>
+          <Button :disabled="isExporting" @click="exportToImage()">
+            Download Image
+          </Button>
+          <Button :disabled="isExporting" @click="downloadHtml()">
+            Download HTML
+          </Button>
           <Button @click="downloadMarkdown()"> Download Markdown</Button>
         </div>
+        <div v-if="progress" class="flex items-center gap-2" role="status">
+          <span v-if="progress.total > 0">
+            Rendering part {{ progress.part }} of {{ progress.total }}
+          </span>
+          <span v-else>Preparing …</span>
+          <Button severity="secondary" variant="outlined" @click="cancel()">
+            Cancel
+          </Button>
+        </div>
+      </div>
+      <div v-if="failedImages > 0" class="mb-3" role="alert">
+        {{ failedImages }} images could not be read and were replaced by a
+        placeholder
+      </div>
+      <div v-if="exportError" class="mb-3 text-red-400" role="alert">
+        The export failed: {{ exportError }}
       </div>
       <BackpackView
         ref="backpackRef"
@@ -98,6 +118,7 @@ import BackpackView from '~/components/viewer/backpack/BackpackView.vue';
 import ExportCode from '~/components/viewer/backpack/ExportCode.vue';
 import ImportCode from '~/components/viewer/backpack/ImportCode.vue';
 import { useBackpackExport } from '~/composables/viewer/useBackpackExport';
+import { useBackpackImageExport } from '~/composables/viewer/useBackpackImageExport';
 import { useBackpackRender } from '~/composables/viewer/useBackpackRender';
 import {
   useSettingRefs,
@@ -113,12 +134,40 @@ const {
   hideTextInBackpack,
   lockBackpackObjects,
 } = useSettingRefs();
-const { exportToImage, exportToHtml } = useBackpackRender();
+const { exportToHtml } = useBackpackRender();
+const {
+  exportToImage,
+  cancel,
+  progress,
+  failedImages,
+  error: exportError,
+} = useBackpackImageExport();
 const { downloadMarkdown } = useBackpackExport();
 
 const backpackRef = ref<InstanceType<typeof BackpackView>>();
 const settingsPopover = ref();
 const isLoading = ref(false);
+
+const isDownloadingHtml = ref(false);
+const isExporting = computed(
+  () => isDownloadingHtml.value || progress.value !== null,
+);
+const downloadHtml = async () => {
+  isDownloadingHtml.value = true;
+  exportError.value = null;
+  try {
+    await exportToHtml();
+  } catch (cause) {
+    console.error(cause);
+    exportError.value = cause instanceof Error ? cause.message : String(cause);
+  } finally {
+    isDownloadingHtml.value = false;
+  }
+};
+
+watch(isBackpackVisible, (visible) => {
+  if (!visible) cancel();
+});
 
 const toggleSettings = (event: any) => {
   settingsPopover.value.toggle(event);

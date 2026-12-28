@@ -77,7 +77,7 @@ Overall: **viewer 101/102 · editor 21/104**
 - Backpack view (summary of selected choices, grouped) — viewer: [Done] · editor: [Missing] — `BackpackModal` / `BackpackView`; V2 only has a `BackpackRow {id}` stub
 - Backpack rows authored as normal rows (`backpack[]`, same shape as `rows[]`) — viewer: [Done] · editor: [Missing]
 - Per-group score subtotals in the backpack — viewer: [Done] · editor: [N/A]
-- Export backpack as image (PNG via SVG/canvas) — viewer: [Done] · editor: [N/A]
+- Export backpack as image (PNG, zipped in parts when large) — viewer: [Done] · editor: [N/A]
 - Export backpack as standalone HTML — viewer: [Done] · editor: [N/A]
 - Backpack styling (`Manage Backpack Design`, `backPackWidth`) — viewer: [Partial] · editor: [Missing] — row and choice styles apply to the backpack body; `backPackWidth` waits for the modal redesign
 - "Import selected choices from an id list" dialog (`importedChoicesIsOpen` / ActivatedViewer) — viewer: [Done] · editor: [N/A] — superseded by build codes + saved builds
