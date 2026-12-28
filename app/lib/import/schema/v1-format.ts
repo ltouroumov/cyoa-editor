@@ -283,6 +283,7 @@ const ProjectStylesSchema = z.toZod<ProjectStyles>()(
     z.intersection(RowStylesSchema, BarStylesSchema),
     z.object({
       backgroundColor: z.string(),
+      backPackWidth: z.union([z.number(), z.string()]).optional(),
     }),
   ),
 );

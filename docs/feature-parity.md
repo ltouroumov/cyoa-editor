@@ -50,7 +50,7 @@ Last reviewed: 2026-12-28 (result rows, counters and project download checked wi
 `docs/samples/styling-test.json`, layouts with `layout-test.json`; the editor column and most other `[Done]` rows
 were not re-audited)
 
-Overall: **viewer 101/102 · editor 21/104**
+Overall: **viewer 102/102 · editor 21/104**
 
 ---
 
@@ -72,14 +72,14 @@ Overall: **viewer 101/102 · editor 21/104**
 - Row result-group id (`row.resultGroupId`) — viewer: [Done] · editor: [Missing] — Backpack rows whose `resultGroupId` matches a group collect that group's selected choices, with per-group score subtotals
 - Group id usable as a target of "deactivate other choice" (deselect a whole group) — viewer: [Done] · editor: [Missing] — `resolveDeactivateTargets` expands a `deactivateThisChoice` token that is a row `resultGroupId` or a declared group id into its member choices
 
-## Backpack (viewer: 6/7; editor: 0/3)
+## Backpack (viewer: 7/7; editor: 0/3)
 
 - Backpack view (summary of selected choices, grouped) — viewer: [Done] · editor: [Missing] — `BackpackModal` / `BackpackView`; V2 only has a `BackpackRow {id}` stub
 - Backpack rows authored as normal rows (`backpack[]`, same shape as `rows[]`) — viewer: [Done] · editor: [Missing]
 - Per-group score subtotals in the backpack — viewer: [Done] · editor: [N/A]
 - Export backpack as image (PNG, zipped in parts when large) — viewer: [Done] · editor: [N/A]
 - Export backpack as standalone HTML — viewer: [Done] · editor: [N/A]
-- Backpack styling (`Manage Backpack Design`, `backPackWidth`) — viewer: [Partial] · editor: [Missing] — row and choice styles apply to the backpack body; `backPackWidth` waits for the modal redesign
+- Backpack styling (`Manage Backpack Design`, `backPackWidth`) — viewer: [Done] · editor: [Missing] — row and choice styles apply to the backpack body; `backPackWidth` caps the backpack panel on screen, not the exports
 - "Import selected choices from an id list" dialog (`importedChoicesIsOpen` / ActivatedViewer) — viewer: [Done] · editor: [N/A] — superseded by build codes + saved builds
 
 ## Choice selection behaviour (viewer: 8/8; editor: 1/8)
