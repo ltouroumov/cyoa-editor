@@ -19,6 +19,7 @@
         <BackpackActions
           class="col-start-1 row-start-1 self-start justify-self-start"
           :is-exporting="isExporting"
+          :has-fixed-width="configuredWidth !== undefined"
           @mousedown.self="isBackpackVisible = false"
           @image="exportToImage()"
           @html="downloadHtml()"
@@ -83,6 +84,7 @@ const {
   hideImagesInBackpack,
   hideTextInBackpack,
   lockBackpackObjects,
+  fullWidthBackpack,
 } = useSettingRefs();
 const { exportToHtml } = useBackpackRender();
 const {
@@ -95,7 +97,12 @@ const {
 const { downloadMarkdown } = useBackpackExport();
 
 const { project } = useViewerProjectRefs();
-const panelWidth = computed(() => backpackWidth(project.value?.data.styling));
+const configuredWidth = computed(() =>
+  backpackWidth(project.value?.data.styling),
+);
+const panelWidth = computed(() =>
+  fullWidthBackpack.value ? undefined : configuredWidth.value,
+);
 
 const isDownloadingHtml = ref(false);
 const isExporting = computed(
