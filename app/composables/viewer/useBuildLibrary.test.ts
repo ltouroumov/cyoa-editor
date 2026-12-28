@@ -33,6 +33,25 @@ describe('useBuildLibrary', () => {
     store.store = { status: 'loaded', file: makeProject(), local: false };
   });
 
+  it('saves, restores and updates pictures', async () => {
+    const file = makeProject();
+    file.data.rows[0].objects[1].isImageUpload = true;
+    store.store = { status: 'loaded', file, local: false };
+    store.setPicture('b', 'https://x/a.png');
+    const library = useBuildLibrary();
+    const build = await library.saveBuild('mine');
+    expect(build.pictures).toEqual({ b: 'https://x/a.png' });
+
+    store.clearChoices();
+    library.loadBuild(build);
+    expect(store.pictures).toEqual({ b: 'https://x/a.png' });
+    expect(store.buildModified).toBe(false);
+
+    store.setPicture('b', 'https://x/c.png');
+    expect(await library.saveLoadedBuild()).toBe('saved');
+    expect(builds.get(build.id).pictures).toEqual({ b: 'https://x/c.png' });
+  });
+
   it('saves the selection grouped by backpack row', async () => {
     store.setSelected({ a: 1, m: 2 }, true, true);
 

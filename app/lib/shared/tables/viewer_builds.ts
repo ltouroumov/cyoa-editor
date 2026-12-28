@@ -1,5 +1,5 @@
 import type { ProjectNote } from '~/lib/types/v1';
-import type { Selections } from '~/lib/types/viewer/selection';
+import type { Pictures, Selections } from '~/lib/types/viewer/selection';
 
 export type SavedBuildProject = {
   projectId?: string | number;
@@ -26,5 +26,6 @@ export type SavedBuildData = {
   selected?: Selections;
   variables?: string[];
   amounts?: Record<string, number>;
+  pictures?: Pictures;
   notes?: Record<string, ProjectNote>;
 };
