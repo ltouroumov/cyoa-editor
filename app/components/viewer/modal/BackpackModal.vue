@@ -40,18 +40,8 @@
               :display="display"
               :lock-backpack="lockBackpackObjects"
             />
-            <div class="flex lg:flex-row flex-col gap-2 justify-stretch p-4">
-              <div class="flex flex-col gap-2 grow basis-0">
-                <ImportCode class="grow basis-0" />
-                <div class="my-1 border-t border-surface-700"></div>
-                <ExportCode class="grow basis-0" />
-              </div>
-              <div
-                class="lg:mx-1 lg:border-l my-1 border-t border-surface-700"
-              ></div>
-              <ExportText class="grow basis-0" />
-            </div>
           </div>
+          <BackpackDrawer />
         </div>
         <Button
           class="col-start-3 row-start-1 self-start"
@@ -68,10 +58,9 @@
 
 <script setup lang="ts">
 import BackpackActions from '~/components/viewer/backpack/BackpackActions.vue';
+import BackpackDrawer from '~/components/viewer/backpack/BackpackDrawer.vue';
 import BackpackExportStatus from '~/components/viewer/backpack/BackpackExportStatus.vue';
 import BackpackView from '~/components/viewer/backpack/BackpackView.vue';
-import ExportCode from '~/components/viewer/backpack/ExportCode.vue';
-import ImportCode from '~/components/viewer/backpack/ImportCode.vue';
 import { useBackpackExport } from '~/composables/viewer/useBackpackExport';
 import { useBackpackImageExport } from '~/composables/viewer/useBackpackImageExport';
 import { useBackpackRender } from '~/composables/viewer/useBackpackRender';
