@@ -136,6 +136,7 @@ export type ProjectRow = {
   isInfoRow: boolean;
   isButtonRow: boolean;
   isResultRow: boolean;
+  resultShowRowTitle?: boolean;
 
   // Button rows (`isButtonRow`)
   buttonText?: string;

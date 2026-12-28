@@ -424,6 +424,7 @@ const ProjectRowSchema = z.toZod<ProjectRow>()(
     isInfoRow: z.boolean(),
     isButtonRow: z.boolean(),
     isResultRow: z.boolean(),
+    resultShowRowTitle: z.boolean().optional(),
     buttonText: z.string().optional(),
     buttonId: z.string().optional(),
     buttonType: z.boolean().optional(),
