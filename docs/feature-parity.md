@@ -50,7 +50,7 @@ Last reviewed: 2026-12-28 (result rows, counters and project download checked wi
 `docs/samples/styling-test.json`, layouts with `layout-test.json`; the editor column and most other `[Done]` rows
 were not re-audited)
 
-Overall: **viewer 100/102 · editor 21/104**
+Overall: **viewer 101/102 · editor 21/104**
 
 ---
 
@@ -132,7 +132,7 @@ Overall: **viewer 100/102 · editor 21/104**
 - Point type icon / image (`iconIsOn` / `image` / `imageOnSide` / `imageSidePlacement`) — viewer: [Done] · editor: [Deferred] — shown beside score labels
 - Fixed point bar showing all (gated) point types — viewer: [Done] · editor: [N/A] — `ViewScoreStatus` / `RowScores`
 
-## Requirements & conditions (viewer: 7/8; editor: 5/8)
+## Requirements & conditions (viewer: 8/8; editor: 5/8)
 
 - Require selected id, AND of up to four (`type: id`, `required: true`, `reqId`..`reqId3`) — viewer: [Done] · editor: [Done] — V2 `isSelected` / `allOf`
 - Incompatible with id(s) (`type: id`, `required: false`) — viewer: [Done] · editor: [Done] — V2 `isNotSelected`
@@ -140,7 +140,7 @@ Overall: **viewer 100/102 · editor 21/104**
 - Nested sub-conditions (`requireds` on a term) — viewer: [Done] · editor: [Done] — V2 `allOf` / `anyOf` nesting
 - Points threshold (`type: points`, operators `> >= == <= <`) — viewer: [Done] · editor: [Missing] — `conditions.ts` compiles a `points` term against live point totals threaded into the condition fn; legacy operator numbering `1:> 2:>= 3:== 4:<= 5:<`, absent operator ⇒ `>=`; `required: false` cleanly inverts the term. V1→V2 import still falls through; V2 has no score predicate
 - Point comparison of two point types (`type: pointCompare`, `reqId` vs `reqId1`) — viewer: [Done] · editor: [Missing] — same mechanism; `pointCompare` uses its own legacy numbering `1:> 2:== 3:>=`
-- Requirement display text (`showRequired` / `beforeText` / `afterText`, resolves ids and point names to titles) — viewer: [Partial] · editor: [?] — `points` and `pointCompare` terms read `(err:unknown-condition)`
+- Requirement display text (`showRequired` / `beforeText` / `afterText`, resolves ids and point names to titles) — viewer: [Done] · editor: [?] — point terms read `Points < 10` / `Points > Mana`; legacy omits the operator and shows nothing for comparisons
 - Transitive incompatibility resolution (deselecting A cascades to anything that needed A) — viewer: [Done] · editor: [N/A] — `clearIncompatibleChoices`; a Neo improvement over legacy's ad-hoc handling
 - Split row-display condition vs choice-eligibility condition — viewer: [N/A] · editor: [Done] — Neo improvement (`RowRequirements.display` vs `.choices`); V1 has one list
 

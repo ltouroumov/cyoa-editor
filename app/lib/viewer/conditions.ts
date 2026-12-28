@@ -137,14 +137,26 @@ const POINT_COMPARE_OPERATORS: Record<number, string> = {
   3: '>=',
 };
 
-const POINTS = (term: ConditionTerm): Condition => {
+// `null` when the term restricts nothing.
+export const pointsCheck = (term: ConditionTerm) => {
   const threshold = Number(term.reqPoints);
-  if (!Number.isFinite(threshold)) return ALWAYS;
+  if (!Number.isFinite(threshold)) return null;
 
   const operator =
     term.operator === undefined ? '>=' : POINTS_OPERATORS[term.operator];
-  if (operator === undefined) return ALWAYS;
+  return operator === undefined ? null : { operator, threshold };
+};
 
+export const pointCompareOperator = (term: ConditionTerm): string | null =>
+  term.operator === undefined
+    ? null
+    : (POINT_COMPARE_OPERATORS[term.operator] ?? null);
+
+const POINTS = (term: ConditionTerm): Condition => {
+  const check = pointsCheck(term);
+  if (check === null) return ALWAYS;
+
+  const { operator, threshold } = check;
   const lhs = POINT_SUM(term.reqId);
   // Legacy compares equality with parseInt on both sides.
   const code =
@@ -155,11 +167,8 @@ const POINTS = (term: ConditionTerm): Condition => {
 };
 
 const POINT_COMPARE = (term: ConditionTerm): Condition => {
-  const operator =
-    term.operator === undefined
-      ? undefined
-      : POINT_COMPARE_OPERATORS[term.operator];
-  if (operator === undefined) return ALWAYS;
+  const operator = pointCompareOperator(term);
+  if (operator === null) return ALWAYS;
 
   const lhs = POINT_SUM(term.reqId);
   const rhs = POINT_SUM(term.reqId1);

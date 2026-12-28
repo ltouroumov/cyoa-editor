@@ -22,6 +22,7 @@ import {
 import { useWords } from '~/composables/viewer/useWords';
 import type { ConditionTerm } from '~/lib/types/v1';
 import { buildConditions, buildRootCondition } from '~/lib/viewer/conditions';
+import { requirementText } from '~/lib/viewer/requirementText';
 import { formatText } from '~/lib/viewer/text';
 
 const $props = defineProps<{
@@ -32,7 +33,7 @@ const $props = defineProps<{
 
 const { nameRequirement } = useViewerProjectStore();
 
-const { activeIds } = useViewerProjectRefs();
+const { activeIds, getPointType } = useViewerProjectRefs();
 const { points } = usePoints();
 const { expand } = useWords();
 
@@ -47,41 +48,16 @@ const isActive = computed<boolean>(() => {
   return exec(activeIds.value, points.value);
 });
 
-// `null` hides the line: it would name only unlabelled variables.
-const condText = computed<string | null>(() => {
-  let prefix: string = '';
-  if (!$props.req.required && $props.showAlways) {
-    prefix = 'Incompatible: ';
-  } else if ($props.req.beforeText) {
-    prefix = `${$props.req.beforeText.trim()} `;
-  }
-
-  let body: string = '';
-  if ($props.req.type === 'id') {
-    const name = nameRequirement($props.req.reqId);
-    if (name === null) return null;
-    body = name;
-  } else if ($props.req.type === 'or') {
-    const ids = $props.req.orRequired.map(({ req }) => req).filter(Boolean);
-    const names = ids.map(nameRequirement).filter((name) => name !== null);
-    if (ids.length > 0 && names.length === 0) return null;
-    for (const [idx, name] of names.entries()) {
-      if (idx > 0) {
-        body += idx === names.length - 1 ? ', or ' : ', ';
-      }
-      body += name;
-    }
-  } else {
-    body = '(err:unknown-condition)';
-  }
-
-  let suffix: string = '';
-  if ($props.req.afterText) {
-    suffix = ` ${$props.req.afterText.trim()}`;
-  }
-
-  return `${prefix}${body}${suffix}`;
-});
+const condText = computed<string | null>(() =>
+  requirementText(
+    $props.req,
+    {
+      requirementName: nameRequirement,
+      pointTypeName: (id) => getPointType.value(id)?.name,
+    },
+    $props.showAlways,
+  ),
+);
 </script>
 
 <style lang="scss">
