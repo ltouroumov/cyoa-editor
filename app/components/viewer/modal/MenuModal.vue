@@ -51,6 +51,8 @@
               <ExportCode />
               <div class="my-2 border-t border-surface-700"></div>
               <ExportText />
+              <div class="my-2 border-t border-surface-700"></div>
+              <DownloadProject />
             </TabPanel>
 
             <TabPanel value="library">
@@ -67,6 +69,7 @@
 </template>
 
 <script setup lang="ts">
+import DownloadProject from '~/components/viewer/DownloadProject.vue';
 import ProjectMenu from '~/components/viewer/ProjectMenu.vue';
 import ViewerSettings from '~/components/viewer/settings/ViewerSettings.vue';
 import RichText from '~/components/viewer/utils/RichText.vue';

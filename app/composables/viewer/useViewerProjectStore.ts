@@ -50,8 +50,7 @@ import { requirementName } from '~/lib/viewer/requirementNames';
 import {
   applyButtonState,
   applySelection,
-  decrementAmount,
-  incrementAmount,
+  nextAmount,
 } from '~/lib/viewer/selection/select';
 
 export type LoadProjectData =
@@ -363,14 +362,19 @@ export const useViewerProjectStore = defineStore('project', () => {
       setSelected(id, true);
     } else {
       const obj = getObject.value(id);
-      selected.value[id] = incrementAmount(obj, selected.value[id], incValue);
+      selected.value[id] = nextAmount(
+        lookup.value,
+        buildState(),
+        obj,
+        incValue,
+      );
     }
   };
 
   const decSelected = (id: string, decValue: number = 1) => {
     if (R.has(id, selected.value)) {
       const obj = getObject.value(id);
-      const nextValue = decrementAmount(obj, selected.value[id], decValue);
+      const nextValue = nextAmount(lookup.value, buildState(), obj, -decValue);
       if (nextValue <= 0) {
         setSelected(id, false);
       } else {

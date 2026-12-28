@@ -4,7 +4,7 @@
     :class="{
       selected: isSelected,
       disabled: !isEnabled,
-      notSelectable: obj.isNotSelectable || row.isInfoRow,
+      notSelectable: isUnclickable(obj) || row.isInfoRow,
       canToggle: canToggle,
       hasPrivateStyling: obj.isPrivateStyling,
     }"
@@ -37,6 +37,7 @@ import ViewScores from '~/components/viewer/ViewScores.vue';
 import { useObject } from '~/composables/viewer/useObject';
 import { useViewerStore } from '~/composables/viewer/useViewerStore';
 import type { ProjectObj, ProjectRow } from '~/lib/types/v1';
+import { isUnclickable } from '~/lib/viewer/choiceView';
 
 const $props = defineProps<{
   row: ProjectRow;

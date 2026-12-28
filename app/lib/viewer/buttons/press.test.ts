@@ -41,6 +41,14 @@ const sumRow = {
 };
 
 describe('pressing a button', () => {
+  it('never draws an object button', () => {
+    const { lookup, row } = setup('obj-buttons', { buttonRandom: true });
+    row.objects = [
+      { id: 'z', requireds: [], scores: [], isButtonObject: true } as any,
+    ];
+    expect(isButtonDisabled(lookup, row, state())).toBe(true);
+  });
+
   it('draws a choice not already selected, within the row limit', () => {
     const { lookup, row } = setup('r2', { buttonRandom: true });
     const one = pressButton(lookup, row, state(), first);

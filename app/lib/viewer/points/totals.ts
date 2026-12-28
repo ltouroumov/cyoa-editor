@@ -9,6 +9,7 @@ import type {
 } from '~/lib/types/viewer/selection';
 import { emptyButtonState } from '~/lib/viewer/buttons/rules';
 import { buildConditions } from '~/lib/viewer/conditions';
+import { counterSums } from '~/lib/viewer/points/counter';
 import {
   collectPointMutators,
   resolvePointTotals,
@@ -16,10 +17,11 @@ import {
 
 type ScoreRes = { id: string } & ScoreAcc;
 
-// Amounts rolled by point buttons count as part of the starting sum.
+// Amounts rolled by point buttons and counted picks are part of the starting sum.
 const startingSums = (
   lookup: ProjectLookup,
   amounts: Record<string, number>,
+  selected: Selections,
 ): Record<string, number> => {
   const sums: Record<string, number> = R.pipe(
     R.map(({ id, startingSum }: PointType): [string, number] => [
@@ -34,6 +36,12 @@ const startingSums = (
     if (pointTypeId !== undefined && pointTypeId in sums) {
       sums[pointTypeId] += amount;
     }
+  }
+
+  for (const [pointTypeId, count] of Object.entries(
+    counterSums(lookup, selected),
+  )) {
+    sums[pointTypeId] += count;
   }
 
   return sums;
@@ -56,7 +64,11 @@ export const computeSelectionScores = (
   // (pre-delta) sums: the running totals aren't known while they are still
   // being computed here. This mirrors the legacy viewer's order-dependent
   // behaviour closely enough for a rare edge case.
-  const _startingSums = startingSums(lookup, buttons.amounts);
+  const _startingSums = startingSums(
+    lookup,
+    buttons.amounts,
+    globalSelected ?? selected,
+  );
 
   return R.pipe(
     R.map((id: string): { obj: ProjectObj; count: number } => ({
@@ -107,7 +119,7 @@ export const computePointTotals = (
   selected: Selections,
   buttons: ButtonState = emptyButtonState(),
 ): Record<string, number> => {
-  const sums = startingSums(lookup, buttons.amounts);
+  const sums = startingSums(lookup, buttons.amounts, selected);
   const acc = computeSelectionScores(lookup, selected, undefined, buttons);
   const mutators = collectPointMutators(R.keys(selected), lookup.getObject);
   return resolvePointTotals({

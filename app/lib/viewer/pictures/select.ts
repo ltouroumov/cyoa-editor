@@ -1,6 +1,7 @@
 import * as R from 'ramda';
 
 import type { BuildState, ProjectLookup } from '~/lib/types/viewer/selection';
+import { isUnclickable } from '~/lib/viewer/choiceView';
 import { buildConditions } from '~/lib/viewer/conditions';
 import { computePointTotals } from '~/lib/viewer/points/totals';
 import { applySelection } from '~/lib/viewer/selection/select';
@@ -27,7 +28,7 @@ export function selectForPicture(
   const obj = lookup.getObject(objId);
   if (
     R.has(objId, current.selected) ||
-    obj.isNotSelectable ||
+    isUnclickable(obj) ||
     obj.cleanACtivatedOnSelect ||
     lookup.getRow(lookup.getObjectRow(objId)).isInfoRow ||
     !meetsRequirements(lookup, current, objId)

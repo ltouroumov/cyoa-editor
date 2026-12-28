@@ -5,7 +5,7 @@
         <div
           v-if="canToggle"
           class="btn-decrement"
-          :class="{ 'opacity-40': selectedAmount <= minSelectedAmount }"
+          :class="{ 'opacity-40': !canDecrement }"
           @click="decrement"
         >
           <i class="pi pi-minus" />
@@ -35,7 +35,7 @@
         <div
           v-if="canToggle"
           class="btn-increment"
-          :class="{ 'opacity-40': selectedAmount >= maxSelectedAmount }"
+          :class="{ 'opacity-40': !canIncrement }"
           @click="increment"
         >
           <i class="pi pi-plus" />
@@ -45,7 +45,7 @@
         v-if="mode === 'edit'"
         class="absolute right-0 left-0 top-0 pt-10 flex flex-col px-2 py-1 p-inputtext z-5"
       >
-        <div class="h-6 flex flex-row items-center px-2">
+        <div v-if="hasMax" class="h-6 flex flex-row items-center px-2">
           <Slider
             v-model="selectedAmount"
             class="w-full"
@@ -55,7 +55,7 @@
         </div>
         <div class="flex flex-row justify-between items-center">
           <span>min: {{ minSelectedAmount }}</span>
-          <span>max: {{ maxSelectedAmount }}</span>
+          <span v-if="hasMax">max: {{ maxSelectedAmount }}</span>
         </div>
       </div>
     </div>
@@ -72,12 +72,16 @@ const {
   selectedAmount,
   minSelectedAmount,
   maxSelectedAmount,
+  canIncrement,
+  canDecrement,
   increment,
   decrement,
 } = useObject({
   obj: computed(() => $props.obj),
   canToggle: computed(() => $props.canToggle),
 });
+
+const hasMax = computed(() => Number.isFinite(maxSelectedAmount.value));
 
 const mode = ref<'show' | 'edit'>('show');
 const amountInput = computed({

@@ -88,11 +88,13 @@ export type ProjectObj = {
 
   isSelectableMultiple: boolean;
   isNotSelectable: boolean;
+  isButtonObject?: boolean;
   isVisible: boolean;
   isImageUpload: boolean;
   numMultipleTimesMinus: number | string;
   numMultipleTimesPluss: number | string;
   multipleUseVariable: number;
+  isMultipleUseVariable?: boolean;
   multipleScoreId: string;
 
   addToAllowChoice: boolean;
@@ -134,6 +136,7 @@ export type ProjectRow = {
   isInfoRow: boolean;
   isButtonRow: boolean;
   isResultRow: boolean;
+  resultShowRowTitle?: boolean;
 
   // Button rows (`isButtonRow`)
   buttonText?: string;

@@ -9,7 +9,9 @@ import {
   drawCount,
   rollRange,
 } from '~/lib/viewer/buttons/rules';
+import { isUnclickable } from '~/lib/viewer/choiceView';
 import { buildConditions } from '~/lib/viewer/conditions';
+import { counterPointType } from '~/lib/viewer/points/counter';
 import { computePointTotals } from '~/lib/viewer/points/totals';
 import {
   applyButtonState,
@@ -27,20 +29,21 @@ function drawable(
 ): (obj: ProjectObj) => boolean {
   const activeIds = [...R.keys(state.selected), ...state.variables];
   const points = computePointTotals(lookup, state.selected, state);
-  // Only a protected point type can refuse a selection. Trying one out is
-  // costly, so it is skipped when there is none.
-  const canBeRefused = lookup.pointTypes.some(
+  // Only a protected point type or a full counter can refuse a selection.
+  // Trying one out is costly, so it is skipped when neither applies.
+  const hasProtected = lookup.pointTypes.some(
     (pt) => pt.belowZeroNotAllowed === true,
   );
 
   return (obj) =>
     !row.isInfoRow &&
-    !obj.isNotSelectable &&
+    !isUnclickable(obj) &&
     !R.has(obj.id, state.selected) &&
     !drawn.has(obj.id) &&
     (!row.isWeightedRandom || choiceWeight(obj) > 0) &&
     buildConditions(obj)(activeIds, points) &&
-    (!canBeRefused || applySelection(lookup, state, obj.id, true) !== null);
+    ((!hasProtected && counterPointType(lookup, obj) === null) ||
+      applySelection(lookup, state, obj.id, true) !== null);
 }
 
 function pick(row: ProjectRow, candidates: ProjectObj[], rng: Rng): ProjectObj {

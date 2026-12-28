@@ -33,8 +33,34 @@
           <RowButton v-if="row.isButtonRow" :row="row" />
         </div>
       </div>
+      <!-- A plain list: the loader never drops an item that leaves it -->
+      <div
+        v-if="row.isResultRow && isVisible"
+        class="row g-2"
+        :class="[justifyClass, { 'obj-height-natural': !equaliseHeights }]"
+      >
+        <div
+          v-for="pick in picks"
+          :key="pick.obj.id"
+          class="result-pick"
+          :class="getSizeClasses(pick.obj, row)"
+        >
+          <RichText
+            v-if="row.resultShowRowTitle"
+            class="result-row-title"
+            :text="pick.row.title"
+          />
+          <ViewProjectObj
+            :obj="pick.obj"
+            :row="row"
+            :display="display"
+            :template="objTemplateOverride"
+            force-width="result-card"
+          />
+        </div>
+      </div>
       <CollectionLoader
-        v-if="row.objects.length > 0"
+        v-else-if="!row.isResultRow && row.objects.length > 0"
         :is-visible="isVisible"
         :items="row.objects"
         :step="10"
@@ -98,13 +124,14 @@ import {
   rowTemplateClass,
 } from '~/lib/viewer/layout/rowLayout';
 import { getSizeClasses } from '~/lib/viewer/layout/sizes';
+import { resultChoices } from '~/lib/viewer/resultRow';
 
 const $props = defineProps<{
   row: ProjectRow;
   display?: DisplaySettings;
 }>();
 
-const { project, activeIds } = useViewerProjectRefs();
+const { project, projectRows, selected, activeIds } = useViewerProjectRefs();
 const { points } = usePoints();
 
 const condition = computed(() => buildConditions($props.row));
@@ -117,6 +144,12 @@ const isVisible = computed(() =>
 // height. Matches `imageCyoaViewer/Row.vue` which only reads the global flag.
 const equaliseHeights = computed(
   () => project.value?.data.styling.objectHeight !== false,
+);
+
+const picks = computed(() =>
+  $props.row.isResultRow
+    ? resultChoices(projectRows.value, selected.value, $props.row)
+    : [],
 );
 
 const hasImage = computed(
@@ -189,6 +222,16 @@ const objTemplateOverride = computed(() => resolveObjectTemplate($props.row));
         grid-template-columns: 1fr var(--row-image-column);
         grid-template-areas: 'header image';
       }
+    }
+  }
+
+  // The column takes the choice's width, leaving room for its row's title
+  .result-pick {
+    display: flex;
+    flex-direction: column;
+
+    .result-card {
+      flex: 1;
     }
   }
 
