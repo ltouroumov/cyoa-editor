@@ -57,6 +57,7 @@ export function useBuildLibrary() {
       selected: clone($store.selected.value),
       variables: clone($store.variables.value),
       amounts: clone($store.amounts.value),
+      pictures: clone($store.pictures.value),
       notes: clone($store.buildNotes.value),
     };
     const entryId = await db.viewer_builds.add(entry);
@@ -88,6 +89,7 @@ export function useBuildLibrary() {
       entry.selected = clone($store.selected.value);
       entry.variables = clone($store.variables.value);
       entry.amounts = clone($store.amounts.value);
+      entry.pictures = clone($store.pictures.value);
     }
     await db.viewer_builds.put(entry);
 
@@ -121,6 +123,7 @@ export function useBuildLibrary() {
     loadSelection(selectionsFromBuild(build), {
       variables: build.variables ?? [],
       amounts: build.amounts ?? {},
+      pictures: build.pictures ?? {},
     });
 
     $store.buildNotes.value = build.notes ?? {};

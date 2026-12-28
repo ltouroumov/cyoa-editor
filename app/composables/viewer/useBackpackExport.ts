@@ -1,3 +1,5 @@
+import { computed } from 'vue';
+
 import { useBackpack } from '~/composables/viewer/useBackpack';
 import { usePoints } from '~/composables/viewer/usePoints';
 import {
@@ -13,12 +15,18 @@ import {
   formatExportText,
   formatLegacyExportCode,
 } from '~/lib/viewer/export';
+import {
+  exportablePictures,
+  isFilePicture,
+} from '~/lib/viewer/pictures/values';
 import { requirementName } from '~/lib/viewer/requirementNames';
 import { stripHtml } from '~/lib/viewer/text';
 import { expandObject, expandPackRows } from '~/lib/viewer/words';
 
 type ExportCodeOptions = {
   legacy?: boolean;
+  /** Put uploaded files in the code too, not only links. */
+  includeFiles?: boolean;
 };
 
 export function useBackpackExport() {
@@ -42,10 +50,29 @@ export function useBackpackExport() {
       options,
     );
 
-  const createExportCode = (options: ExportCodeOptions) =>
-    options.legacy
-      ? formatLegacyExportCode(selected.value, store.getObject, store.variables)
-      : formatExportCode(selected.value, buildNotes.value, store.buttons);
+  const hasFilePictures = computed(() =>
+    Object.values(store.pictures).some(isFilePicture),
+  );
+
+  const createExportCode = (options: ExportCodeOptions) => {
+    const pictures = exportablePictures(
+      store.pictures,
+      options.includeFiles ?? false,
+    );
+    return options.legacy
+      ? formatLegacyExportCode(
+          selected.value,
+          store.getObject,
+          store.variables,
+          pictures,
+        )
+      : formatExportCode(
+          selected.value,
+          buildNotes.value,
+          store.buttons,
+          pictures,
+        );
+  };
 
   const downloadMarkdown = () => {
     const content = formatExportMarkdown({
@@ -74,5 +101,10 @@ export function useBackpackExport() {
     );
   };
 
-  return { createExportText, createExportCode, downloadMarkdown };
+  return {
+    createExportText,
+    createExportCode,
+    hasFilePictures,
+    downloadMarkdown,
+  };
 }

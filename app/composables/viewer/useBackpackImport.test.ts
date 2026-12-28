@@ -19,6 +19,7 @@ describe('useBackpackImport', () => {
       selections: { a: 1, b: 3 },
       variables: [],
       amounts: {},
+      pictures: {},
       notes: undefined,
     });
   });
@@ -28,6 +29,7 @@ describe('useBackpackImport', () => {
       selections: { a: 1, b: 2 },
       variables: [],
       amounts: {},
+      pictures: {},
       notes: undefined,
     });
   });

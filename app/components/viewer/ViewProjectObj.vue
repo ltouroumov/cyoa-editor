@@ -23,7 +23,7 @@
         :class="[objTemplateClass, objHeightClass]"
       >
         <div v-if="hasImage" class="obj-image-container">
-          <ViewImage :element="obj" :always-enable="alwaysEnable" />
+          <ViewImage :element="shown" :always-enable="alwaysEnable" />
         </div>
         <div class="obj-body">
           <div class="obj-header">
@@ -43,6 +43,11 @@
               :enable-show-more="!display?.hideObjectRequirementMore"
               :show-active="!display?.hideObjectRequirementStatus"
               @show-more="showParents()"
+            />
+            <PictureButton
+              v-if="pictureControls && obj.isImageUpload"
+              :obj="obj"
+              :disabled="!isEnabled"
             />
           </div>
           <div
@@ -106,11 +111,15 @@ import { isEmpty, isNotEmpty, isNotNil, length } from 'ramda';
 
 import StyleObj from './style/StyleObj.vue';
 
+import PictureButton from '~/components/viewer/PictureButton.vue';
 import ProjectObjMulti from '~/components/viewer/ProjectObjMulti.vue';
 import RichText from '~/components/viewer/utils/RichText.vue';
 import ViewScores from '~/components/viewer/ViewScores.vue';
 import { useObject } from '~/composables/viewer/useObject';
-import { useViewerProjectStore } from '~/composables/viewer/useViewerProjectStore';
+import {
+  useViewerProjectRefs,
+  useViewerProjectStore,
+} from '~/composables/viewer/useViewerProjectStore';
 import { useViewerStore } from '~/composables/viewer/useViewerStore';
 import type { ProjectObj, ProjectRow } from '~/lib/types/v1';
 import {
@@ -121,6 +130,7 @@ import {
 import type { DisplaySettings } from '~/lib/viewer/displaySettings';
 import { resolveReqFilterVisible } from '~/lib/viewer/layout/reqFilterVisible';
 import { getSizeClasses } from '~/lib/viewer/layout/sizes';
+import { displayedImage } from '~/lib/viewer/pictures/values';
 import { ViewContext } from '~/lib/viewer/viewContext';
 
 const LazyViewAddon = defineAsyncComponent(() => import('./ViewAddon.vue'));
@@ -135,6 +145,8 @@ const $props = defineProps<{
   display?: Partial<DisplaySettings>;
   allowOverflow?: boolean;
   showAddons?: boolean;
+  /** Offer to add a picture to an upload choice: main view only. */
+  pictureControls?: boolean;
 }>();
 
 const _object = useObject({
@@ -167,10 +179,16 @@ const objShowAddons = computed(() => {
   return false;
 });
 
+const { pictures } = useViewerProjectRefs();
+// The choice as drawn: the player's picture stands in for its own image
+const shown = computed(() =>
+  displayedImage($props.obj, pictures.value[$props.obj.id]),
+);
+
 const hasImage = computed(
   () =>
-    isNotNil($props.obj.image) &&
-    isNotEmpty($props.obj.image) &&
+    isNotNil(shown.value.image) &&
+    isNotEmpty(shown.value.image) &&
     !$props.display?.hideObjectImages,
 );
 
