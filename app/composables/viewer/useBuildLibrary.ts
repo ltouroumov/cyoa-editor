@@ -94,6 +94,25 @@ export function useBuildLibrary() {
     return entry;
   };
 
+  /** Writes the current build back to the saved one that was loaded. */
+  const saveLoadedBuild = async (): Promise<'saved' | 'empty' | 'missing'> => {
+    const loaded = $store.buildData.value;
+    // Read it again: it may have been renamed or deleted since it was loaded.
+    const current = loaded && (await db.viewer_builds.get(loaded.id));
+    if (!current) {
+      $store.buildData.value = null;
+      return 'missing';
+    }
+    if (!$store.hasChoices.value) return 'empty';
+
+    $store.buildData.value = await updateBuild(current, {
+      $choices: true,
+      $notes: true,
+    });
+    $store.buildModified.value = false;
+    return 'saved';
+  };
+
   const deleteBuild = async (build: SavedBuildData) => {
     await db.viewer_builds.delete(build.id);
   };
@@ -147,6 +166,7 @@ export function useBuildLibrary() {
     loadBuild,
     saveBuild,
     updateBuild,
+    saveLoadedBuild,
     deleteBuild,
     exportBuilds,
     importBuilds,

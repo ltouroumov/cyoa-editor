@@ -109,6 +109,12 @@ export const useViewerProjectStore = defineStore('project', () => {
   const buildNotes = ref<Record<string, ProjectNote>>({});
   const buildModified = ref<boolean>(false);
 
+  // A loaded build belongs to its project: saving must not reach it afterwards.
+  const forgetLoadedBuild = (): void => {
+    buildData.value = null;
+    buildModified.value = false;
+  };
+
   const backpack: ComputedRef<ProjectRow[]> = computed(
     () => project.value?.data.backpack ?? [],
   );
@@ -193,6 +199,7 @@ export const useViewerProjectStore = defineStore('project', () => {
   const loadProject = async (provider: ProjectProvider) => {
     store.value = { status: 'loading' };
     resetBuildState();
+    forgetLoadedBuild();
 
     const setProgress = (progress: string): Promise<void> =>
       nextTick(() => {
@@ -236,6 +243,7 @@ export const useViewerProjectStore = defineStore('project', () => {
   const unloadProject = () => {
     store.value = { status: 'empty' };
     resetBuildState();
+    forgetLoadedBuild();
   };
 
   const setSelected = (
