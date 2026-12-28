@@ -52,6 +52,13 @@ describe('build codes with pictures', () => {
     ).toMatchObject({ selections: {}, pictures: { u: L } });
   });
 
+  it('keeps the order of a legacy code', () => {
+    const result = parseImportCode(
+      `a,u/IMG#${L.replaceAll(',', '/CHAR#')},b/ON#2`,
+    );
+    expect(Object.keys(result!.selections)).toEqual(['a', 'u', 'b']);
+  });
+
   it('ignores unsafe and damaged pictures', () => {
     expect(parseImportCode('a,u/IMG#javascript:alert(1)')).toMatchObject({
       selections: { a: 1, u: 1 },

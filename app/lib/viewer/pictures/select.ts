@@ -38,7 +38,9 @@ export function selectForPicture(
   if (!next || !R.has(objId, next.selected)) return null;
 
   const keeps =
-    Object.keys(current.selected).every((id) => R.has(id, next.selected)) &&
+    Object.keys(current.selected).every(
+      (id) => (next.selected[id] ?? 0) >= current.selected[id],
+    ) &&
     R.equals(current.variables, next.variables) &&
     R.equals(current.amounts, next.amounts);
   return keeps ? next : null;

@@ -4,7 +4,10 @@ import { ref, shallowRef } from 'vue';
 
 import { useViewerProjectStore } from '~/composables/viewer/useViewerProjectStore';
 import type { ProjectObj, ProjectRow } from '~/lib/types/v1';
+import { parseImportCode } from '~/lib/viewer/importCode';
 import { makeProject } from '~/lib/viewer/testing/fixtureProject';
+
+vi.spyOn(console, 'log').mockImplementation(() => {});
 
 vi.stubGlobal('ref', ref);
 vi.stubGlobal('shallowRef', shallowRef);
@@ -50,6 +53,10 @@ const withUploads = () => {
     ]),
     row('one', [obj('o1'), upload('ou')], { allowedChoices: 1 }),
     row('info', [upload('ui')], { isInfoRow: true }),
+    row('fx', [
+      obj('dz', { deactivateOtherChoice: true, deactivateThisChoice: 'u' }),
+      upload('um2', { activateOtherChoice: true, activateThisChoice: 'm' }),
+    ]),
   );
   return file;
 };
@@ -89,6 +96,21 @@ describe('player pictures', () => {
     store.setPicture('ux', P);
     expect(store.selected).toEqual({ o1: 1 });
     expect(Object.keys(store.pictures)).toEqual(['ou', 'ux']);
+  });
+
+  it('keeps the count of a choice that selecting would reset', () => {
+    store.setSelected('m', true);
+    store.incSelected('m', 2);
+    store.setPicture('um2', P);
+    expect(store.selected).toEqual({ m: 3 });
+  });
+
+  it('loads a legacy code in the order it was selected', () => {
+    // `dz` deactivates `u` when it comes after it, so the order matters
+    const code = parseImportCode(`dz,u/IMG#${P}`)!;
+    store.loadSelection(code.selections, code);
+    expect(store.selected).toEqual({ dz: 1, u: 1 });
+    expect(store.pictures).toEqual({ u: P });
   });
 
   it('refuses unmet requirements, other choices and bad values', () => {

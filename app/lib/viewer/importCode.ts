@@ -67,23 +67,19 @@ export function parseImportCode(
   const listed = parts.filter((part) => knownVariables.includes(part));
   const others = parts.filter((part) => !knownVariables.includes(part));
   // Picture entries do not fit the legacy shape either.
-  const uploads = others.flatMap((part) => {
-    const match = PICTURE_RX.exec(part);
-    return match ? [{ id: match[1], picture: match[2] }] : [];
-  });
   const choices = others.filter((part) => !PICTURE_RX.test(part));
 
   if (choices.length === 0 || LEGACY_RX.test(choices.join(','))) {
     console.log(`Legacy Import Mode`);
     variables = listed;
-    uploads.forEach(({ id, picture }) => {
-      selections[id] = 1;
-      pictures[id] = picture.replaceAll('/CHAR#', ',');
-    });
-    pictures = readPictures(pictures);
-    choices.forEach((part) => {
+    // In the order of the code: a choice may deactivate the ones before it
+    others.forEach((part) => {
+      const upload = PICTURE_RX.exec(part);
       const sepIdx = part.indexOf('/ON#');
-      if (sepIdx === -1) {
+      if (upload) {
+        selections[upload[1]] = 1;
+        pictures[upload[1]] = upload[2].replaceAll('/CHAR#', ',');
+      } else if (sepIdx === -1) {
         selections[part] = 1;
       } else {
         const objId = part.substring(0, sepIdx);
@@ -91,6 +87,7 @@ export function parseImportCode(
         selections[objId] = Number.parseInt(amountS);
       }
     });
+    pictures = readPictures(pictures);
   } else {
     R.split(';', _code).forEach((part) => {
       // Named sections hold everything that is not a choice
