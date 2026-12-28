@@ -16,19 +16,22 @@
 <script setup lang="ts">
 import { isNil, isNotNil } from 'ramda';
 
+import { ImageSourceKey } from '~/composables/viewer/backpackImageSource';
 import { useImageCache } from '~/composables/viewer/useImageCache';
 import { useWords } from '~/composables/viewer/useWords';
 import type { HasImage } from '~/lib/types/v1';
 import { stripHtml } from '~/lib/viewer/text';
 
 const { loadImageSrc } = useImageCache();
+const imageSource = inject(ImageSourceKey, loadImageSrc);
 const { expand } = useWords();
 const $props = defineProps<{
   element: HasImage & { title?: string };
   alwaysEnable?: boolean;
 }>();
 
-const isVisible = ref<boolean>(false);
+// An image that must always show does not wait to be scrolled into view
+const isVisible = ref<boolean>($props.alwaysEnable ?? false);
 const imageSrc = ref<string | null>(null);
 
 const wrapper = ref<HTMLDivElement>();
@@ -56,13 +59,17 @@ onUnmounted(() => {
   observer.disconnect();
 });
 
-watch([isVisible, () => $props.element], ([isVisible0, newValue]) => {
-  if (isVisible0) {
-    loadImageSrc(newValue).then((src) => {
-      imageSrc.value = src;
-    });
-  }
-});
+watch(
+  [isVisible, () => $props.element],
+  ([isVisible0, newValue]) => {
+    if (isVisible0) {
+      imageSource(newValue).then((src) => {
+        imageSrc.value = src;
+      });
+    }
+  },
+  { immediate: true },
+);
 </script>
 
 <style scoped lang="scss">

@@ -1,56 +1,35 @@
 import canvasSize from 'canvas-size';
 import { elementToSVG, inlineResources } from 'dom-to-svg';
 
+import { resolveUrl } from '~/lib/shared/url';
+import { rewriteCssUrls } from '~/lib/viewer/backpackExport/sources';
+
 export const copyStyles = (sourceDoc: Document, targetDoc: Document): void => {
   for (const styleSheet of Array.from(sourceDoc.styleSheets)) {
-    if (styleSheet.cssRules) {
-      // for <style> elements
-      const nwStyleElement = sourceDoc.createElement('style');
-
-      for (const cssRule of Array.from(styleSheet.cssRules)) {
-        // write the text of each rule into the body of the style element
-        nwStyleElement.append(sourceDoc.createTextNode(cssRule.cssText));
+    let rules: CSSRule[];
+    try {
+      rules = Array.from(styleSheet.cssRules);
+    } catch {
+      // Another site's rules cannot be read, so link to the sheet instead
+      if (styleSheet.href) {
+        const link = targetDoc.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = styleSheet.href;
+        targetDoc.head.append(link);
       }
-
-      targetDoc.head.append(nwStyleElement);
-    } else if (styleSheet.href) {
-      // for <link> elements loading CSS from a URL
-      const nwLinkElement = sourceDoc.createElement('link');
-
-      nwLinkElement.rel = 'stylesheet';
-      nwLinkElement.href = styleSheet.href;
-      targetDoc.head.append(nwLinkElement);
+      continue;
     }
+
+    // Relative addresses are relative to the sheet, which the copy is not
+    const base = styleSheet.href ?? sourceDoc.baseURI;
+    const style = targetDoc.createElement('style');
+    style.textContent = rewriteCssUrls(
+      rules.map((rule) => rule.cssText).join('\n'),
+      (url) => resolveUrl(url, base),
+    );
+    targetDoc.head.append(style);
   }
 };
-
-export const loadFrame = (url: string): Promise<HTMLIFrameElement> =>
-  new Promise((resolve, reject) => {
-    const frame = document.createElement('iframe');
-    frame.style.visibility = 'hidden';
-    frame.loading = 'eager';
-    frame.src = url;
-    frame.addEventListener('load', () => {
-      resolve(frame);
-    });
-    frame.addEventListener('error', (e) => {
-      reject(e);
-    });
-    document.body.appendChild(frame);
-  });
-
-export const openWindow = (url: string): Promise<Window> =>
-  new Promise((resolve, reject) => {
-    const wRef = window.open(url, '_blank');
-    if (!wRef) {
-      reject(new Error('Failed to create window'));
-      return;
-    }
-
-    wRef.addEventListener('load', () => {
-      resolve(wRef);
-    });
-  });
 
 const maxCanvasSize = async (size: number) => {
   const { width, height } = await canvasSize.maxArea({
