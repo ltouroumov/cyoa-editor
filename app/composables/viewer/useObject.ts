@@ -9,7 +9,7 @@ import {
 import type { ProjectObj, ProjectRow } from '~/lib/types/v1';
 import { isUnclickable } from '~/lib/viewer/choiceView';
 import { buildConditions } from '~/lib/viewer/conditions';
-import { nextAmount } from '~/lib/viewer/selection/select';
+import { amountBounds, nextAmount } from '~/lib/viewer/selection/select';
 export function useObject({
   obj,
   row,
@@ -60,16 +60,9 @@ export function useObject({
     },
   });
 
-  const minSelectedAmount = computed(() =>
-    typeof obj.value.numMultipleTimesMinus === 'string'
-      ? Number.parseInt(obj.value.numMultipleTimesMinus)
-      : obj.value.numMultipleTimesMinus,
-  );
-  const maxSelectedAmount = computed(() =>
-    typeof obj.value.numMultipleTimesPluss === 'string'
-      ? Number.parseInt(obj.value.numMultipleTimesPluss)
-      : obj.value.numMultipleTimesPluss,
-  );
+  const minSelectedAmount = computed(() => amountBounds(obj.value).min);
+  // `Infinity` when the project gives no usable limit
+  const maxSelectedAmount = computed(() => amountBounds(obj.value).max);
 
   // The count one more or one less pick would give
   const amountAfter = (by: number): number =>

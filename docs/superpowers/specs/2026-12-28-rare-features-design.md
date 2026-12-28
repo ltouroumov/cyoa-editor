@@ -34,6 +34,9 @@ mode, naming the currency they cost.)
 - The picks are ordinary selections (highlighted, in the backpack and codes).
 - The total is derived from the counts, so build codes need no new key.
 - Any other multiple choice keeps counting on its own.
+- A missing or unreadable bound means no upper limit and a lower limit of zero
+  (legacy refuses to add without a maximum). A saved count that is not a number
+  is restored as one pick.
 
 ## Object buttons (`isButtonObject`)
 

@@ -176,20 +176,37 @@ const enforceRowLimits =
     return addOrRemoveAll(removeObjIds, false)(sel);
   };
 
-const asNumber = (value: number | string): number =>
-  typeof value === 'string' ? Number.parseInt(value) : value;
+/**
+ * The limits of a multiple choice. Projects may leave them out or hold garbage,
+ * which must not reach the count: there is then no upper limit, and the lower
+ * one is zero.
+ */
+export function amountBounds(obj: ProjectObj): { min: number; max: number } {
+  const read = (value: unknown, fallback: number): number => {
+    const parsed = Number.parseInt(String(value));
+    return Number.isNaN(parsed) ? fallback : parsed;
+  };
+  return {
+    min: read(obj.numMultipleTimesMinus, 0),
+    max: read(obj.numMultipleTimesPluss, Infinity),
+  };
+}
+
+// Builds saved while a bad limit could reach the count may hold `NaN`
+const repairCounts = (selections: Selections): Selections =>
+  R.map((count) => (Number.isFinite(count) ? count : 1), selections);
 
 export const incrementAmount = (
   obj: ProjectObj,
   current: number,
   by: number,
-): number => Math.min(current + by, asNumber(obj.numMultipleTimesPluss));
+): number => Math.min(current + by, amountBounds(obj).max);
 
 export const decrementAmount = (
   obj: ProjectObj,
   current: number,
   by: number,
-): number => Math.max(current - by, asNumber(obj.numMultipleTimesMinus));
+): number => Math.max(current - by, amountBounds(obj).min);
 
 /** A choice's pick count after adding `by`, which is negative to remove. */
 export function nextAmount(
@@ -210,9 +227,7 @@ export function nextAmount(
   // choices may share
   const total = computePointTotals(lookup, state.selected, state)[pointTypeId];
   const room =
-    by > 0
-      ? asNumber(obj.numMultipleTimesPluss) - total
-      : total - asNumber(obj.numMultipleTimesMinus);
+    by > 0 ? amountBounds(obj).max - total : total - amountBounds(obj).min;
   return current + Math.sign(by) * Math.max(Math.min(Math.abs(by), room), 0);
 }
 
@@ -228,7 +243,7 @@ function counterIsFull(
     pointTypeId !== null &&
     computePointTotals(lookup, R.omit([obj.id], selected), buttons)[
       pointTypeId
-    ] >= asNumber(obj.numMultipleTimesPluss)
+    ] >= amountBounds(obj).max
   );
 }
 
@@ -256,7 +271,7 @@ export function applySelection(
     // Add or remove all the provided objects
     const validSelections = R.filter(
       ([objId, _count]) => R.isNotNil(lookup.getObject(objId)),
-      R.toPairs(target),
+      R.toPairs(repairCounts(target)),
     );
     const newSelected_ = R.reduce(
       (acc, [objId, count]) => {
