@@ -25,6 +25,7 @@ import type {
   ProjectLookup,
   Selections,
 } from '~/lib/types/viewer/selection';
+import * as buttonPress from '~/lib/viewer/buttons/press';
 import {
   buttonKind,
   emptyButtonState,
@@ -248,6 +249,26 @@ export const useViewerProjectStore = defineStore('project', () => {
     buildModified.value = true;
   };
 
+  const isButtonDisabled = (rowId: string): boolean =>
+    buttonPress.isButtonDisabled(
+      lookup.value,
+      lookup.value.getRow(rowId),
+      buildState(),
+    );
+
+  const pressButton = (rowId: string): void => {
+    const state = buildState();
+    const next = buttonPress.pressButton(
+      lookup.value,
+      lookup.value.getRow(rowId),
+      state,
+    );
+    if (next === state) return;
+
+    setBuildState(next);
+    buildModified.value = true;
+  };
+
   /** Replaces the whole build, as when loading a saved one or a code. */
   const loadSelection = (
     selections: Selections,
@@ -333,6 +354,8 @@ export const useViewerProjectStore = defineStore('project', () => {
     setButtons,
     loadSelection,
     clearChoices,
+    pressButton,
+    isButtonDisabled,
     incSelected,
     decSelected,
   };
