@@ -45,4 +45,15 @@ describe('build codes with button state', () => {
       amounts: {},
     });
   });
+
+  // Real projects have variables such as "Eye color".
+  it.each([
+    ['a,Eye color,b/ON#2', { a: 1, b: 2 }],
+    ['Eye color', {}],
+  ])('reads the legacy code %s', (code, selections) => {
+    expect(parseImportCode(code, ['Eye color'])).toMatchObject({
+      selections,
+      variables: ['Eye color'],
+    });
+  });
 });

@@ -55,9 +55,16 @@ export function parseImportCode(
   let variables: string[] = [];
   let amounts: Record<string, number> = {};
 
-  if (LEGACY_RX.test(_code)) {
+  // Variable ids may hold spaces, so they are taken out of a legacy list before
+  // the rest is checked against the legacy shape.
+  const parts = R.split(',', _code);
+  const listed = parts.filter((part) => knownVariables.includes(part));
+  const choices = parts.filter((part) => !knownVariables.includes(part));
+
+  if (choices.length === 0 || LEGACY_RX.test(choices.join(','))) {
     console.log(`Legacy Import Mode`);
-    R.split(',', _code).forEach((part) => {
+    variables = listed;
+    choices.forEach((part) => {
       const sepIdx = part.indexOf('/ON#');
       if (sepIdx === -1) {
         selections[part] = 1;
@@ -93,12 +100,12 @@ export function parseImportCode(
     });
   }
 
-  // Codes from the legacy viewer list variables among the choices
-  const listed = knownVariables.filter((id) => Object.hasOwn(selections, id));
+  // Variables listed among the choices of a new-style code count too
+  const stray = knownVariables.filter((id) => Object.hasOwn(selections, id));
 
   return {
-    selections: R.omit(listed, selections),
-    variables: R.uniq([...variables, ...listed]),
+    selections: R.omit(stray, selections),
+    variables: R.uniq([...variables, ...stray]),
     amounts,
     notes,
   };
