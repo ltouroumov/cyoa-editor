@@ -24,3 +24,11 @@ export type ProjectLookup = {
   getObjectRow: (id: string) => string;
   getPointType: (id: string) => PointType;
 };
+
+/** What the buttons have set. `amounts` holds rolled points, keyed by row id. */
+export type ButtonState = {
+  variables: string[];
+  amounts: Record<string, number>;
+};
+
+export type BuildState = ButtonState & { selected: Selections };

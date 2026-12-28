@@ -19,10 +19,18 @@ import type {
   ProjectStore,
 } from '~/lib/types/v1';
 import type {
+  BuildState,
+  ButtonState,
   IndexMapT,
   ProjectLookup,
   Selections,
 } from '~/lib/types/viewer/selection';
+import * as buttonPress from '~/lib/viewer/buttons/press';
+import {
+  buttonKind,
+  emptyButtonState,
+  variableIds,
+} from '~/lib/viewer/buttons/rules';
 import { parseProjectFile } from '~/lib/viewer/projectFile';
 import {
   buildIndexMap,
@@ -32,7 +40,9 @@ import {
   indexRows,
   mapObjectRows,
 } from '~/lib/viewer/projectIndex';
+import { requirementName } from '~/lib/viewer/requirementNames';
 import {
+  applyButtonState,
   applySelection,
   decrementAmount,
   incrementAmount,
@@ -77,9 +87,33 @@ export const useViewerProjectStore = defineStore('project', () => {
   const selected = ref<Selections>({});
   const selectedIds = computed(() => R.keys(selected.value));
 
+  const variables = ref<string[]>([]);
+  const amounts = ref<Record<string, number>>({});
+  const buttons = computed<ButtonState>(() => ({
+    variables: variables.value,
+    amounts: amounts.value,
+  }));
+  // What requirements are checked against.
+  const activeIds = computed<string[]>(() => [
+    ...selectedIds.value,
+    ...variables.value,
+  ]);
+  const hasChoices = computed(
+    () =>
+      !R.isEmpty(selected.value) ||
+      variables.value.length > 0 ||
+      !R.isEmpty(amounts.value),
+  );
+
   const buildData = ref<SavedBuildData | null>(null);
   const buildNotes = ref<Record<string, ProjectNote>>({});
   const buildModified = ref<boolean>(false);
+
+  // A loaded build belongs to its project: saving must not reach it afterwards.
+  const forgetLoadedBuild = (): void => {
+    buildData.value = null;
+    buildModified.value = false;
+  };
 
   const backpack: ComputedRef<ProjectRow[]> = computed(
     () => project.value?.data.backpack ?? [],
@@ -139,9 +173,33 @@ export const useViewerProjectStore = defineStore('project', () => {
 
   const isLoaded = computed(() => !!project.value);
 
+  const knownVariables = computed<string[]>(() =>
+    project.value ? variableIds(project.value.data) : [],
+  );
+  const nameRequirement = (id: string): string | null =>
+    requirementName(
+      id,
+      getObject.value,
+      projectRows.value,
+      knownVariables.value,
+    );
+
+  const buildState = (): BuildState => ({
+    selected: selected.value,
+    ...buttons.value,
+  });
+  const setBuildState = (next: BuildState): void => {
+    selected.value = next.selected;
+    variables.value = next.variables;
+    amounts.value = next.amounts;
+  };
+  const resetBuildState = (): void =>
+    setBuildState({ selected: {}, ...emptyButtonState() });
+
   const loadProject = async (provider: ProjectProvider) => {
     store.value = { status: 'loading' };
-    selected.value = {};
+    resetBuildState();
+    forgetLoadedBuild();
 
     const setProgress = (progress: string): Promise<void> =>
       nextTick(() => {
@@ -184,7 +242,8 @@ export const useViewerProjectStore = defineStore('project', () => {
   };
   const unloadProject = () => {
     store.value = { status: 'empty' };
-    selected.value = {};
+    resetBuildState();
+    forgetLoadedBuild();
   };
 
   const setSelected = (
@@ -192,16 +251,72 @@ export const useViewerProjectStore = defineStore('project', () => {
     isSelected: boolean,
     clearChoices: boolean = false,
   ): void => {
-    const newSelected = applySelection(
+    const next = applySelection(
       lookup.value,
-      selected.value,
+      buildState(),
       selectObj,
       isSelected,
       clearChoices,
     );
-    if (newSelected === null) return;
+    if (next === null) return;
 
-    selected.value = newSelected;
+    setBuildState(next);
+    buildModified.value = true;
+  };
+
+  const setButtons = (next: ButtonState): void => {
+    setBuildState(applyButtonState(lookup.value, selected.value, next));
+    buildModified.value = true;
+  };
+
+  const isButtonDisabled = (rowId: string): boolean =>
+    buttonPress.isButtonDisabled(
+      lookup.value,
+      lookup.value.getRow(rowId),
+      buildState(),
+    );
+
+  const pressButton = (rowId: string): void => {
+    const state = buildState();
+    const next = buttonPress.pressButton(
+      lookup.value,
+      lookup.value.getRow(rowId),
+      state,
+    );
+    if (next === state) return;
+
+    setBuildState(next);
+    buildModified.value = true;
+  };
+
+  /** Replaces the whole build, as when loading a saved one or a code. */
+  const loadSelection = (
+    selections: Selections,
+    state: ButtonState = emptyButtonState(),
+  ): void => {
+    const known = new Set(knownVariables.value);
+    const loaded: ButtonState = {
+      variables: state.variables.filter((id) => known.has(id)),
+      amounts: R.pickBy((_, rowId) => {
+        const row = lookup.value.getRow(rowId);
+        return !!row?.isButtonRow && buttonKind(row) === 'points';
+      }, state.amounts),
+    };
+
+    const next = applySelection(
+      lookup.value,
+      { selected: {}, ...loaded },
+      selections,
+      true,
+    );
+    if (next === null) return;
+
+    setBuildState(next);
+    buildModified.value = true;
+  };
+
+  const clearChoices = (): void => {
+    resetBuildState();
     buildModified.value = true;
   };
 
@@ -236,6 +351,13 @@ export const useViewerProjectStore = defineStore('project', () => {
     pointTypes,
     selected,
     selectedIds,
+    variables,
+    amounts,
+    buttons,
+    activeIds,
+    hasChoices,
+    knownVariables,
+    nameRequirement,
     buildData,
     buildNotes,
     buildModified,
@@ -250,6 +372,11 @@ export const useViewerProjectStore = defineStore('project', () => {
     indexMap,
     lookup,
     setSelected,
+    setButtons,
+    loadSelection,
+    clearChoices,
+    pressButton,
+    isButtonDisabled,
     incSelected,
     decSelected,
   };

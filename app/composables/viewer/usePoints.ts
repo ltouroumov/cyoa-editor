@@ -15,12 +15,18 @@ const usePointsStore = defineStore('points', () => {
   const store = useViewerProjectStore();
 
   const pointsForSelection = (selected: Selections) =>
-    computePointTotals(store.lookup, selected);
+    computePointTotals(store.lookup, selected, store.buttons);
 
   const computePointsForSelection = (
     selected: Selections,
     globalSelected?: Selections,
-  ) => computeSelectionScores(store.lookup, selected, globalSelected);
+  ) =>
+    computeSelectionScores(
+      store.lookup,
+      selected,
+      globalSelected,
+      store.buttons,
+    );
 
   const points = computed<Record<string, number>>(() =>
     pointsForSelection(R.clone(store.selected)),

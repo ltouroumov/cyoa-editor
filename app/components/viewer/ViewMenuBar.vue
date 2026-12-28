@@ -69,7 +69,7 @@ import { useViewerStore } from '~/composables/viewer/useViewerStore';
 
 const { toggleBackpack, toggleSearch, toggleProjectMenu, toggleNotes } =
   useViewerStore();
-const { buildData, buildModified } = useViewerProjectRefs();
+const { buildData } = useViewerProjectRefs();
 const $lib = useBuildLibrary();
 const $confirm = useConfirm();
 const $toast = useToast();
@@ -102,12 +102,16 @@ const updateCurrentBuild = async ($event: any) => {
         label: 'Save',
       },
       accept: async () => {
-        await $lib.updateBuild(buildData.value!);
-        buildModified.value = false;
+        const name = buildData.value?.name;
+        const result = await $lib.saveLoadedBuild();
         $toast.add({
-          severity: 'info',
-          summary: `Build Updated ${buildData.value!.name}`,
-          life: 1000,
+          severity: result === 'saved' ? 'info' : 'warn',
+          summary: {
+            saved: `Build Updated ${name}`,
+            empty: 'Nothing selected, build not saved',
+            missing: 'That saved build no longer exists',
+          }[result],
+          life: result === 'saved' ? 1000 : 3000,
         });
       },
     });

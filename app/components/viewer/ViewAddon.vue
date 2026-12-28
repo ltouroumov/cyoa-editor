@@ -50,12 +50,12 @@ const $props = defineProps<{
   parentEnabled?: boolean;
 }>();
 
-const { selectedIds } = useViewerProjectRefs();
+const { activeIds } = useViewerProjectRefs();
 const { points } = usePoints();
 
 const condition = computed(() => buildConditions($props.addon));
 const isEnabled = computed(() =>
-  condition.value(selectedIds.value, points.value),
+  condition.value(activeIds.value, points.value),
 );
 
 const viewerStore = useViewerStore();

@@ -107,6 +107,8 @@ export type ProjectObj = {
   idOfTheTextfieldWord?: string;
   wordChangeSelect?: string;
   wordChangeDeselect?: string;
+
+  randomWeight?: number | string;
 };
 
 export type ProjectRow = {
@@ -132,6 +134,21 @@ export type ProjectRow = {
   isInfoRow: boolean;
   isButtonRow: boolean;
   isResultRow: boolean;
+
+  // Button rows (`isButtonRow`)
+  buttonText?: string;
+  buttonId?: string;
+  buttonType?: boolean;
+  buttonTypeRadio?: string;
+  buttonRandom?: boolean;
+  buttonRandomNumber?: number | string;
+  isWeightedRandom?: boolean;
+  onlyUnselectedChoices?: boolean;
+  onlyIfNoChoices?: boolean;
+  btnPointAddon?: boolean;
+  pointTypeRandom?: string;
+  randomMin?: number | string;
+  randomMax?: number | string;
 
   objects: ProjectObj[];
 
@@ -169,7 +186,7 @@ export type RowGroup = {
 
 export type Variable = {
   id: string;
-  isTrue: boolean;
+  isTrue?: boolean;
 };
 
 export type Word = {
@@ -184,7 +201,7 @@ export type Project = {
   pointTypes: PointType[];
   rows: ProjectRow[];
   styling: ProjectStyles;
-  variables: Variable[];
+  variables?: Variable[];
   words?: Word[];
 };
 

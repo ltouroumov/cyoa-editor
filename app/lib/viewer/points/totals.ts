@@ -2,10 +2,12 @@ import * as R from 'ramda';
 
 import type { PointType, ProjectObj, Score } from '~/lib/types/v1';
 import type {
+  ButtonState,
   ProjectLookup,
   ScoreAcc,
   Selections,
 } from '~/lib/types/viewer/selection';
+import { emptyButtonState } from '~/lib/viewer/buttons/rules';
 import { buildConditions } from '~/lib/viewer/conditions';
 import {
   collectPointMutators,
@@ -14,8 +16,12 @@ import {
 
 type ScoreRes = { id: string } & ScoreAcc;
 
-const startingSums = (lookup: ProjectLookup): Record<string, number> =>
-  R.pipe(
+// Amounts rolled by point buttons count as part of the starting sum.
+const startingSums = (
+  lookup: ProjectLookup,
+  amounts: Record<string, number>,
+): Record<string, number> => {
+  const sums: Record<string, number> = R.pipe(
     R.map(({ id, startingSum }: PointType): [string, number] => [
       id,
       startingSum,
@@ -23,19 +29,34 @@ const startingSums = (lookup: ProjectLookup): Record<string, number> =>
     R.fromPairs,
   )(lookup.pointTypes);
 
+  for (const [rowId, amount] of Object.entries(amounts)) {
+    const pointTypeId = lookup.getRow(rowId)?.pointTypeRandom;
+    if (pointTypeId !== undefined && pointTypeId in sums) {
+      sums[pointTypeId] += amount;
+    }
+  }
+
+  return sums;
+};
+
 export const computeSelectionScores = (
   lookup: ProjectLookup,
   selected: Selections,
   globalSelected?: Selections,
+  buttons: ButtonState = emptyButtonState(),
 ): Record<string, ScoreAcc> => {
-  const _globalSelectedIds = R.keys(globalSelected ?? selected);
+  // Conditions see active variables as well as selected choices.
+  const _globalSelectedIds = [
+    ...R.keys(globalSelected ?? selected),
+    ...buttons.variables,
+  ];
   const _selectedIds = R.keys(selected);
 
   // A `type: points` condition on a score is evaluated against the base
   // (pre-delta) sums: the running totals aren't known while they are still
   // being computed here. This mirrors the legacy viewer's order-dependent
   // behaviour closely enough for a rare edge case.
-  const _startingSums = startingSums(lookup);
+  const _startingSums = startingSums(lookup, buttons.amounts);
 
   return R.pipe(
     R.map((id: string): { obj: ProjectObj; count: number } => ({
@@ -84,9 +105,10 @@ export const computeSelectionScores = (
 export const computePointTotals = (
   lookup: ProjectLookup,
   selected: Selections,
+  buttons: ButtonState = emptyButtonState(),
 ): Record<string, number> => {
-  const sums = startingSums(lookup);
-  const acc = computeSelectionScores(lookup, selected);
+  const sums = startingSums(lookup, buttons.amounts);
+  const acc = computeSelectionScores(lookup, selected, undefined, buttons);
   const mutators = collectPointMutators(R.keys(selected), lookup.getObject);
   return resolvePointTotals({
     pointTypeIds: R.union(R.keys(sums), R.keys(acc)),

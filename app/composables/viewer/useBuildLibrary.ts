@@ -26,7 +26,7 @@ type UpdateBuildOptions = Partial<Omit<SavedBuildData, 'id'>> & {
 export function useBuildLibrary() {
   const db = useDexie()!;
 
-  const { setSelected } = useViewerProjectStore();
+  const { loadSelection } = useViewerProjectStore();
   const $store = useViewerProjectRefs();
 
   const { expand } = useWords();
@@ -55,6 +55,8 @@ export function useBuildLibrary() {
       groups: selectedItems(),
       // The groups lose the selection order, which phrases depend on.
       selected: clone($store.selected.value),
+      variables: clone($store.variables.value),
+      amounts: clone($store.amounts.value),
       notes: clone($store.buildNotes.value),
     };
     const entryId = await db.viewer_builds.add(entry);
@@ -66,7 +68,7 @@ export function useBuildLibrary() {
     { $notes, $choices, ...rest }: UpdateBuildOptions = {},
   ): Promise<SavedBuildData> => {
     // Do not accidentally write an empty build
-    if ($choices && R.isEmpty($store.selected.value)) {
+    if ($choices && !$store.hasChoices.value) {
       return build;
     }
 
@@ -84,10 +86,31 @@ export function useBuildLibrary() {
       entry.project = getProjectInfo($store.store.value);
       entry.groups = selectedItems();
       entry.selected = clone($store.selected.value);
+      entry.variables = clone($store.variables.value);
+      entry.amounts = clone($store.amounts.value);
     }
     await db.viewer_builds.put(entry);
 
     return entry;
+  };
+
+  /** Writes the current build back to the saved one that was loaded. */
+  const saveLoadedBuild = async (): Promise<'saved' | 'empty' | 'missing'> => {
+    const loaded = $store.buildData.value;
+    // Read it again: it may have been renamed or deleted since it was loaded.
+    const current = loaded && (await db.viewer_builds.get(loaded.id));
+    if (!current) {
+      $store.buildData.value = null;
+      return 'missing';
+    }
+    if (!$store.hasChoices.value) return 'empty';
+
+    $store.buildData.value = await updateBuild(current, {
+      $choices: true,
+      $notes: true,
+    });
+    $store.buildModified.value = false;
+    return 'saved';
   };
 
   const deleteBuild = async (build: SavedBuildData) => {
@@ -95,7 +118,10 @@ export function useBuildLibrary() {
   };
 
   const loadBuild = (build: SavedBuildData) => {
-    setSelected(selectionsFromBuild(build), true, true);
+    loadSelection(selectionsFromBuild(build), {
+      variables: build.variables ?? [],
+      amounts: build.amounts ?? {},
+    });
 
     $store.buildNotes.value = build.notes ?? {};
     $store.buildData.value = build;
@@ -140,6 +166,7 @@ export function useBuildLibrary() {
     loadBuild,
     saveBuild,
     updateBuild,
+    saveLoadedBuild,
     deleteBuild,
     exportBuilds,
     importBuilds,

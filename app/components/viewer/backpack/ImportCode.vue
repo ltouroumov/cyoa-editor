@@ -18,7 +18,6 @@
 <script setup lang="ts">
 import { useConfirm } from 'primevue/useconfirm';
 import { useToast } from 'primevue/usetoast';
-import { isNotEmpty } from 'ramda';
 import { ref } from 'vue';
 
 import { useBackpackImport } from '~/composables/viewer/useBackpackImport';
@@ -29,8 +28,8 @@ import {
 
 const $confirm = useConfirm();
 const $toast = useToast();
-const { selected, buildNotes } = useViewerProjectRefs();
-const { setSelected } = useViewerProjectStore();
+const { hasChoices, buildNotes } = useViewerProjectRefs();
+const { loadSelection, clearChoices } = useViewerProjectStore();
 const { readImportCode: parseImportCode } = useBackpackImport();
 const importCode = ref<string>();
 
@@ -38,7 +37,7 @@ function readImportCode($event: any) {
   const result = parseImportCode(importCode.value);
 
   if (!result) {
-    if (isNotEmpty(selected.value)) {
+    if (hasChoices.value) {
       $confirm.require({
         header: 'Clear choices?',
         message: 'There are currently selected choices.',
@@ -53,7 +52,7 @@ function readImportCode($event: any) {
           label: 'Clear Choices',
         },
         accept: async () => {
-          selected.value = {};
+          clearChoices();
           buildNotes.value = {};
           $toast.add({
             severity: 'info',
@@ -66,7 +65,7 @@ function readImportCode($event: any) {
     return;
   }
 
-  if (isNotEmpty(selected.value)) {
+  if (hasChoices.value) {
     $confirm.require({
       header: 'Load this build?',
       message: 'There are choices already selected.',
@@ -81,7 +80,7 @@ function readImportCode($event: any) {
         label: 'Import',
       },
       accept: async () => {
-        setSelected(result.selections, true, true);
+        loadSelection(result.selections, result);
         if (result.notes) {
           buildNotes.value = result.notes;
         } else {
@@ -96,7 +95,7 @@ function readImportCode($event: any) {
       },
     });
   } else {
-    setSelected(result.selections, true, true);
+    loadSelection(result.selections, result);
     buildNotes.value = result.notes ?? {};
 
     importCode.value = '';

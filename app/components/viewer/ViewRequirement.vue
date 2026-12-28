@@ -1,11 +1,11 @@
 <template>
   <div
-    v-if="req.showRequired || showAlways"
+    v-if="(req.showRequired || showAlways) && condText !== null"
     class="obj-requirement break-normal"
     :class="{ disabled: !isEnabled }"
   >
     <!-- eslint-disable-next-line vue/no-v-html -->
-    <span v-html="formatText(expand(condText))"></span>
+    <span v-html="formatText(expand(condText ?? ''))"></span>
     <span
       v-if="isActive && showActive"
       class="iconify solar--check-circle-bold ms-1"
@@ -30,24 +30,25 @@ const $props = defineProps<{
   showActive?: boolean;
 }>();
 
-const { getObject } = useViewerProjectStore();
+const { nameRequirement } = useViewerProjectStore();
 
-const { selectedIds } = useViewerProjectRefs();
+const { activeIds } = useViewerProjectRefs();
 const { points } = usePoints();
 const { expand } = useWords();
 
 const enabledCond = computed(() => buildConditions($props.req));
 const isEnabled = computed<boolean>(() =>
-  enabledCond.value(selectedIds.value, points.value),
+  enabledCond.value(activeIds.value, points.value),
 );
 
 const activeCond = computed(() => buildRootCondition([$props.req]));
 const isActive = computed<boolean>(() => {
   const { exec } = activeCond.value;
-  return exec(selectedIds.value, points.value);
+  return exec(activeIds.value, points.value);
 });
 
-const condText = computed(() => {
+// `null` hides the line: it would name only unlabelled variables.
+const condText = computed<string | null>(() => {
   let prefix: string = '';
   if (!$props.req.required && $props.showAlways) {
     prefix = 'Incompatible: ';
@@ -57,14 +58,18 @@ const condText = computed(() => {
 
   let body: string = '';
   if ($props.req.type === 'id') {
-    body = `${getObject($props.req.reqId)?.title}`;
+    const name = nameRequirement($props.req.reqId);
+    if (name === null) return null;
+    body = name;
   } else if ($props.req.type === 'or') {
-    for (const [idx, { req }] of $props.req.orRequired.entries()) {
-      if (!req) continue;
+    const ids = $props.req.orRequired.map(({ req }) => req).filter(Boolean);
+    const names = ids.map(nameRequirement).filter((name) => name !== null);
+    if (ids.length > 0 && names.length === 0) return null;
+    for (const [idx, name] of names.entries()) {
       if (idx > 0) {
-        body += idx === $props.req.orRequired.length - 1 ? ', or ' : ', ';
+        body += idx === names.length - 1 ? ', or ' : ', ';
       }
-      body += getObject(req)?.title ?? '???';
+      body += name;
     }
   } else {
     body = '(err:unknown-condition)';

@@ -111,7 +111,7 @@ import type { DisplaySettings } from '~/lib/viewer/displaySettings';
 import { stripHtml } from '~/lib/viewer/text';
 
 const store = useViewerProjectStore();
-const { selectedIds, selected } = useViewerProjectRefs();
+const { activeIds, selected } = useViewerProjectRefs();
 const { loadImageSrc } = useImageCache();
 const { points } = usePoints();
 const { expand } = useWords();
@@ -151,7 +151,7 @@ const addonStates = computed(() => {
   for (let idx = 0; idx < R.length($props.obj.addons); idx++) {
     const addon = $props.obj.addons[idx];
     const isEnabled = computed(() =>
-      isAddonEnabled(addon, selectedIds.value, points.value),
+      isAddonEnabled(addon, activeIds.value, points.value),
     );
     states[idx] = isEnabled;
   }

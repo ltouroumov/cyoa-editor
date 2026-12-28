@@ -9,7 +9,8 @@ import type {
   ProjectObj,
 } from '~/lib/types/v1';
 import type { PackRow, PackRowChoice } from '~/lib/types/viewer/backpack';
-import type { Selections } from '~/lib/types/viewer/selection';
+import type { ButtonState, Selections } from '~/lib/types/viewer/selection';
+import { emptyButtonState } from '~/lib/viewer/buttons/rules';
 import { buildConditions } from '~/lib/viewer/conditions';
 import { stripHtml } from '~/lib/viewer/text';
 
@@ -30,6 +31,10 @@ type MarkdownInput = ExportInput & {
   points: Record<string, number>;
   getObject: (id: string) => ProjectObj;
   getPointType: (id: string) => PointType;
+  /** Active variables. */
+  variables?: string[];
+  /** How requirements name an id; `null` leaves it out. */
+  nameOf?: (id: string) => string | null;
 };
 
 const formatObject = (obj: ProjectObj, count: number): string => {
@@ -118,19 +123,23 @@ export const formatExportText = (
 export const formatLegacyExportCode = (
   selected: Selections,
   getObject: (id: string) => ProjectObj,
+  variables: string[] = [],
 ): string => {
-  return R.pipe(
+  const choices = R.pipe(
     R.map(([id, amt]) => {
       const object = getObject(id);
       return amt > 1 || object.isSelectableMultiple ? `${id}/ON#${amt}` : id;
     }),
-    R.join(','),
   )(R.toPairs(selected));
+
+  // Legacy codes keep variables in the same list as choices.
+  return [...choices, ...variables].join(',');
 };
 
 export const formatExportCode = (
   selected: Selections,
   buildNotes: Record<string, ProjectNote>,
+  buttons: ButtonState = emptyButtonState(),
 ): string => {
   // TODO: Include build notes
   let result = R.pipe(
@@ -146,13 +155,24 @@ export const formatExportCode = (
     result += `;notes=${notesB64}`;
   }
 
+  const sections = [
+    ['variables', buttons.variables],
+    ['points', buttons.amounts],
+  ] as const;
+  for (const [key, value] of sections) {
+    if (R.isEmpty(value)) continue;
+    const section = `${key}=${Base64.toBase64(JSON.stringify(value), true)}`;
+    result = result ? `${result};${section}` : section;
+  }
+
   return result;
 };
 
+/** A requirement line, or `null` when there is nothing to name. */
 const formatCondText = (
   req: ConditionTerm,
-  getObject: (id: string) => ProjectObj,
-): string => {
+  nameOf: (id: string) => string | null,
+): string | null => {
   let prefix = '';
   if (!req.required) {
     prefix = 'Incompatible: ';
@@ -162,14 +182,14 @@ const formatCondText = (
 
   let body = '';
   if (req.type === 'id') {
-    body = getObject(req.reqId)?.title ?? '???';
+    const name = nameOf(req.reqId);
+    if (name === null) return null;
+    body = name;
   } else if (req.type === 'or') {
-    const parts: string[] = [];
-    for (const { req: r } of req.orRequired) {
-      if (!r) continue;
-      parts.push(getObject(r)?.title ?? '???');
-    }
-    body = parts.join(', or ');
+    const ids = req.orRequired.map((entry) => entry.req).filter(Boolean);
+    const names = ids.map(nameOf).filter((name) => name !== null);
+    if (ids.length > 0 && names.length === 0) return null;
+    body = names.join(', or ');
   }
 
   const suffix = req.afterText ? ` ${req.afterText.trim()}` : '';
@@ -185,9 +205,17 @@ export const formatExportMarkdown = ({
   buildNotes,
   getObject,
   getPointType,
+  variables = [],
+  nameOf = (id) => getObject(id)?.title ?? '???',
 }: MarkdownInput): string => {
-  const selectedIds = R.keys(selected) as string[];
+  // What requirements are checked against.
+  const activeIds = [...(R.keys(selected) as string[]), ...variables];
   const lines: string[] = [];
+  const addRequirement = (req: ConditionTerm): boolean => {
+    const line = formatCondText(req, nameOf);
+    if (line !== null) lines.push(`- ${line}`);
+    return line !== null;
+  };
 
   if (projectName) {
     lines.push(`# ${projectName}`);
@@ -195,7 +223,7 @@ export const formatExportMarkdown = ({
   }
 
   const activeScores = pointTypes.filter(
-    (pt) => R.isEmpty(pt.activatedId) || R.has(pt.activatedId, selected),
+    (pt) => R.isEmpty(pt.activatedId) || activeIds.includes(pt.activatedId),
   );
   if (activeScores.length > 0) {
     lines.push('## Scores');
@@ -222,10 +250,10 @@ export const formatExportMarkdown = ({
         const cond = buildConditions(score);
         const pointType = getPointType(score.id);
         return (
-          cond(selectedIds, points) &&
+          cond(activeIds, points) &&
           (R.isNil(pointType) ||
             R.isEmpty(pointType.activatedId) ||
-            R.includes(pointType.activatedId, selectedIds))
+            R.includes(pointType.activatedId, activeIds))
         );
       });
       for (const score of activeScoresForObj) {
@@ -239,11 +267,9 @@ export const formatExportMarkdown = ({
       }
 
       const visibleReqs = obj.requireds.filter((req) => req.showRequired);
-      for (const req of visibleReqs) {
-        lines.push(`- ${formatCondText(req, getObject)}`);
-      }
+      const reqLines = visibleReqs.filter(addRequirement).length;
 
-      if (activeScoresForObj.length > 0 || visibleReqs.length > 0) {
+      if (activeScoresForObj.length > 0 || reqLines > 0) {
         lines.push('');
       }
 
@@ -255,10 +281,7 @@ export const formatExportMarkdown = ({
 
       for (const addon of addons) {
         lines.push(`#### ${addon.title}`);
-        for (const req of addon.requireds) {
-          lines.push(`- ${formatCondText(req, getObject)}`);
-        }
-        if (addon.requireds.length > 0) {
+        if (addon.requireds.filter(addRequirement).length > 0) {
           lines.push('');
         }
         const addonText = stripHtml(addon.text);

@@ -1,8 +1,15 @@
-import { describe, expect, it, vi } from 'vitest';
+import { createPinia, setActivePinia } from 'pinia';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { ref, shallowRef } from 'vue';
 
 import { useBackpackImport } from '~/composables/viewer/useBackpackImport';
 
+vi.stubGlobal('ref', ref);
+vi.stubGlobal('shallowRef', shallowRef);
+
 describe('useBackpackImport', () => {
+  beforeEach(() => setActivePinia(createPinia()));
+
   vi.spyOn(console, 'log').mockImplementation(() => {});
   vi.spyOn(console, 'error').mockImplementation(() => {});
   const read = (code: string) => useBackpackImport().readImportCode(code);
@@ -10,6 +17,8 @@ describe('useBackpackImport', () => {
   it('reads legacy codes, ignoring stray separators', () => {
     expect(read(',a,b/ON#3,')).toEqual({
       selections: { a: 1, b: 3 },
+      variables: [],
+      amounts: {},
       notes: undefined,
     });
   });
@@ -17,6 +26,8 @@ describe('useBackpackImport', () => {
   it('reads new codes', () => {
     expect(read('a;b:2')).toEqual({
       selections: { a: 1, b: 2 },
+      variables: [],
+      amounts: {},
       notes: undefined,
     });
   });

@@ -9,10 +9,32 @@ const LEGACY_RX =
 
 export type ImportResult = {
   selections: Selections;
+  variables: string[];
+  amounts: Record<string, number>;
   notes?: Record<string, ProjectNote>;
 };
 
-export function parseImportCode(code: string | undefined): ImportResult | null {
+const readSection = (name: string, b64: string): unknown => {
+  try {
+    return JSON.parse(Base64.fromBase64(b64));
+  } catch (error) {
+    console.error(`Failed to parse ${name}:`, error);
+    return undefined;
+  }
+};
+
+const readVariables = (value: unknown): string[] =>
+  Array.isArray(value) ? value.filter((id) => typeof id === 'string') : [];
+
+const readAmounts = (value: unknown): Record<string, number> =>
+  Object.fromEntries(
+    Object.entries(value ?? {}).filter(([, amount]) => Number.isFinite(amount)),
+  );
+
+export function parseImportCode(
+  code: string | undefined,
+  knownVariables: string[] = [],
+): ImportResult | null {
   let _code = code?.trim();
 
   if (!_code) {
@@ -30,10 +52,19 @@ export function parseImportCode(code: string | undefined): ImportResult | null {
 
   const selections: Selections = {};
   let notes: Record<string, ProjectNote> | undefined;
+  let variables: string[] = [];
+  let amounts: Record<string, number> = {};
 
-  if (LEGACY_RX.test(_code)) {
+  // Variable ids may hold spaces, so they are taken out of a legacy list before
+  // the rest is checked against the legacy shape.
+  const parts = R.split(',', _code);
+  const listed = parts.filter((part) => knownVariables.includes(part));
+  const choices = parts.filter((part) => !knownVariables.includes(part));
+
+  if (choices.length === 0 || LEGACY_RX.test(choices.join(','))) {
     console.log(`Legacy Import Mode`);
-    R.split(',', _code).forEach((part) => {
+    variables = listed;
+    choices.forEach((part) => {
       const sepIdx = part.indexOf('/ON#');
       if (sepIdx === -1) {
         selections[part] = 1;
@@ -45,15 +76,17 @@ export function parseImportCode(code: string | undefined): ImportResult | null {
     });
   } else {
     R.split(';', _code).forEach((part) => {
-      // Check if this is the notes part
+      // Named sections hold everything that is not a choice
       if (part.startsWith('notes=')) {
-        const notesB64 = part.substring(6);
-        try {
-          const notesJson = Base64.fromBase64(notesB64);
-          notes = JSON.parse(notesJson);
-        } catch (error) {
-          console.error('Failed to parse notes:', error);
-        }
+        notes = readSection('notes', part.substring(6)) as typeof notes;
+        return;
+      }
+      if (part.startsWith('variables=')) {
+        variables = readVariables(readSection('variables', part.substring(10)));
+        return;
+      }
+      if (part.startsWith('points=')) {
+        amounts = readAmounts(readSection('points', part.substring(7)));
         return;
       }
 
@@ -67,5 +100,13 @@ export function parseImportCode(code: string | undefined): ImportResult | null {
     });
   }
 
-  return { selections, notes };
+  // Variables listed among the choices of a new-style code count too
+  const stray = knownVariables.filter((id) => Object.hasOwn(selections, id));
+
+  return {
+    selections: R.omit(stray, selections),
+    variables: R.uniq([...variables, ...stray]),
+    amounts,
+    notes,
+  };
 }

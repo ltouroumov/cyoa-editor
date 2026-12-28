@@ -125,6 +125,9 @@ export type ObjStyles = ScoreStyles &
 
 export type RowStyles = ObjStyles &
   AddonStyles & {
+    rowButtonXPadding?: number;
+    rowButtonYPadding?: number;
+
     rowTitle: string;
     rowTitleColor: string;
     rowTitleAlign: TextAlignT;

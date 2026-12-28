@@ -1,7 +1,13 @@
 import * as R from 'ramda';
 
 import type { ProjectObj, ProjectRow } from '~/lib/types/v1';
-import type { ProjectLookup, Selections } from '~/lib/types/viewer/selection';
+import type {
+  BuildState,
+  ButtonState,
+  ProjectLookup,
+  Selections,
+} from '~/lib/types/viewer/selection';
+import { emptyButtonState } from '~/lib/viewer/buttons/rules';
 import { buildConditions } from '~/lib/viewer/conditions';
 import { violatesBelowZero } from '~/lib/viewer/points/belowZero';
 import { computePointTotals } from '~/lib/viewer/points/totals';
@@ -58,7 +64,7 @@ const addDeactivateOtherChoice = (
 };
 
 const clearIncompatibleChoices =
-  (lookup: ProjectLookup): Transform =>
+  (lookup: ProjectLookup, buttons: ButtonState): Transform =>
   (sel: Selections) => {
     let sel0 = R.clone(sel);
     let sel1 = R.clone(sel);
@@ -68,8 +74,9 @@ const clearIncompatibleChoices =
     let changed = true;
     let depth = 0;
     while (changed && depth < 10) {
-      const sel0Ids = R.keys(sel0);
-      const sel0Points = computePointTotals(lookup, sel0);
+      // What requirements see: the choices left, plus the active variables.
+      const sel0Ids = [...R.keys(sel0), ...buttons.variables];
+      const sel0Points = computePointTotals(lookup, sel0, buttons);
 
       // Drop choices whose own `requireds` no longer hold.
       const objectPruned = R.pickBy((_, objectId): boolean => {
@@ -184,17 +191,21 @@ export const decrementAmount = (
 ): number => Math.max(current - by, asNumber(obj.numMultipleTimesMinus));
 
 /**
- * The selection that results from selecting or deselecting choices, or `null`
- * when the change is blocked by a point type that must not go below zero.
+ * The build that results from selecting or deselecting choices, or `null` when
+ * the change is blocked by a point type that must not go below zero.
  */
 export function applySelection(
   lookup: ProjectLookup,
-  current: Selections,
+  current: BuildState,
   target: string | Selections,
   isSelected: boolean,
   clearChoices: boolean = false,
-): Selections | null {
-  const oldSelected: Selections = clearChoices ? {} : R.clone(current);
+): BuildState | null {
+  const oldSelected: Selections = clearChoices ? {} : R.clone(current.selected);
+  let buttons: ButtonState = {
+    variables: current.variables,
+    amounts: current.amounts,
+  };
 
   // Compute the set of new selections
   let newSelected0: Selections;
@@ -217,14 +228,16 @@ export function applySelection(
       validSelections,
     );
     // Apply incompatibility rules after the objects are selected
-    newSelected0 = clearIncompatibleChoices(lookup)(newSelected_);
+    newSelected0 = clearIncompatibleChoices(lookup, buttons)(newSelected_);
   } else {
     const obj = lookup.getObject(target);
     // Legacy `cleanACtivatedOnSelect`: selecting a flagged choice wipes every
-    // selection first, then this choice (and its `activateOtherChoice`
-    // targets) is re-added on top. Runs on interactive select only.
-    const base: Selections =
-      isSelected && obj?.cleanACtivatedOnSelect ? {} : oldSelected;
+    // selection, variable and rolled amount first, then this choice (and its
+    // `activateOtherChoice` targets) is re-added on top. Runs on interactive
+    // select only.
+    const cleans = isSelected && !!obj?.cleanACtivatedOnSelect;
+    if (cleans) buttons = emptyButtonState();
+    const base: Selections = cleans ? {} : oldSelected;
     newSelected0 = R.pipe(
       // Add or remove the objectId to the selection array
       addOrRemove(target, isSelected),
@@ -233,7 +246,7 @@ export function applySelection(
       // Disable the choices that depend on this object
       addDeactivateOtherChoice(lookup, obj, isSelected),
       // Remove incompatible objects
-      clearIncompatibleChoices(lookup),
+      clearIncompatibleChoices(lookup, buttons),
     )(base);
   }
 
@@ -252,11 +265,27 @@ export function applySelection(
     isSelected &&
     violatesBelowZero(
       lookup.pointTypes,
-      computePointTotals(lookup, newSelected),
+      computePointTotals(lookup, newSelected, buttons),
     )
   ) {
     return null;
   }
 
-  return newSelected;
+  return { selected: newSelected, ...buttons };
+}
+
+/**
+ * The build after the buttons change: choices whose requirements no longer hold
+ * are dropped. Row limits are unaffected, and nothing is blocked.
+ */
+export function applyButtonState(
+  lookup: ProjectLookup,
+  selected: Selections,
+  next: ButtonState,
+): BuildState {
+  return {
+    selected: clearIncompatibleChoices(lookup, next)(selected),
+    variables: next.variables,
+    amounts: next.amounts,
+  };
 }

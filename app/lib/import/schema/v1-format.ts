@@ -64,7 +64,7 @@ const RowGroupSchema = z.toZod<RowGroup>()(
 const VariableSchema = z.toZod<Variable>()(
   z.object({
     id: z.string(),
-    isTrue: z.boolean(),
+    isTrue: z.boolean().optional(),
   }),
 );
 
@@ -204,6 +204,8 @@ const RowStylesSchema = z.toZod<RowStyles>()(
   z.intersection(
     z.intersection(ObjStylesSchema, AddonStylesSchema),
     z.object({
+      rowButtonXPadding: z.number().optional(),
+      rowButtonYPadding: z.number().optional(),
       rowTitle: z.string(),
       rowTitleColor: z.string(),
       rowTitleAlign: TextAlignSchema,
@@ -397,6 +399,7 @@ const ProjectObjSchema = z.toZod<ProjectObj>()(
     idOfTheTextfieldWord: z.string().optional(),
     wordChangeSelect: z.string().optional(),
     wordChangeDeselect: z.string().optional(),
+    randomWeight: z.union([z.number(), z.string()]).optional(),
   }),
 );
 
@@ -419,6 +422,19 @@ const ProjectRowSchema = z.toZod<ProjectRow>()(
     isInfoRow: z.boolean(),
     isButtonRow: z.boolean(),
     isResultRow: z.boolean(),
+    buttonText: z.string().optional(),
+    buttonId: z.string().optional(),
+    buttonType: z.boolean().optional(),
+    buttonTypeRadio: z.string().optional(),
+    buttonRandom: z.boolean().optional(),
+    buttonRandomNumber: z.union([z.number(), z.string()]).optional(),
+    isWeightedRandom: z.boolean().optional(),
+    onlyUnselectedChoices: z.boolean().optional(),
+    onlyIfNoChoices: z.boolean().optional(),
+    btnPointAddon: z.boolean().optional(),
+    pointTypeRandom: z.string().optional(),
+    randomMin: z.union([z.number(), z.string()]).optional(),
+    randomMax: z.union([z.number(), z.string()]).optional(),
     objects: z.array(ProjectObjSchema),
     isPrivateStyling: z.boolean(),
     styling: RowStylesSchema.optional(),
@@ -435,7 +451,7 @@ export const V1ProjectSchema = z.toZod<Project>()(
     pointTypes: z.array(PointTypeSchema),
     rows: z.array(ProjectRowSchema),
     styling: ProjectStylesSchema,
-    variables: z.array(VariableSchema),
+    variables: z.array(VariableSchema).optional(),
     words: z
       .array(z.object({ id: z.string(), replaceText: z.string() }))
       .optional(),

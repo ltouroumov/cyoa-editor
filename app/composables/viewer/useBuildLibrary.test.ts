@@ -139,4 +139,121 @@ describe('useBuildLibrary', () => {
       skipped: 0,
     });
   });
+
+  const withButtons = () => {
+    const file = makeProject();
+    file.data.variables = [{ id: 'v1' }];
+    file.data.rows.push({
+      id: 'pb',
+      isButtonRow: true,
+      buttonTypeRadio: 'sumaddon',
+      btnPointAddon: true,
+      pointTypeRandom: 'p',
+      requireds: [],
+      objects: [],
+    } as any);
+    store.store = { status: 'loaded', file, local: false };
+  };
+  const buttons = { variables: ['v1'], amounts: { pb: 4 } };
+
+  it('saves and restores variables and rolled points', async () => {
+    withButtons();
+    store.setButtons(buttons);
+    const library = useBuildLibrary();
+
+    const build = await library.saveBuild('mine');
+    expect(build).toMatchObject(buttons);
+    store.clearChoices();
+    library.loadBuild(build);
+
+    expect([store.variables, store.amounts]).toEqual([['v1'], { pb: 4 }]);
+  });
+
+  it('turns everything off for a build saved without them', () => {
+    withButtons();
+    store.setButtons(buttons);
+
+    useBuildLibrary().loadBuild({ groups: [], selected: { a: 1 } } as any);
+
+    expect([store.variables, store.amounts]).toEqual([[], {}]);
+  });
+
+  it('updates a build whose only content is a variable', async () => {
+    withButtons();
+    store.setButtons({ variables: ['v1'], amounts: {} });
+
+    const updated = await useBuildLibrary().updateBuild({ id: 1 } as any, {
+      $choices: true,
+    });
+
+    expect(updated.variables).toEqual(['v1']);
+  });
+
+  // The menu bar's Save button writes back to the build that was loaded.
+  describe('saveLoadedBuild', () => {
+    const load = () => {
+      const build = {
+        id: 1,
+        name: 'mine',
+        groups: [],
+        selected: { a: 1 },
+      } as any;
+      builds.set(1, build);
+      const library = useBuildLibrary();
+      library.loadBuild(build);
+      return library;
+    };
+
+    it('writes the current choices and notes', async () => {
+      const library = load();
+      store.setSelected('b', true);
+      store.buildNotes = { 'obj:b': { id: 'obj:b', text: 'n' } } as any;
+
+      expect(await library.saveLoadedBuild()).toBe('saved');
+      expect(builds.get(1).selected).toEqual({ a: 1, b: 1 });
+      expect(builds.get(1).notes['obj:b'].text).toBe('n');
+      expect(store.buildModified).toBe(false);
+    });
+
+    it('keeps a name changed since the build was loaded', async () => {
+      const library = load();
+      builds.set(1, { ...builds.get(1), name: 'renamed' });
+
+      await library.saveLoadedBuild();
+
+      expect(builds.get(1).name).toBe('renamed');
+      expect(store.buildData!.name).toBe('renamed');
+    });
+
+    it('does not bring back a deleted build', async () => {
+      const library = load();
+      builds.delete(1);
+
+      expect(await library.saveLoadedBuild()).toBe('missing');
+      expect(builds.size).toBe(0);
+      expect(store.buildData).toBeNull();
+    });
+
+    it('does not report an empty selection as saved', async () => {
+      const library = load();
+      store.clearChoices();
+
+      expect(await library.saveLoadedBuild()).toBe('empty');
+      expect(builds.get(1).selected).toEqual({ a: 1 });
+      expect(store.buildModified).toBe(true);
+    });
+
+    it.each([
+      ['unloading the project', async () => store.unloadProject()],
+      ['loading another', () => store.loadProject(async () => undefined)],
+    ])('forgets the loaded build on %s', async (_, leave) => {
+      const library = load();
+
+      await leave();
+
+      expect(store.buildData).toBeNull();
+      expect(store.buildModified).toBe(false);
+      expect(await library.saveLoadedBuild()).toBe('missing');
+    });
+  });
 });

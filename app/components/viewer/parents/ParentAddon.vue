@@ -25,11 +25,11 @@ import { buildConditions } from '~/lib/viewer/conditions';
 
 const $props = defineProps<{ obj: ProjectObj; addon: ObjAddon }>();
 
-const { selectedIds } = useViewerProjectRefs();
+const { activeIds } = useViewerProjectRefs();
 const { points } = usePoints();
 const condition = computed(() => buildConditions($props.addon));
 const isEnabled = computed(() =>
-  condition.value(selectedIds.value, points.value),
+  condition.value(activeIds.value, points.value),
 );
 </script>
 

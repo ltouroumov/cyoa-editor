@@ -55,7 +55,7 @@ import { iconPlacement, scoreColor } from '~/lib/viewer/style/pointStyle';
 
 const { score } = defineProps<{ score: Score }>();
 
-const { selectedIds, getPointType } = useViewerProjectRefs();
+const { activeIds, getPointType } = useViewerProjectRefs();
 const { points } = usePoints();
 
 const pointType = computed(() => getPointType.value(score.id));
@@ -84,10 +84,10 @@ const condition = buildConditions(score);
 const isEnabled = computed<boolean>(() => {
   const pointType = getPointType.value(score.id);
   return (
-    condition(selectedIds.value, points.value) &&
+    condition(activeIds.value, points.value) &&
     (isNotNil(pointType)
       ? R.isEmpty(pointType.activatedId) ||
-        R.includes(pointType.activatedId, selectedIds.value)
+        R.includes(pointType.activatedId, activeIds.value)
       : true)
   );
 });
