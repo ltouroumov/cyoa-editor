@@ -56,6 +56,7 @@
             :row="row"
             :display="display"
             :template="objTemplateOverride"
+            picture-controls
           />
         </template>
         <template #loader>

@@ -10,12 +10,16 @@ export function useImageCache() {
   const { project, isLocal, isOriginLocal } = useViewerProjectRefs();
   const settingsStore = useSettingStore();
 
-  const loadImageSrc = async (element: HasImage): Promise<string | null> => {
+  const loadImageSrc = async (
+    element: HasImage & { isPlayerPicture?: boolean },
+  ): Promise<string | null> => {
     // Check if image isn't cacheable (data URL, blob, empty etc.), return the value as-is
     if (!isCacheable(element.image)) return element.image;
 
     // Check if Project is in OPFS Cache
+    // A player's link may share a file name with a cached project image
     if (
+      !element.isPlayerPicture &&
       isLocal.value &&
       isNotNil(project.value) &&
       isNotNil(project.value.projectId)

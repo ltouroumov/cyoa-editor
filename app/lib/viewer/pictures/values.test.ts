@@ -44,9 +44,11 @@ describe('picture values', () => {
   });
 
   it('shows the player picture without the author tooltip', () => {
-    const obj = { image: 'own.png', imageSourceTooltip: 'by X' };
+    const own = { image: 'own.png', imageIsUrl: false, imageLink: '' };
+    const obj = { ...own, imageSourceTooltip: 'by X' };
     expect(displayedImage(obj, undefined)).toBe(obj);
     expect(displayedImage(obj, 'https://x/a')).toEqual({
+      ...own,
       image: 'https://x/a',
       imageSourceTooltip: '',
       isPlayerPicture: true,

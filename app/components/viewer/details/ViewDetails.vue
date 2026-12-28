@@ -108,10 +108,11 @@ import { useWords } from '~/composables/viewer/useWords';
 import type { ProjectObj, ProjectRow } from '~/lib/types/v1';
 import { isAddonEnabled } from '~/lib/viewer/addons';
 import type { DisplaySettings } from '~/lib/viewer/displaySettings';
+import { displayedImage } from '~/lib/viewer/pictures/values';
 import { stripHtml } from '~/lib/viewer/text';
 
 const store = useViewerProjectStore();
-const { activeIds, selected } = useViewerProjectRefs();
+const { activeIds, pictures, selected } = useViewerProjectRefs();
 const { loadImageSrc } = useImageCache();
 const { points } = usePoints();
 const { expand } = useWords();
@@ -132,8 +133,9 @@ const showAddon = computed(() => ({
 // Image cache integration
 const imageSrc = computedAsync(
   async () => {
-    if (showTab.value === 'main' && $props.obj.image) {
-      return await loadImageSrc($props.obj);
+    const shown = displayedImage($props.obj, pictures.value[$props.obj.id]);
+    if (showTab.value === 'main' && shown.image) {
+      return await loadImageSrc(shown);
     } else if (
       showTab.value === 'addon' &&
       $props.obj.addons[showAddonIdx.value].image

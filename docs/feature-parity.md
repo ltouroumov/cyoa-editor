@@ -49,7 +49,7 @@ Last reviewed: 2026-12-28 (button rows checked in the browser with
 `docs/samples/styling-test.json`, layouts with `layout-test.json`; the editor column and most other `[Done]` rows
 were not re-audited)
 
-Overall: **viewer 96/105 · editor 21/104**
+Overall: **viewer 97/105 · editor 21/104**
 
 ---
 
@@ -188,14 +188,14 @@ Overall: **viewer 96/105 · editor 21/104**
 - Image object-fit / fixed container height (`objectImgObjectFillIsOn` / `objectImgObjectFillHeight`) — viewer: [Done] · editor: [?]
 - Style Templates — one-click preset themes (Fall, Book, Dark, Rainbow, …) — viewer: [N/A] · editor: [Missing]
 
-## Media (viewer: 5/6; editor: 1/7)
+## Media (viewer: 6/6; editor: 1/7)
 
 - Base64-embedded images — viewer: [Done] · editor: [Done] — V2 `media.images` keyed by id
 - Image by URL (`imageIsUrl`) — viewer: [Done] · editor: [?]
 - Image source tooltip / attribution (`imageSourceTooltip`) — viewer: [Done] · editor: [Missing] — rendered as the native `title` attribute on `ViewImage`'s `<img>`, for row/choice/addon images alike
 - `imageLink` field — viewer: [N/A] · editor: [N/A] — not a runtime property: legacy binds it to a text box in the image-upload form and copies it into `image` on a "Make This The Image" click (`imageCyoa/row/ImageUpload.vue`). When `imageIsUrl` is set, the URL lives in `image`.
 - Addon images — viewer: [Done] · editor: [?] — viewer support added recently (`f566469`)
-- Player image-upload choice (`isImageUpload` — the player attaches their own picture) — viewer: [Missing] · editor: [Missing]
+- Player image-upload choice (`isImageUpload` — the player attaches their own picture) — viewer: [Done] · editor: [Missing] — a file (shrunk in the browser) or a link; the choice stays an ordinary one (cost, requirements, limits), unlike legacy where it is never selected; legacy `id/IMG#` codes round-trip
 - Bulk image compression tool — viewer: [N/A] · editor: [Missing]
 - Symbol / alt-code palette helper — viewer: [N/A] · editor: [Missing]
 - Image caching / offline use — viewer: [Done] · editor: [N/A] — Neo-only
