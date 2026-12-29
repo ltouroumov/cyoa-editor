@@ -6,6 +6,7 @@ import {
   DefaultProjectConfig,
   DefaultProjectMedia,
   DefaultProjectStyles,
+  FORMAT_VERSION,
 } from '~/lib/editor/defaults';
 import type {
   Project,
@@ -14,6 +15,11 @@ import type {
   ProjectStyles,
 } from '~/lib/types/v2';
 import type { ClipboardItem } from '~/lib/types/v2/clipboard';
+import type {
+  ProjectGroup,
+  ProjectVariable,
+  ProjectWord,
+} from '~/lib/types/v2/content';
 import type { AnyObject, ChildObject, ObjectMap } from '~/lib/types/v2/objects';
 import type { ObjectType } from '~/lib/types/v2/objects/base';
 import type { ProjectScore } from '~/lib/types/v2/score';
@@ -30,6 +36,10 @@ export const useProjectStore = defineStore('project-v2', () => {
   const objects = ref<Map<string, AnyObject>>(new Map());
   const children = ref<Map<string, ChildObject[]>>(new Map());
   const scores = ref<Map<string, ProjectScore>>(new Map());
+
+  const groups = ref<Map<string, ProjectGroup>>(new Map());
+  const variables = ref<Map<string, ProjectVariable>>(new Map());
+  const words = ref<Map<string, ProjectWord>>(new Map());
 
   const config = ref<ProjectConfig>(DefaultProjectConfig);
   const styles = ref<ProjectStyles>(DefaultProjectStyles);
@@ -58,6 +68,9 @@ export const useProjectStore = defineStore('project-v2', () => {
     objects.value = copyToMap(project.content.objects);
     children.value = copyToMap(project.content.children);
     scores.value = copyToMap(project.content.scores);
+    groups.value = copyToMap(project.content.groups);
+    variables.value = copyToMap(project.content.variables);
+    words.value = copyToMap(project.content.words);
 
     config.value = project.config;
     styles.value = project.styles;
@@ -67,10 +80,14 @@ export const useProjectStore = defineStore('project-v2', () => {
 
   function exportData(): Project {
     return {
+      formatVersion: FORMAT_VERSION,
       content: {
         objects: copyToObject(objects.value),
         children: copyToObject(children.value),
         scores: copyToObject(scores.value),
+        groups: copyToObject(groups.value),
+        variables: copyToObject(variables.value),
+        words: copyToObject(words.value),
       },
       config: clone(config.value),
       styles: clone(styles.value),
@@ -80,7 +97,8 @@ export const useProjectStore = defineStore('project-v2', () => {
   }
 
   function clearData() {
-    importData(DefaultProject);
+    // The defaults hold arrays that editing mutates.
+    importData(clone(DefaultProject));
   }
 
   function get<T extends ObjectType>(
@@ -98,6 +116,17 @@ export const useProjectStore = defineStore('project-v2', () => {
   }
   function getObject(id: string): AnyObject | undefined {
     return objects.value.get(id);
+  }
+
+  /** The display name of whatever a condition refers to. */
+  function getName(id: string): string {
+    return (
+      getObject(id)?.name ??
+      scores.value.get(id)?.title ??
+      variables.value.get(id)?.name ??
+      groups.value.get(id)?.name ??
+      '???'
+    );
   }
 
   function getChildren(id: string): ChildObject[] {
@@ -124,6 +153,9 @@ export const useProjectStore = defineStore('project-v2', () => {
     children,
     parents,
     scores,
+    groups,
+    variables,
+    words,
     config,
     styles,
     media,
@@ -132,6 +164,7 @@ export const useProjectStore = defineStore('project-v2', () => {
     // Getters
     get,
     getObject,
+    getName,
     getChildren,
     getParent,
     getParents,

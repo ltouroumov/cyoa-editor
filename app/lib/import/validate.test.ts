@@ -1,0 +1,163 @@
+import { clone } from 'ramda';
+import { describe, expect, it } from 'vitest';
+
+import { validateProject } from './validate';
+
+import { DefaultProject } from '~/lib/editor/defaults';
+
+type Draft = any;
+
+const choice = (components: Draft = {}) => ({
+  id: 'c',
+  type: 'choice',
+  name: 'C',
+  header: { title: 'C' },
+  components,
+});
+
+const issues = (mutate: (project: Draft) => void) => {
+  const project: Draft = clone(DefaultProject);
+  mutate(project);
+  return validateProject(project);
+};
+
+const withChoice = (components: Draft) =>
+  issues((p) => {
+    p.content.objects.c = choice(components);
+  });
+
+describe('validateProject', () => {
+  it('accepts a new project', () => {
+    expect(validateProject(DefaultProject)).toEqual([]);
+  });
+
+  const errors: [string, string, (p: Draft) => void][] = [
+    [
+      'a key that differs from its id',
+      '@default',
+      (p) => {
+        p.content.objects['@default'].id = 'x';
+      },
+    ],
+    [
+      'an id in two dictionaries',
+      '@default',
+      (p) => {
+        p.content.groups['@default'] = { id: '@default', name: 'G' };
+      },
+    ],
+    [
+      'a missing child',
+      '@default',
+      (p) => {
+        p.content.children['@default'] = [{ id: 'gone' }];
+      },
+    ],
+    [
+      'a missing config page',
+      'gone',
+      (p) => {
+        p.config.pages.main = 'gone';
+      },
+    ],
+    [
+      'an unknown style',
+      '@default',
+      (p) => {
+        p.content.objects['@default'].styles = ['gone'];
+      },
+    ],
+    [
+      'an unknown image',
+      'c',
+      (p) => {
+        p.content.objects.c = choice();
+        p.content.objects.c.header.image = 'gone';
+      },
+    ],
+  ];
+
+  it.each(errors)('reports %s', (_, id, mutate) => {
+    expect(issues(mutate)).toMatchObject([{ severity: 'error', id }]);
+  });
+
+  const components: [string, Draft][] = [
+    ['group', { groups: { type: 'groups', groupIds: ['gone'] } }],
+    ['variable', { toggle: { type: 'toggle', variableId: 'gone' } }],
+    [
+      'score',
+      {
+        price: {
+          type: 'price',
+          scores: [
+            { id: 's', line: { scoreId: 'gone', type: 'cost', value: 1 } },
+          ],
+        },
+      },
+    ],
+    [
+      'row',
+      {
+        'adjust-limit': {
+          type: 'adjust-limit',
+          limits: [{ rowId: '@default', add: 1 }],
+        },
+      },
+    ],
+    ['target', { grants: { type: 'grants', targets: ['gone'] } }],
+  ];
+
+  it.each(components)('reports an unknown %s in a component', (_, value) => {
+    expect(withChoice(value)).toMatchObject([{ severity: 'error', id: 'c' }]);
+  });
+
+  it('accepts groups and rows as exclusion targets', () => {
+    expect(
+      withChoice({
+        excludes: { type: 'excludes', targets: ['c', '@backpack.view'] },
+      }),
+    ).toEqual([]);
+  });
+
+  it.each([
+    ['no', {}],
+    ['two', { reset: { type: 'reset' }, draw: { type: 'draw', count: 1 } }],
+  ])('reports a button with %s actions', (_, value) => {
+    const found = issues((p) => {
+      p.content.objects.b = { ...choice(value), id: 'b', type: 'button' };
+    });
+    expect(found).toMatchObject([{ severity: 'error', id: 'b' }]);
+  });
+
+  it('reports a score comparison in a starting value', () => {
+    const found = issues((p) => {
+      p.content.scores.p = {
+        id: 'p',
+        title: 'P',
+        unit: '',
+        defaultValue: {
+          default: 0,
+          cases: [
+            {
+              id: 'k',
+              when: { not: { compare: [{ score: 'p' }, '>', 1] } },
+              value: 1,
+            },
+          ],
+        },
+      };
+    });
+    expect(found).toMatchObject([{ severity: 'error', id: 'p' }]);
+  });
+
+  it('only warns about an unknown id in a condition', () => {
+    expect(
+      withChoice({
+        visibility: {
+          type: 'visibility',
+          condition: { allOf: [{ isSelected: 'gone' }, { isSelected: 'c' }] },
+        },
+      }),
+    ).toMatchObject([{ severity: 'warning', id: 'c' }]);
+  });
+});

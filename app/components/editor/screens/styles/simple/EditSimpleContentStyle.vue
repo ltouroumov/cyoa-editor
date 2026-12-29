@@ -1,6 +1,6 @@
 <template>
   <!-- Contents Section -->
-  <div class="flex flex-col gap-3">
+  <div v-if="simpleStyle.contents" class="flex flex-col gap-3">
     <div class="border-b border-surface-700 pb-1 mb-2">
       <div class="text-xl font-bold text-primary">Content</div>
     </div>
@@ -46,12 +46,18 @@
 </template>
 
 <script setup lang="ts">
-import type { AnySimpleStyle, AnyStyle } from '~/lib/types/v2/styles';
+import type {
+  AnyStyle,
+  SimpleChoiceStyle,
+  SimplePageStyle,
+  SimpleRowStyle,
+} from '~/lib/types/v2/styles';
+
+// The targets that have contents.
+type ContentStyle = SimplePageStyle | SimpleRowStyle | SimpleChoiceStyle;
 
 const style = defineModel<AnyStyle>({ required: true });
-const simpleStyle = computed(
-  (): AnySimpleStyle => style.value as AnySimpleStyle,
-);
+const simpleStyle = computed((): ContentStyle => style.value as ContentStyle);
 </script>
 
 <style scoped lang="scss"></style>

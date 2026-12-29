@@ -52,6 +52,8 @@ export type ObjStyles = ScoreStyles &
     objectImgBorderColor: string;
     objectImgBorderIsOn: boolean;
     objectImgFillIsOn: boolean;
+    /** What the viewer and the legacy editor read; `objectImgFillIsOn` is older. */
+    objectImgObjectFillIsOn?: boolean;
     objectImgObjectFillStyle: string;
     objectImgObjectFillHeight: string;
     objectImgOverflowIsOn: boolean;

@@ -33,15 +33,15 @@
                 : getConditionTypeLabel(object.type)
             }}:
           </span>
-          <span v-for="(objectId, idx) in object.objectIds" :key="objectId">
-            <span>{{ getChoiceName(objectId) }}</span>
+          <span v-for="(term, idx) in object.terms" :key="idx">
+            <span>{{ conditionText(term, projectStore.getName) }}</span>
             <span
               v-if="isNotNil(object.termText) && isNotEmpty(object.termText)"
               class="ms-1"
             >
               {{ object.termText }}
             </span>
-            <span v-if="idx < object.objectIds.length - 1">, </span>
+            <span v-if="idx < object.terms.length - 1">, </span>
           </span>
           <span
             v-if="isNotNil(object.afterText) && isNotEmpty(object.afterText)"
@@ -64,8 +64,8 @@
 import { find, isNotEmpty, isNotNil } from 'ramda';
 
 import { useProjectStore } from '~/composables/editor/useProjectStore';
+import { conditionText } from '~/lib/editor/conditionText';
 import { ConditionTypes } from '~/lib/editor/const';
-import { ObjectType } from '~/lib/types/v2/objects/base';
 import type {
   ConditionType,
   ObjectCondition,
@@ -78,10 +78,6 @@ const previewSize = ref<string>('w-full');
 
 function getConditionTypeLabel(type: ConditionType): string {
   return find((ct) => ct.value === type, ConditionTypes)?.label ?? 'Unknown';
-}
-
-function getChoiceName(choiceId: string) {
-  return projectStore.get(choiceId, ObjectType.choice)?.name ?? 'Unknown';
 }
 </script>
 

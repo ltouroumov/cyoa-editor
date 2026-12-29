@@ -43,11 +43,13 @@
       Not Selected: <span>{{ getNameFor(term.isNotSelected) }}</span>
     </div>
     <div v-if="isAlwaysTerm(term)">Always</div>
+    <div v-if="!hasLayout">{{ conditionText(term, projectStore.getName) }}</div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { useProjectStore } from '~/composables/editor/useProjectStore';
+import { conditionText } from '~/lib/editor/conditionText';
 import {
   type ConditionTerm,
   isAllOfTerm,
@@ -63,6 +65,15 @@ const projectStore = useProjectStore();
 const props = defineProps<{
   term: ConditionTerm;
 }>();
+
+const hasLayout = computed(
+  () =>
+    isAllOfTerm(props.term) ||
+    isAnyOfTerm(props.term) ||
+    isSelectedTerm(props.term) ||
+    isNotSelectedTerm(props.term) ||
+    isAlwaysTerm(props.term),
+);
 
 function getNameFor(id: string): string {
   return projectStore.get(id, ObjectType.choice)?.name ?? '???';

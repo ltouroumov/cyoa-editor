@@ -67,21 +67,21 @@
           class="flex flex-col gap-2 p-2 bg-surface-900 border border-surface-700 font-mono"
         >
           <div
-            v-for="objectId in object.objectIds"
-            :key="objectId"
+            v-for="(term, index) in object.terms"
+            :key="index"
             class="flex flex-row gap-2"
           >
             <div
               class="bg-surface-800 px-2 py-1 rounded flex flex-row gap-2 items-center flex-1"
             >
-              {{ getChoiceName(objectId) }}
+              {{ conditionText(term, projectStore.getName) }}
             </div>
             <IconButton
               icon="iconify solar--trash-bin-trash-line-duotone"
               size="small"
               variant="text"
               severity="secondary"
-              @click="removeRequirement(objectId)"
+              @click="removeRequirement(index)"
             />
           </div>
           <div class="flex flex-row items-center">
@@ -114,13 +114,13 @@
 
 <script setup lang="ts">
 import type { DynamicDialogCloseOptions } from 'primevue/dynamicdialogoptions';
-import { append, find, isNil, isNotNil, reject } from 'ramda';
+import { append, find, isNil, isNotNil, remove } from 'ramda';
 
 import { useModalClient } from '~/composables/editor/useModalClient';
 import { useProjectStore } from '~/composables/editor/useProjectStore';
+import { conditionText } from '~/lib/editor/conditionText';
 import { ConditionTypes } from '~/lib/editor/const';
 import type { ConditionTerm } from '~/lib/types/v2/condition';
-import { ObjectType } from '~/lib/types/v2/objects/base';
 import {
   ConditionMode,
   ConditionType,
@@ -146,21 +146,14 @@ function getConditionTypeLabel(type: ConditionType): string {
   return find((ct) => ct.value === type, ConditionTypes)?.label ?? 'Unknown';
 }
 
-function getChoiceName(choiceId: string) {
-  return projectStore.get(choiceId, ObjectType.choice)?.name ?? 'Unknown';
-}
-
 const updateActiveWhen = (newCondition: ConditionTerm | undefined) => {
   if (isNil(object.value)) return;
   object.value.activeWhen = newCondition;
 };
 
-const removeRequirement = (objectId: string) => {
+const removeRequirement = (index: number) => {
   if (isNil(object.value)) return;
-  object.value.objectIds = reject(
-    (reqId) => reqId === objectId,
-    object.value.objectIds,
-  );
+  object.value.terms = remove(index, 1, object.value.terms);
 };
 
 const addRequirement = () => {
@@ -169,7 +162,10 @@ const addRequirement = () => {
     onClose: (options: DynamicDialogCloseOptions<string | undefined>) => {
       if (isNil(object.value)) return;
       if (isNotNil(options.data)) {
-        object.value.objectIds = append(options.data, object.value.objectIds);
+        object.value.terms = append(
+          { isSelected: options.data },
+          object.value.terms,
+        );
       }
     },
     props: {

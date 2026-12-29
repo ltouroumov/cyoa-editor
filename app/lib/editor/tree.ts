@@ -5,6 +5,7 @@ import { match } from 'ts-pattern';
 import type {
   AddonObject,
   AnyObject,
+  ButtonObject,
   ChildObject,
   ChoiceObject,
   PageObject,
@@ -27,6 +28,7 @@ export const createObject = (type: ObjectType, id: string): AnyObject =>
             itemWidth: 4,
           },
           requirements: {},
+          components: {},
         }) as RowObject,
     )
     .with(
@@ -51,6 +53,17 @@ export const createObject = (type: ObjectType, id: string): AnyObject =>
           components: {},
         }) as AddonObject,
     )
+    .with(
+      ObjectType.button,
+      () =>
+        ({
+          id,
+          type,
+          name: 'New Button',
+          header: {},
+          components: {},
+        }) as ButtonObject,
+    )
     .exhaustive();
 
 export function insertChild(
@@ -58,10 +71,8 @@ export function insertChild(
   parentId: string,
   childId: string,
 ): void {
-  // Known bug, kept on purpose: when the parent has no children yet the new
-  // array is never stored, so this first child is lost.
   const siblings = children.get(parentId) ?? [];
-  siblings.push({ id: childId });
+  children.set(parentId, [...siblings, { id: childId }]);
 }
 
 function move(
@@ -96,3 +107,9 @@ export function moveAbsolute(
   const index = findIndex(propEq(objectId, 'id'), siblings);
   return index < 0 ? null : move(siblings, index, position);
 }
+
+/** The backpack page cannot be made again, so it stays. */
+export const canDelete = (
+  objectId: string,
+  config: { backpack: { page: string } },
+): boolean => objectId !== config.backpack.page;

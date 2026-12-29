@@ -45,6 +45,7 @@ export type Score = {
   value: string;
   beforeText: string;
   afterText: string;
+  showScore?: boolean;
   requireds: ConditionTerm[];
 };
 

@@ -1,9 +1,27 @@
 <template>
   <div class="flex flex-col gap-2 grow">
-    <IftaLabel>
-      <InputNumber v-model="row.requirements.allowedChoices" />
+    <IftaLabel v-if="isSwitch(row.requirements.allowedChoices)">
+      <InputText
+        :model-value="limitText(row.requirements.allowedChoices)"
+        readonly
+      />
       <label>Allowed Choices</label>
     </IftaLabel>
+    <template v-else>
+      <IftaLabel>
+        <Select
+          v-model="limitMode"
+          :options="LimitModes"
+          option-label="label"
+          option-value="value"
+        />
+        <label>Allowed Choices</label>
+      </IftaLabel>
+      <IftaLabel v-if="limitMode === 'limited'">
+        <InputNumber v-model="limit" :min="1" />
+        <label>Limit</label>
+      </IftaLabel>
+    </template>
     <IftaLabel>
       <label>Display Condition</label>
       <div
@@ -67,8 +85,15 @@
 import type { DynamicDialogCloseOptions } from 'primevue/dynamicdialogoptions';
 import { P, match } from 'ts-pattern';
 
+import {
+  type LimitMode,
+  getLimitMode,
+  limitForMode,
+  limitText,
+} from '~/lib/editor/rowLimit';
 import type { ConditionTerm } from '~/lib/types/v2/condition';
 import type { RowObject } from '~/lib/types/v2/objects';
+import { isSwitch } from '~/lib/types/v2/switch';
 
 const LazyEditConditionModal = defineAsyncComponent(
   () => import('~/components/editor/modals/EditConditionModal.vue'),
@@ -76,6 +101,28 @@ const LazyEditConditionModal = defineAsyncComponent(
 const $dialog = useDialog();
 
 const row = defineModel<RowObject>({ required: true });
+
+const LimitModes: { label: string; value: LimitMode }[] = [
+  { label: 'Unlimited', value: 'unlimited' },
+  { label: 'None', value: 'none' },
+  { label: 'Limited', value: 'limited' },
+];
+
+const limitMode = computed({
+  get: () =>
+    // A switch is shown as text instead of through this control.
+    getLimitMode(row.value.requirements.allowedChoices as number),
+  set: (mode: LimitMode) => {
+    row.value.requirements.allowedChoices = limitForMode(mode);
+  },
+});
+
+const limit = computed({
+  get: () => Number(row.value.requirements.allowedChoices),
+  set: (value: number | null) => {
+    row.value.requirements.allowedChoices = value ?? 1;
+  },
+});
 
 const doEditDisplayRequirements = () => {
   $dialog.open(LazyEditConditionModal, {

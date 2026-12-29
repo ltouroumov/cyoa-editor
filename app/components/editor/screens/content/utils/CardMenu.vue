@@ -28,6 +28,7 @@ import { useProjectClipboard } from '~/composables/editor/useProjectClipboard';
 import { useProjectStore } from '~/composables/editor/useProjectStore';
 import { useProjectWriter } from '~/composables/editor/useProjectWriter';
 import { ObjectTypeNames } from '~/lib/editor/const';
+import { canDelete } from '~/lib/editor/tree';
 import { EntityType } from '~/lib/types/v2/base';
 import type { AnyObject } from '~/lib/types/v2/objects';
 import { ObjectType } from '~/lib/types/v2/objects/base';
@@ -107,6 +108,7 @@ const menuItems: ComputedRef<MenuItem[]> = computed((): MenuItem[] => {
         icon: 'iconify solar--trash-bin-trash-line-duotone',
         class: 'text-red-400',
         command: () => deleteObject(),
+        disabled: !canDelete(props.objectId, projectStore.config),
       },
     ],
   );

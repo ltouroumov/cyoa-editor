@@ -25,14 +25,24 @@
     </template>
     <template #list="{ items }">
       <div class="grid grid-cols-60 gap-2">
-        <ChoiceCard
+        <div
           v-for="(item, index) in items"
           :key="index"
-          :choice-id="item.id"
-          :parent-id="rowId"
-          :index="index as number"
+          class="flex flex-col"
           :class="`col-span-${item.layout?.width ?? row.layout?.itemWidth ?? 12}`"
-        />
+        >
+          <ButtonCard
+            v-if="isButton(item.id)"
+            :button-id="item.id"
+            :index="index as number"
+          />
+          <ChoiceCard
+            v-else
+            :choice-id="item.id"
+            :parent-id="rowId"
+            :index="index as number"
+          />
+        </div>
       </div>
     </template>
   </DataView>
@@ -41,6 +51,7 @@
 <script setup lang="ts">
 import { filter, includes, isEmpty, toLower } from 'ramda';
 
+import ButtonCard from '~/components/editor/screens/content/ButtonCard.vue';
 import RowScreenHeader from '~/components/editor/screens/content/RowScreenHeader.vue';
 import { useProjectStore } from '~/composables/editor/useProjectStore';
 import { ObjectType } from '~/lib/types/v2/objects/base';
@@ -61,11 +72,13 @@ const children = computed(() => {
   } else {
     const _searchLC = toLower(_search);
     return filter(({ id }) => {
-      const choice = projectStore.get(id, ObjectType.choice)!;
-      return includes(_searchLC, toLower(choice.name));
+      return includes(_searchLC, toLower(projectStore.getName(id)));
     }, projectStore.getChildren(props.rowId));
   }
 });
+
+const isButton = (id: string) =>
+  projectStore.getObject(id)?.type === ObjectType.button;
 
 const searchRaw = ref<string>('');
 const search = refDebounced(searchRaw, 100);

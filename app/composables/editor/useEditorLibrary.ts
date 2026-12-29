@@ -7,7 +7,9 @@ import { useEditorStore } from '~/composables/editor/useEditorStore';
 import { useProjectStore } from '~/composables/editor/useProjectStore';
 import { useDexie } from '~/composables/shared/useDexie';
 import { DefaultProject } from '~/lib/editor/defaults';
+import { ImportError } from '~/lib/import/ImportError';
 import { importProject } from '~/lib/import/project';
+import { upgradeProject } from '~/lib/import/upgrade';
 import type { EditorProjectVersion } from '~/lib/shared/tables/editor_projects';
 import type { Project } from '~/lib/types/v2';
 
@@ -59,7 +61,7 @@ export function useEditorLibrary() {
   }
 
   async function importProjectFile(projectData: any) {
-    const { project, data } = await importProject(projectData);
+    const { project, data, warnings } = await importProject(projectData);
 
     const projectId = await dexie.editor_projects.add(project);
     const versionId = await dexie.editor_projects_versions.add({
@@ -71,6 +73,8 @@ export function useEditorLibrary() {
     await dexie.editor_projects.update(projectId, {
       currentVersionId: versionId,
     });
+
+    return warnings;
   }
 
   async function loadProject(projectId: number, restoreNavigation = true) {
@@ -84,10 +88,24 @@ export function useEditorLibrary() {
       ))!;
     }
 
+    let data: Project;
+    try {
+      data = upgradeProject(version.data);
+    } catch (error) {
+      if (!(error instanceof ImportError)) throw error;
+      $toast.add({
+        severity: 'error',
+        summary: 'Could not open the project',
+        detail: error.message,
+        life: 6000,
+      });
+      return;
+    }
+
     await editorStore.withLoadingState(async () => {
       editorStore.project = project;
       editorStore.version = version;
-      projectStore.importData(version.data);
+      projectStore.importData(data);
       editorStore.mode = 'editor';
 
       // Restore navigation state from hash if enabled

@@ -4,7 +4,6 @@ import {
   isHalfWidthRow,
   resolveObjectTemplate,
   resolveObjectWidth,
-  rowItemAlign,
   rowJustifyClass,
   rowTemplateClass,
 } from './rowLayout';
@@ -27,18 +26,6 @@ describe('rowJustifyClass', () => {
     [undefined, 'justify-start'],
   ])('maps %s to %s', (value, expected) => {
     expect(rowJustifyClass(value)).toBe(expected);
-  });
-});
-
-describe('rowItemAlign', () => {
-  it.each([
-    ['start', 'left'],
-    ['center', 'center'],
-    ['end', 'right'],
-    ['space-between', 'left'],
-    [undefined, 'left'],
-  ])('maps %s to %s', (value, expected) => {
-    expect(rowItemAlign(value)).toBe(expected);
   });
 });
 

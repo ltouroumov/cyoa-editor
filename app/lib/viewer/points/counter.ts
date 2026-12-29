@@ -9,7 +9,7 @@ import type { ProjectObj } from '~/lib/types/v1';
 import type { ProjectLookup, Selections } from '~/lib/types/viewer/selection';
 
 export function counterPointType(
-  lookup: ProjectLookup,
+  lookup: Pick<ProjectLookup, 'pointTypes'>,
   obj: ProjectObj,
 ): string | null {
   if (!obj.isSelectableMultiple || obj.isMultipleUseVariable) return null;

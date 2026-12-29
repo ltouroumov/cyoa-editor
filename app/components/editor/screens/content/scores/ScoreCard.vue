@@ -19,7 +19,7 @@
       <div class="flex flex-row gap-2">
         <div class="inline-flex flex-row gap-1">
           <span class="font-bold">Initial Value:</span>
-          <span>{{ score.defaultValue }}</span>
+          <span>{{ defaultValueText(score.defaultValue) }}</span>
         </div>
         <div class="inline-flex flex-row gap-1">
           <span class="font-bold">Unit:</span>
@@ -43,6 +43,7 @@ import { isNotNil } from 'ramda';
 
 import { useEditorStore } from '~/composables/editor/useEditorStore';
 import { useProjectStore } from '~/composables/editor/useProjectStore';
+import { defaultValueText } from '~/lib/editor/scoreLine';
 import { EntityType } from '~/lib/types/v2/base';
 import type { ProjectScore } from '~/lib/types/v2/score';
 

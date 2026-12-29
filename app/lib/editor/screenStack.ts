@@ -44,6 +44,9 @@ export function buildStackFromObjectId(
             choiceId: object.id,
           });
           break;
+        // A button has no screen yet.
+        case ObjectType.button:
+          break;
         case ObjectType.addon:
           stack.push({
             type: 'edit-addon',

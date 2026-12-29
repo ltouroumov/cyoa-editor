@@ -79,6 +79,7 @@ import { assoc, includes, isEmpty, isNotNil, omit, pipe } from 'ramda';
 import { useEditorLibrary } from '~/composables/editor/useEditorLibrary';
 import { useDexie } from '~/composables/shared/useDexie';
 import { useLiveQuery } from '~/composables/shared/useLiveQuery';
+import { toProjectFile } from '~/lib/import/project';
 import type { EditorProject } from '~/lib/shared/tables/editor_projects';
 
 const { loadProject } = useEditorLibrary();
@@ -106,7 +107,7 @@ const doDownload = async (id: number) => {
     const version = (await dexie.editor_projects_versions.get(
       project.currentVersionId,
     ))!;
-    const projectData = JSON.stringify(version?.data);
+    const projectData = toProjectFile(version.data, project.name);
     const projectBlob = new Blob([projectData], { type: 'application/json' });
     const dataURL = URL.createObjectURL(projectBlob);
 
