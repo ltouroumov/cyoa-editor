@@ -4,10 +4,14 @@ import { BACKPACK_PAGE_ID, DefaultProject } from '~/lib/editor/defaults';
 import { toConditionTerm } from '~/lib/import/condition';
 import { V1ProjectSchema } from '~/lib/import/schema/v1-format';
 import { V2ProjectSchema } from '~/lib/import/schema/v2-format';
-import { convertChoiceStyles, convertRowStyles } from '~/lib/import/style';
 import { rawRefs } from '~/lib/import/v1/refs';
 import { convertRequirement } from '~/lib/import/v1/requirement';
 import { convertScores } from '~/lib/import/v1/scores';
+import {
+  convertChoiceStyles,
+  convertProjectStyles,
+  convertRowStyles,
+} from '~/lib/import/v1/style';
 import type { EditorProject } from '~/lib/shared/tables/editor_projects';
 import type { Project as LegacyProject } from '~/lib/types/v1';
 import type { Project } from '~/lib/types/v2';
@@ -19,6 +23,7 @@ import { ComponentType } from '~/lib/types/v2/objects/components/choice';
 import { ConditionMode } from '~/lib/types/v2/objects/components/condition';
 import type { HeaderLayout } from '~/lib/types/v2/objects/components/header';
 import type { LayoutChildProps } from '~/lib/types/v2/objects/layout';
+import type { AnySimpleStyle } from '~/lib/types/v2/styles';
 import { rowItemAlign } from '~/lib/viewer/layout/rowLayout';
 
 type ImportResult = {
@@ -57,6 +62,11 @@ const ChoiceLayouts: Record<string, HeaderLayout> = {
   '2': 'left',
   '3': 'right',
 };
+
+function addStyles(data: Project, rules: AnySimpleStyle[]): string[] {
+  for (const rule of rules) data.styles.rules[rule.id] = rule;
+  return rules.map((rule) => rule.id);
+}
 
 function classToWidth(widthClass: string): number {
   return ObjectSizeMap[widthClass];
@@ -104,15 +114,9 @@ function convertLegacyProject(legacy: LegacyProject): ImportResult {
   };
 
   // Convert project-level styles to V2 defaults
-  const defaultRowStyle = convertRowStyles(legacy.styling, 'Default Row Style');
-  const defaultChoiceStyle = convertChoiceStyles(
-    legacy.styling,
-    'Default Choice Style',
-  );
-  data.styles.rules[defaultRowStyle.id] = defaultRowStyle;
-  data.styles.rules[defaultChoiceStyle.id] = defaultChoiceStyle;
-  data.styles.defaults.row = defaultRowStyle.id;
-  data.styles.defaults.choice = defaultChoiceStyle.id;
+  const projectStyles = convertProjectStyles(legacy.styling);
+  addStyles(data, projectStyles.rules);
+  data.styles.defaults = projectStyles.defaults;
 
   if (isNotEmpty(legacy.pointTypes)) {
     for (const pointType of legacy.pointTypes) {
@@ -172,9 +176,10 @@ function convertLegacyProject(legacy: LegacyProject): ImportResult {
 
     // Convert row-specific styles if present
     if (row.isPrivateStyling && row.styling) {
-      const rowStyle = convertRowStyles(row.styling, row.title);
-      data.styles.rules[rowStyle.id] = rowStyle;
-      rowObject.styles = [rowStyle.id];
+      rowObject.styles = addStyles(
+        data,
+        convertRowStyles(row.styling, row.title),
+      );
     }
 
     data.content.objects[row.id] = rowObject;
@@ -238,9 +243,10 @@ function convertLegacyProject(legacy: LegacyProject): ImportResult {
 
       // Convert choice-specific styles if present
       if (object.isPrivateStyling && object.styling) {
-        const choiceStyle = convertChoiceStyles(object.styling, object.title);
-        data.styles.rules[choiceStyle.id] = choiceStyle;
-        choiceObject.styles = [choiceStyle.id];
+        choiceObject.styles = addStyles(
+          data,
+          convertChoiceStyles(object.styling, object.title),
+        );
       }
 
       data.content.objects[object.id] = choiceObject;

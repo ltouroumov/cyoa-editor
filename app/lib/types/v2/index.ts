@@ -44,8 +44,8 @@ export interface ProjectConfig {
 export interface ProjectStyles {
   // All the project styles rules are stored here and referenced by ID elsewhere
   rules: Record<string, AnyStyle>;
-  // Default project styles for every target
-  defaults: Record<StyleTarget, string>;
+  // Default project styles, per target
+  defaults: Partial<Record<StyleTarget, string>>;
 }
 
 export interface ProjectMedia {

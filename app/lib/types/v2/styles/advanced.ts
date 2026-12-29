@@ -12,7 +12,7 @@ export interface AdvancedStyle extends BaseStyle {
 }
 
 export interface AdvancedPageStyle extends AdvancedStyle {
-  target: StyleTarget.row;
+  target: StyleTarget.page;
 
   header?: {
     container?: ComponentStyle;
@@ -47,5 +47,18 @@ export interface AdvancedChoiceStyle extends AdvancedStyle {
   contents?: ComponentStyle;
 }
 
+export interface AdvancedElementStyle extends AdvancedStyle {
+  target:
+    | StyleTarget.addon
+    | StyleTarget.button
+    | StyleTarget.score
+    | StyleTarget.scoreBar;
+
+  contents?: ComponentStyle;
+}
+
 export type AnyAdvancedStyle =
-  AdvancedPageStyle | AdvancedRowStyle | AdvancedChoiceStyle;
+  | AdvancedPageStyle
+  | AdvancedRowStyle
+  | AdvancedChoiceStyle
+  | AdvancedElementStyle;

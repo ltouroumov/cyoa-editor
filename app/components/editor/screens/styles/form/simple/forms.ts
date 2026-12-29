@@ -96,7 +96,7 @@ const makeBackgroundForm = (prop: string[]): FormGroup => {
         type: 'string',
         key: 'image',
         label: 'Image',
-        prop: [...prop, 'image'],
+        prop: [...prop, 'imageUrl'],
         default: '',
       },
     ],
@@ -196,7 +196,7 @@ export const SimpleStyleFormConfig: Record<StyleTarget, Form> = {
         key: 'content',
         label: 'Content',
         children: [
-          makeMarginsForm(['content', 'margins']),
+          makeMarginsForm(['contents', 'margins']),
           {
             type: 'group',
             key: 'layout',
@@ -206,14 +206,14 @@ export const SimpleStyleFormConfig: Record<StyleTarget, Form> = {
                 type: 'string',
                 key: 'layout',
                 label: 'Layout',
-                prop: ['content', 'layout'],
+                prop: ['contents', 'layout'],
                 default: 'list',
               },
               {
                 type: 'string',
                 key: 'gap',
                 label: 'Gap',
-                prop: ['content', 'gap'],
+                prop: ['contents', 'gap'],
                 default: '1rem',
               },
             ],
@@ -242,7 +242,7 @@ export const SimpleStyleFormConfig: Record<StyleTarget, Form> = {
         key: 'content',
         label: 'Content',
         children: [
-          makeMarginsForm(['content', 'margins']),
+          makeMarginsForm(['contents', 'margins']),
           {
             type: 'group',
             key: 'layout',
@@ -252,14 +252,14 @@ export const SimpleStyleFormConfig: Record<StyleTarget, Form> = {
                 type: 'string',
                 key: 'layout',
                 label: 'Layout',
-                prop: ['content', 'layout'],
+                prop: ['contents', 'layout'],
                 default: 'list',
               },
               {
                 type: 'string',
                 key: 'gap',
                 label: 'Gap',
-                prop: ['content', 'gap'],
+                prop: ['contents', 'gap'],
                 default: '1rem',
               },
             ],
@@ -288,7 +288,7 @@ export const SimpleStyleFormConfig: Record<StyleTarget, Form> = {
         key: 'content',
         label: 'Content',
         children: [
-          makeMarginsForm(['content', 'margins']),
+          makeMarginsForm(['contents', 'margins']),
           {
             type: 'group',
             key: 'layout',
@@ -298,20 +298,52 @@ export const SimpleStyleFormConfig: Record<StyleTarget, Form> = {
                 type: 'string',
                 key: 'layout',
                 label: 'Layout',
-                prop: ['content', 'layout'],
+                prop: ['contents', 'layout'],
                 default: 'list',
               },
               {
                 type: 'string',
                 key: 'gap',
                 label: 'Gap',
-                prop: ['content', 'gap'],
+                prop: ['contents', 'gap'],
                 default: '1rem',
               },
             ],
           },
         ],
       },
+    ],
+  },
+  [StyleTarget.addon]: {
+    label: 'Addon Style',
+    children: [
+      makeTextForm('Title', ['title']),
+      makeTextForm('Text', ['text']),
+    ],
+  },
+  [StyleTarget.button]: {
+    label: 'Button Style',
+    children: [
+      makeBackgroundForm(['background']),
+      makeMarginsForm(['margins']),
+      makeBorderForm(['border']),
+      makeTextForm('Text', ['text']),
+    ],
+  },
+  [StyleTarget.score]: {
+    label: 'Score Style',
+    children: [
+      makeTextForm('Text', ['text']),
+      makeTextForm('Gain', ['gain']),
+      makeTextForm('Cost', ['cost']),
+    ],
+  },
+  [StyleTarget.scoreBar]: {
+    label: 'Score Bar Style',
+    children: [
+      makeTextForm('Text', ['text']),
+      makeBackgroundForm(['background']),
+      makeMarginsForm(['margins']),
     ],
   },
 };
