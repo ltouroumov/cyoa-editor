@@ -277,6 +277,8 @@ The format's meaning, for whichever runtime implements it:
 - A granted choice behaves like a picked one, including costs and effects. It
   is not granted if its own requirements fail. **[call]**
 - An exclusion beats a grant.
+- An exclusion never applies to its own source, even when the source belongs to
+  a group or row it excludes.
 - Picks that become excluded or unmet are removed, and do not come back.
 - Picking a choice first drops whatever it excludes. The pick is refused only
   if something still active excludes it. Two choices that exclude each other
