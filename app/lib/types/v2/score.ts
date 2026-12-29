@@ -1,4 +1,5 @@
 import type { ConditionTerm } from '~/lib/types/v2/condition';
+import type { Switch } from '~/lib/types/v2/switch';
 
 export enum ScoreType {
   Gain = 'gain',
@@ -6,15 +7,28 @@ export enum ScoreType {
   Set = 'set',
 }
 
-export interface ObjectScore {
-  id: string;
+/** What a choice does to one score. */
+export interface ScoreLine {
   scoreId: string;
   type: ScoreType;
-
   value: number;
-  activeWhen?: ConditionTerm;
+  beforeText?: string;
+  afterText?: string;
+}
+
+export interface ObjectScore {
+  id: string;
+  /** `null` means no score. */
+  line: Switch<ScoreLine | null>;
   hidden?: boolean;
 }
+
+export type ScoreIcon = {
+  imageId: string;
+  width?: string;
+  height?: string;
+  placement: 'start' | 'end' | 'beforeValue' | 'afterValue';
+};
 
 export interface ProjectScore {
   id: string;
@@ -23,8 +37,16 @@ export interface ProjectScore {
   title: string;
   // Score unit (i.e. SP)
   unit: string;
+  beforeText?: string;
 
-  defaultValue: number;
+  // A case here may not compare scores: totals would be circular.
+  defaultValue: Switch<number>;
+  /** Picks that would take the total below this are refused. */
+  minValue?: number;
+  /** How values are signed when shown. Absent: magnitude only. */
+  sign?: 'natural' | 'inverted';
+  styles?: string[];
+  icon?: ScoreIcon;
 
   activeWhen?: ConditionTerm;
 }

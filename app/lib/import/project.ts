@@ -7,6 +7,7 @@ import { V2ProjectSchema } from '~/lib/import/schema/v2-format';
 import { convertChoiceStyles, convertRowStyles } from '~/lib/import/style';
 import { rawRefs } from '~/lib/import/v1/refs';
 import { convertRequirement } from '~/lib/import/v1/requirement';
+import { convertScores } from '~/lib/import/v1/scores';
 import type { EditorProject } from '~/lib/shared/tables/editor_projects';
 import type { Project as LegacyProject } from '~/lib/types/v1';
 import type { Project } from '~/lib/types/v2';
@@ -17,7 +18,6 @@ import { ObjectType } from '~/lib/types/v2/objects/base';
 import { ComponentType } from '~/lib/types/v2/objects/components/choice';
 import { ConditionMode } from '~/lib/types/v2/objects/components/condition';
 import type { LayoutChildProps } from '~/lib/types/v2/objects/layout';
-import { type ObjectScore, ScoreType } from '~/lib/types/v2/score';
 import { rowItemAlign } from '~/lib/viewer/layout/rowLayout';
 
 type ImportResult = {
@@ -187,23 +187,11 @@ function convertLegacyProject(legacy: LegacyProject): ImportResult {
         components: {},
       };
 
-      if (isNotEmpty(object.scores)) {
-        const scores: ObjectScore[] = [];
-
-        for (const score of object.scores) {
-          const value = Number.parseInt(score.value);
-          scores.push({
-            id: createId(),
-            scoreId: score.id,
-            type: value > 0 ? ScoreType.Cost : ScoreType.Gain,
-            value: Math.abs(value),
-            activeWhen: toConditionTerm(score.requireds),
-          });
-        }
-
+      const scores = convertScores(object.scores, rawRefs, () => {}, object.id);
+      if (isNotEmpty(scores)) {
         choiceObject.components[ComponentType.Scores] = {
           type: ComponentType.Scores,
-          scores: scores,
+          scores,
         };
       }
 

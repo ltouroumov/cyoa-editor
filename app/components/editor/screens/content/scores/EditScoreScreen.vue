@@ -13,7 +13,12 @@
       </div>
       <div class="flex flex-col gap-2">
         <IftaLabel>
-          <InputNumber v-model="score.defaultValue" />
+          <InputText
+            v-if="isSwitch(score.defaultValue)"
+            :model-value="defaultValueText(score.defaultValue)"
+            readonly
+          />
+          <InputNumber v-else v-model="score.defaultValue" />
           <label>Value</label>
         </IftaLabel>
         <IftaLabel>
@@ -58,7 +63,9 @@ import type { DynamicDialogCloseOptions } from 'primevue/dynamicdialogoptions';
 import { P, match } from 'ts-pattern';
 
 import { useDraftScore } from '~/composables/editor/draft/useDraftScore';
+import { defaultValueText } from '~/lib/editor/scoreLine';
 import type { ConditionTerm } from '~/lib/types/v2/condition';
+import { isSwitch } from '~/lib/types/v2/switch';
 
 const LazyEditConditionModal = defineAsyncComponent(
   () => import('~/components/editor/modals/EditConditionModal.vue'),

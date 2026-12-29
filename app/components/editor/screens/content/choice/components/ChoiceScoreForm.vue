@@ -4,19 +4,34 @@
     <div class="flex flex-col gap-2 grow">
       <div
         v-for="(score, index) in component.scores"
-        :key="score.scoreId"
+        :key="score.id"
         class="flex flex-col"
         :class="{ 'border-t border-surface-700 pt-2': index > 0 }"
       >
         <div class="flex flex-row items-center">
-          <div class="flex flex-row gap-1 grow">
-            <span class="font-bold">{{ getScoreTypeLabel(score.type) }}</span>
-            <span>{{ score.value }}</span>
-            <span>{{ getScoreName(score.scoreId) }}</span>
+          <div class="flex flex-col gap-1 grow">
+            <div
+              v-for="entry in scoreLines(score)"
+              :key="entry.key"
+              class="flex flex-row gap-1"
+            >
+              <span class="font-bold">
+                {{ getScoreTypeLabel(entry.line.type) }}
+              </span>
+              <span>{{ entry.line.value }}</span>
+              <span>{{ getScoreName(entry.line.scoreId) }}</span>
+              <template v-if="entry.when">
+                <span class="italic shrink-0">when</span>
+                <ConditionDisplayShort :term="entry.when" class="grow" />
+              </template>
+              <span v-else-if="isSwitch(score.line)" class="italic">
+                otherwise
+              </span>
+            </div>
           </div>
           <div class="flex flex-row gap-1 items-center">
             <div class="flex flex-row gap-1 items-center">
-              <span v-if="isNotNil(score.activeWhen)">*</span>
+              <span v-if="isSwitch(score.line)">*</span>
               <span v-if="score.hidden" class="text-surface-500">Hidden</span>
               <ButtonGroup>
                 <IconButton
@@ -50,10 +65,6 @@
             </div>
           </div>
         </div>
-        <div v-if="isNotNil(score.activeWhen)" class="flex flex-row">
-          <span class="italic shrink-0">Active When:&nbsp;</span>
-          <ConditionDisplayShort :term="score.activeWhen" class="grow" />
-        </div>
       </div>
     </div>
 
@@ -79,7 +90,6 @@ import {
   find,
   findIndex,
   isNil,
-  isNotNil,
   reject,
   swap,
   update,
@@ -88,6 +98,7 @@ import {
 import IconButton from '~/components/utils/IconButton.vue';
 import { useProjectStore } from '~/composables/editor/useProjectStore';
 import { ScoreTypes } from '~/lib/editor/const';
+import { scoreLines } from '~/lib/editor/scoreLine';
 import { createId } from '~/lib/types/v2/id';
 import type { ChoiceObject } from '~/lib/types/v2/objects';
 import {
@@ -95,6 +106,7 @@ import {
   type ScoresComponent,
 } from '~/lib/types/v2/objects/components/choice';
 import { type ObjectScore, ScoreType } from '~/lib/types/v2/score';
+import { isSwitch } from '~/lib/types/v2/switch';
 
 const LazyEditScoreModal = defineAsyncComponent(
   () => import('~/components/editor/modals/EditScoreModal.vue'),
@@ -145,8 +157,8 @@ const editScore = (id: string) => {
   });
 };
 
-const DefaultScore: Partial<ObjectScore> = {
-  type: ScoreType.Cost,
+const DefaultScore: Omit<ObjectScore, 'id'> = {
+  line: { scoreId: '', type: ScoreType.Cost, value: 0 },
 };
 
 const addScore = () => {

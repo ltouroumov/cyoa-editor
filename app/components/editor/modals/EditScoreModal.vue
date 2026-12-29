@@ -1,23 +1,52 @@
 <template>
   <div class="flex flex-col gap-2">
     <template v-if="isNotNil(score)">
-      <IftaLabel>
-        <Select
-          v-model="score.scoreId"
-          :options="scores"
-          option-label="label"
-          option-value="value"
-          fluid
-        />
-        <label>Score</label>
-      </IftaLabel>
-      <IftaLabel>
-        <InputNumber v-model="score.value" fluid />
-        <label>Value</label>
-      </IftaLabel>
+      <div
+        v-for="(entry, index) in scoreLines(score)"
+        :key="entry.key"
+        class="flex flex-col gap-2"
+        :class="{ 'border-t border-surface-700 pt-2': index > 0 }"
+      >
+        <div v-if="entry.when" class="flex flex-row">
+          <span class="italic shrink-0">When:&nbsp;</span>
+          <ConditionDisplayShort :term="entry.when" class="grow" />
+        </div>
+        <div v-else-if="isSwitch(score.line)" class="italic">Otherwise</div>
+        <IftaLabel>
+          <Select
+            :model-value="entry.line.scoreId"
+            :options="scores"
+            option-label="label"
+            option-value="value"
+            fluid
+            @update:model-value="updateLine(entry, { scoreId: $event })"
+          />
+          <label>Score</label>
+        </IftaLabel>
+        <IftaLabel>
+          <Select
+            :model-value="entry.line.type"
+            :options="ScoreTypes"
+            option-label="label"
+            option-value="value"
+            fluid
+            @update:model-value="updateLine(entry, { type: $event })"
+          />
+          <label>Type</label>
+        </IftaLabel>
+        <IftaLabel>
+          <InputNumber
+            :model-value="entry.line.value"
+            fluid
+            @update:model-value="updateLine(entry, { value: $event ?? 0 })"
+          />
+          <label>Value</label>
+        </IftaLabel>
+      </div>
 
       <EditCondition
-        :condition="score.activeWhen"
+        v-if="canEditActiveWhen(score)"
+        :condition="getActiveWhen(score)"
         title="Active When"
         :compact="true"
         @update="updateActiveWhen($event)"
@@ -37,8 +66,22 @@ import { isNil, isNotNil } from 'ramda';
 
 import { useModalClient } from '~/composables/editor/useModalClient';
 import { useProjectStore } from '~/composables/editor/useProjectStore';
+import { ScoreTypes } from '~/lib/editor/const';
+import {
+  type LineEntry,
+  canEditActiveWhen,
+  getActiveWhen,
+  scoreLines,
+  setActiveWhen,
+  setScoreLine,
+} from '~/lib/editor/scoreLine';
 import type { ConditionTerm } from '~/lib/types/v2/condition';
-import type { ObjectScore, ProjectScore } from '~/lib/types/v2/score';
+import type {
+  ObjectScore,
+  ProjectScore,
+  ScoreLine,
+} from '~/lib/types/v2/score';
+import { isSwitch } from '~/lib/types/v2/switch';
 
 const projectStore = useProjectStore();
 
@@ -63,9 +106,17 @@ const scores = computed(() => {
   );
 });
 
+const updateLine = (entry: LineEntry, change: Partial<ScoreLine>) => {
+  if (isNil(score.value)) return;
+  score.value = setScoreLine(score.value, entry.key, {
+    ...entry.line,
+    ...change,
+  });
+};
+
 const updateActiveWhen = (newCondition: ConditionTerm | undefined) => {
   if (isNil(score.value)) return;
-  score.value.activeWhen = newCondition;
+  score.value = setActiveWhen(score.value, newCondition);
 };
 </script>
 
