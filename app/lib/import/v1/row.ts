@@ -36,7 +36,9 @@ export function convertRow(
   };
 
   if (row.isPrivateStyling && row.styling) {
-    converted.styles = ctx.addStyles(convertRowStyles(row.styling, row.title));
+    converted.styles = ctx.addStyles(
+      convertRowStyles(row.styling, row.title, ctx.legacy.styling),
+    );
   }
 
   return converted;

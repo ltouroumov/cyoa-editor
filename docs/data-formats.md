@@ -106,3 +106,4 @@ The editor lists what could not be carried over as it was.
 | `backpack-choices` | A backpack row's own choices, never shown, were left out |
 | `backpack-condition` | A backpack row's requirements, ignored by V1, now apply |
 | `result-row-choices` | A result row's own choices are now ordinary choices |
+| `addon-labels` | Text on an addon's requirements was left out |

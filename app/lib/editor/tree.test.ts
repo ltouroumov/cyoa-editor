@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  canDelete,
   createObject,
   insertChild,
   moveAbsolute,
@@ -51,5 +52,14 @@ describe('object tree', () => {
     insertChild(children, 'p', 'c');
 
     expect(children.get('p')).toEqual([...kids(), { id: 'c' }]);
+  });
+});
+
+describe('canDelete', () => {
+  const config = { backpack: { page: '@backpack' } };
+
+  it('keeps the backpack page, which nothing could bring back', () => {
+    expect(canDelete('@backpack', config)).toBe(false);
+    expect(canDelete('@default', config)).toBe(true);
   });
 });

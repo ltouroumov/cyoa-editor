@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 
 import { describe, expect, it } from 'vitest';
 
-import { importProject } from '~/lib/import/project';
+import { importProject, toProjectFile } from '~/lib/import/project';
 import { V2ProjectSchema, V2SchemaId } from '~/lib/import/schema/v2-format';
 import { validateProject } from '~/lib/import/validate';
 
@@ -47,6 +47,26 @@ describe('importProject', () => {
 
     expect(again.data).toEqual(JSON.parse(JSON.stringify(data)));
     expect(again.warnings).toEqual([]);
+  });
+
+  it('reads back its own downloads', async () => {
+    const { data } = await importProject(sample('words-test'));
+    const file = JSON.parse(toProjectFile(data, 'My CYOA'));
+
+    const again = await importProject(file);
+
+    expect(again.project.name).toBe('My CYOA');
+    expect(again.data).toEqual(JSON.parse(JSON.stringify(data)));
+  });
+
+  it('reads a download made before files carried a header', async () => {
+    const { data } = await importProject(sample('words-test'));
+    const bare = JSON.parse(JSON.stringify(data));
+
+    const again = await importProject(bare);
+
+    expect(again.project.name).toBe('Imported Project');
+    expect(again.data).toEqual(bare);
   });
 
   it('imports a project without rows', async () => {

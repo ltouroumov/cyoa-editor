@@ -160,7 +160,11 @@ const ProjectStylingSchema = z.preprocess(
 const ConditionTermSchema: z.ZodType<ConditionTerm> = z.looseObject({
   id: str,
   reqId: str,
-  reqPoints: optionalNum,
+  // The viewer reads a blank threshold as zero, and a missing one as no limit.
+  reqPoints: z.preprocess(
+    (value) => (value === '' || value === null ? 0 : asNumber(value)),
+    z.number().optional(),
+  ),
   // Absent reads as `>=`; `''` becomes 0, which restricts nothing.
   operator: z.preprocess(
     (value) => (isMissing(value) ? undefined : (asNumber(value) ?? 0)),

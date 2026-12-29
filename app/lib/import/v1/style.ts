@@ -40,6 +40,62 @@ function compact<T>(value: T): T | undefined {
   return entries.length === 0 ? undefined : (Object.fromEntries(entries) as T);
 }
 
+// V1 private styling replaces the project's, so what it switches off must not
+// show through from the project's rules, which V2 cascades under it.
+const OFF: Record<string, unknown> = {
+  'border.style': 'none',
+  'border.width': '0px',
+  'border.color': 'transparent',
+  'border.radius': '0px',
+  'border.overflow': 'visible',
+  'background.color': 'transparent',
+  'background.imageUrl': 'none',
+  'background.gradient': 'none',
+  'shadow.x': '0px',
+  'shadow.y': '0px',
+  'shadow.blur': '0px',
+  'shadow.color': 'transparent',
+  'image.fit': 'initial',
+  'image.height': 'auto',
+  'filters.blur': '0px',
+  'filters.brightness': '100%',
+  'filters.contrast': '100%',
+  'filters.grayscale': '0%',
+  'filters.hue': '0deg',
+  'filters.invert': '0%',
+  'filters.opacity': '100%',
+  'filters.saturate': '1',
+  'filters.sepia': '0%',
+  'blocked.hidden': false,
+  'contents.equalHeight': true,
+};
+
+/** Writes an off value wherever only the inherited rule sets something. */
+function switchOff(own: any, inherited: any, parent = ''): void {
+  for (const [key, value] of Object.entries(inherited)) {
+    if (typeof value === 'object' && value !== null) {
+      const child = { ...own[key] };
+      switchOff(child, value, key);
+      if (Object.keys(child).length > 0) own[key] = child;
+    } else {
+      // `equalHeight` is inherited as `false`, and `true` switches it off.
+      const off = OFF[`${parent}.${key}`];
+      if (own[key] === undefined && off !== undefined) own[key] = off;
+    }
+  }
+}
+
+function overriding(
+  rules: AnySimpleStyle[],
+  inherited: AnySimpleStyle[],
+): AnySimpleStyle[] {
+  for (const own of rules) {
+    const under = inherited.find((r) => r.target === own.target);
+    if (under) switchOff(own, under);
+  }
+  return rules;
+}
+
 const str = (s: Settings, key: string): string | undefined => {
   const value = text(s, key);
   return value === 'initial' ? undefined : value;
@@ -354,27 +410,41 @@ function scoreBarRule(s: Settings, name: string): AnySimpleStyle {
   });
 }
 
+const choiceRules = (s: Settings, name: string): AnySimpleStyle[] => [
+  choiceRule(s, name),
+  addonRule(s, name),
+  scoreRule(s, name),
+];
+
+/** `project` is the styling that private `styles` replace. */
 export function convertChoiceStyles(
   styles: Partial<ObjStyles>,
   name: string,
+  project: Partial<V1ProjectStyles> = {},
 ): AnySimpleStyle[] {
-  return [
-    choiceRule(styles, name),
-    addonRule(styles, name),
-    scoreRule(styles, name),
-  ];
+  return overriding(choiceRules(styles, name), choiceRules(project, name));
 }
 
 export function convertRowStyles(
   styles: Partial<RowStyles>,
   name: string,
+  project: Partial<V1ProjectStyles> = {},
 ): AnySimpleStyle[] {
   const button = buttonRule(styles, name);
   const hasPadding = 'margins' in button;
+  const inherited = [
+    rowRule(project, name, undefined),
+    ...choiceRules(project, name),
+  ];
 
   return [
-    rowRule(styles, name, bodyBackground(styles)),
-    ...convertChoiceStyles(styles, name),
+    ...overriding(
+      [
+        rowRule(styles, name, bodyBackground(styles)),
+        ...choiceRules(styles, name),
+      ],
+      inherited,
+    ),
     ...(hasPadding ? [button] : []),
   ];
 }
@@ -383,10 +453,7 @@ export function convertProjectStyles(styles: Partial<V1ProjectStyles>): {
   rules: AnySimpleStyle[];
   defaults: Partial<Record<StyleTarget, string>>;
 } {
-  const [choice, addon, score] = convertChoiceStyles(
-    styles,
-    'Default Choice Style',
-  );
+  const [choice, addon, score] = choiceRules(styles, 'Default Choice Style');
   const rules = [
     // The page background is the page's own, not a strip behind each row.
     rule(StyleTarget.page, 'Default Page Style', {

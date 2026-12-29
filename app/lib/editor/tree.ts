@@ -109,3 +109,9 @@ export function moveAbsolute(
   const index = findIndex(propEq(objectId, 'id'), siblings);
   return index < 0 ? null : move(siblings, index, position);
 }
+
+/** The backpack page cannot be made again, so it stays. */
+export const canDelete = (
+  objectId: string,
+  config: { backpack: { page: string } },
+): boolean => objectId !== config.backpack.page;

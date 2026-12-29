@@ -39,7 +39,9 @@ export function convertChoice(
   };
 
   if (obj.isPrivateStyling && obj.styling) {
-    choice.styles = ctx.addStyles(convertChoiceStyles(obj.styling, obj.title));
+    choice.styles = ctx.addStyles(
+      convertChoiceStyles(obj.styling, obj.title, ctx.legacy.styling),
+    );
   }
 
   return choice;
@@ -58,6 +60,18 @@ export function convertAddon(ctx: ImportContext, addon: ObjAddon): AddonObject {
       type: ComponentType.Visibility,
       condition,
     };
+  }
+
+  if (
+    addon.requireds.some(
+      (term) => term.showRequired && (term.beforeText || term.afterText),
+    )
+  ) {
+    ctx.warn({
+      code: 'addon-labels',
+      objectId: ctx.ids.of(addon),
+      message: `The addon "${addon.title}" had text on its requirements. It was left out.`,
+    });
   }
 
   return {

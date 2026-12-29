@@ -50,6 +50,10 @@ export function upgradeProject(data: unknown): Project {
 
   if (!project.config.backpack?.page) addBackpack(project);
 
+  for (const score of Object.values(content.scores ?? {}) as Old[]) {
+    score.defaultValue ??= 0;
+  }
+
   content.groups ??= {};
   content.variables ??= {};
   content.words ??= {};
@@ -61,9 +65,12 @@ export function upgradeProject(data: unknown): Project {
 function upgradeObject(object: Old) {
   if (object.type === ObjectType.row) {
     object.components ??= {};
-    if (object.requirements?.allowedChoices === 0) {
-      delete object.requirements.allowedChoices;
+    // Cleared number fields were saved as `null`.
+    if (!object.requirements?.allowedChoices) {
+      delete object.requirements?.allowedChoices;
     }
+    // Unknown V1 width classes left no width.
+    if (object.layout) object.layout.itemWidth ??= 60;
   }
 
   const header = object.header;
@@ -93,7 +100,8 @@ function upgradeScore(score: Old): Old {
   const line = {
     scoreId: scoreId ?? '',
     type: type ?? ScoreType.Cost,
-    value: value ?? 0,
+    // A blank V1 score was read as `NaN`, which a download turns into `null`.
+    value: Number.isFinite(value) ? value : 0,
   };
 
   return {
@@ -108,17 +116,31 @@ function upgradeScore(score: Old): Old {
   };
 }
 
-// `content` became `contents`, and a background's `image` its `imageUrl`.
+/** `over` wins wherever it has a value. */
+function merge(base: Old, over: Old): Old {
+  if (over === undefined) return base;
+  if (typeof over !== 'object' || over === null) return over;
+
+  const merged: Old = { ...base };
+  for (const [key, value] of Object.entries(over)) {
+    const next = merge(merged[key], value);
+    if (next !== undefined) merged[key] = next;
+  }
+  return merged;
+}
+
+// `content` became `contents`, and a background's `image` its `imageUrl`. The
+// old editor read and wrote the old names, so those hold what its user saw.
 function upgradeStyle(style: Old) {
   if (style.content) {
-    style.contents = { ...style.content, ...style.contents };
+    style.contents = merge(style.contents, style.content);
     delete style.content;
   }
 
   for (const section of Object.values(style) as Old[]) {
     const background = section?.background;
     if (background && 'image' in background) {
-      background.imageUrl ??= background.image;
+      background.imageUrl = background.image || background.imageUrl;
       delete background.image;
     }
   }

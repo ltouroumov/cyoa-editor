@@ -177,3 +177,41 @@ describe('choicePlacement', () => {
     expect(choicePlacement(ctx, v1)).toEqual({ id: 'a' });
   });
 });
+
+describe('what the import cannot keep', () => {
+  it('warns about requirement text on an addon', () => {
+    const { ctx, warnings, v1 } = setup({
+      addons: [
+        {
+          title: 'Extra',
+          requireds: [
+            { ...condition('b'), beforeText: 'Only with', afterText: '' },
+          ],
+        },
+      ],
+    });
+
+    convertAddon(ctx, v1.addons[0]!);
+
+    expect(warnings.map((w) => w.code)).toEqual(['addon-labels']);
+  });
+
+  it('reads a blank point threshold as zero, as the viewer does', () => {
+    const c = choiceOf({
+      requireds: [
+        {
+          type: 'points',
+          required: true,
+          reqId: 'p',
+          reqPoints: '',
+          operator: 1,
+          showRequired: true,
+        },
+      ],
+    }).components;
+
+    expect(c.requirements?.requirements[0]?.terms).toEqual([
+      { compare: [{ score: 'p' }, '>', 0] },
+    ]);
+  });
+});

@@ -128,3 +128,46 @@ describe('upgradeProject', () => {
     );
   });
 });
+
+describe('upgrading a style that was edited in the editor', () => {
+  // The old importer wrote `contents` and `imageUrl`, the old form `content`
+  // and `image`, so an edited style holds both.
+  const edited = () => {
+    const project: any = old();
+    project.styles.rules.st = {
+      id: 'st',
+      type: 'simple',
+      target: 'choice',
+      contents: { margins: undefined, gap: undefined, layout: 'list' },
+      content: { margins: { top: '9px' }, gap: '3rem', layout: 'grid' },
+      header: { background: { imageUrl: '', image: 'mine.png' } },
+    };
+    return (upgradeProject(project).styles.rules as any).st;
+  };
+
+  it('keeps what the form showed', () => {
+    expect(edited().contents).toEqual({
+      margins: { top: '9px' },
+      gap: '3rem',
+      layout: 'grid',
+    });
+    expect(edited().header.background).toEqual({ imageUrl: 'mine.png' });
+  });
+});
+
+describe('upgrading values the old editor could leave behind', () => {
+  it('repairs them', () => {
+    const project: any = old();
+    const { objects, scores } = project.content;
+    objects.r.requirements.allowedChoices = null;
+    delete objects.r.layout.itemWidth;
+    objects.a.components.price.scores[0].value = Number.NaN;
+    scores.p.defaultValue = null;
+
+    const upgraded: any = upgradeProject(project);
+
+    expect(V2ProjectSchema.safeParse(upgraded).error).toBeUndefined();
+    expect(upgraded.content.objects.r.layout.itemWidth).toBe(60);
+    expect(upgraded.content.scores.p.defaultValue).toBe(0);
+  });
+});

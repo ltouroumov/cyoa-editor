@@ -298,3 +298,45 @@ describe('V1 style conversion', () => {
     expect(convertPointColors({} as PointType)).toBeNull();
   });
 });
+
+describe('a private style', () => {
+  const project = {
+    objectBorderIsOn: true,
+    objectBorderStyle: 'solid',
+    objectBgColorIsOn: true,
+    objectBgColor: '#111111',
+    objectOverflowIsOn: true,
+    reqFilterVisibleIsOn: true,
+    reqFilterBlurIsOn: true,
+    reqFilterBlur: 2,
+    objectHeight: false,
+  };
+
+  it('switches off what the project switches on', () => {
+    const [choice] = convertChoiceStyles(
+      { objectHeight: true },
+      'x',
+      project,
+    ) as [SimpleChoiceStyle];
+
+    expect(choice.header?.border).toMatchObject({ style: 'none' });
+    expect(choice.header?.border?.overflow).toBe('visible');
+    expect(choice.header?.background?.color).toBe('transparent');
+    expect(choice.blocked?.hidden).toBe(false);
+    expect(choice.blocked?.filters?.blur).toBe('0px');
+
+    const [row] = convertRowStyles(
+      { objectHeight: true } as never,
+      'x',
+      project,
+    ) as [SimpleRowStyle];
+    expect(row.contents?.equalHeight).toBe(true);
+  });
+
+  it('says nothing about what the project does not set', () => {
+    const [choice] = convertChoiceStyles({}, 'x', {}) as [SimpleChoiceStyle];
+
+    expect(choice.header).toBeUndefined();
+    expect(choice.blocked).toBeUndefined();
+  });
+});

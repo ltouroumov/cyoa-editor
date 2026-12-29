@@ -18,7 +18,11 @@
             :model-value="defaultValueText(score.defaultValue)"
             readonly
           />
-          <InputNumber v-else v-model="score.defaultValue" />
+          <InputNumber
+            v-else
+            :model-value="score.defaultValue"
+            @update:model-value="score.defaultValue = $event ?? 0"
+          />
           <label>Value</label>
         </IftaLabel>
         <IftaLabel>
