@@ -53,6 +53,15 @@ describe('object tree', () => {
 
     expect(children.get('p')).toEqual([...kids(), { id: 'c' }]);
   });
+
+  it('keeps the first child of a parent', () => {
+    const children = new Map<string, { id: string }[]>();
+
+    insertChild(children, 'p', 'a');
+    insertChild(children, 'p', 'b');
+
+    expect(children.get('p')).toEqual(kids());
+  });
 });
 
 describe('canDelete', () => {

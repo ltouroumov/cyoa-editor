@@ -71,10 +71,8 @@ export function insertChild(
   parentId: string,
   childId: string,
 ): void {
-  // Known bug, kept on purpose: when the parent has no children yet the new
-  // array is never stored, so this first child is lost.
   const siblings = children.get(parentId) ?? [];
-  siblings.push({ id: childId });
+  children.set(parentId, [...siblings, { id: childId }]);
 }
 
 function move(
