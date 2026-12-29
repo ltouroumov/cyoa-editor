@@ -122,7 +122,7 @@ export default defineNuxtConfig({
   pwa: {
     strategies: 'generateSW',
     injectRegister: 'script',
-    registerType: 'autoUpdate',
+    registerType: 'prompt',
     manifest: {
       name: 'Interactive CYOA Creator Neo',
       short_name: 'ICC-Neo',

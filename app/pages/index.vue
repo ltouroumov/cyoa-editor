@@ -14,6 +14,7 @@ import ProjectViewWrapper from '~/components/viewer/ProjectViewWrapper.vue';
 import { useSettingRefs } from '~/composables/viewer/useSettingStore';
 import { setupLibrary } from '~/composables/viewer/useViewerLibrary';
 import { useViewerProjectRefs } from '~/composables/viewer/useViewerProjectStore';
+import { shouldWarnOnUnload } from '~/lib/viewer/appUpdate';
 
 const { store, buildModified } = useViewerProjectRefs();
 const { lightThemeUI } = useSettingRefs();
@@ -37,7 +38,7 @@ function setBodyTheme(lightTheme: boolean) {
 
 onMounted(() => {
   window.addEventListener('beforeunload', (event: BeforeUnloadEvent) => {
-    if (buildModified.value) {
+    if (shouldWarnOnUnload(buildModified.value)) {
       event.preventDefault();
       return true;
     } else {

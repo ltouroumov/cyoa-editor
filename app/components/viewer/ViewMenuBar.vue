@@ -19,6 +19,7 @@
           :pt="MenuButtonPT"
           @click="toggleProjectMenu()"
         />
+        <UpdateButton :dt="MenuButtonDT" :pt="MenuButtonPT" />
       </div>
     </template>
     <template #center>
@@ -62,6 +63,7 @@ import { useConfirm } from 'primevue/useconfirm';
 import { useToast } from 'primevue/usetoast';
 import { isNotNil } from 'ramda';
 
+import UpdateButton from '~/components/viewer/menu/UpdateButton.vue';
 import ViewScoreStatus from '~/components/viewer/ViewScoreStatus.vue';
 import { useBuildLibrary } from '~/composables/viewer/useBuildLibrary';
 import { useViewerProjectRefs } from '~/composables/viewer/useViewerProjectStore';

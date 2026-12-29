@@ -8,6 +8,7 @@
         class="note-title"
         placeholder="Title ..."
         fluid
+        @update:model-value="markNotesModified"
       />
       <RemoveNoteButton v-if="editable" @click="removeNote(note.id)" />
       <span v-if="!editable || staticTitle" class="note-title-frozen">
@@ -20,6 +21,7 @@
       class="note-text min-h-[8rem]"
       placeholder="Notes go here ..."
       fluid
+      @update:model-value="markNotesModified"
     ></Textarea>
     <div v-if="!editable" class="note-text">
       {{ note.text }}
@@ -30,7 +32,7 @@
 <script setup lang="ts">
 import { useBuildNotes } from '~/composables/viewer/useBuildNotes';
 
-const { buildNotes, removeNote } = useBuildNotes();
+const { buildNotes, removeNote, markNotesModified } = useBuildNotes();
 
 const $props = defineProps<{
   noteId: string;
