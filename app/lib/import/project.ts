@@ -87,7 +87,7 @@ export async function importProject(inputData: any): Promise<ImportResult> {
 
 function convertLegacyProject(legacy: LegacyProject): ImportResult {
   const project: Omit<EditorProject, 'id'> = {
-    name: legacy.rows[0].title,
+    name: legacy.rows[0]?.title || 'Imported Project',
     tags: [],
     createdAt: new Date(),
     updatedAt: new Date(),
