@@ -1,6 +1,6 @@
 # V2 (NEO) format: V1 feature coverage
 
-Status: approved · 2026-12-29
+Status: implemented · 2026-12-29
 
 Items marked **[call]** were not discussed. They are the author's decisions and
 are open to correction.

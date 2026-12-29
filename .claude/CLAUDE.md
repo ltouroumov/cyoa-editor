@@ -66,13 +66,14 @@ The codebase follows Nuxt.js conventions with all application code in the `app/`
 
 #### V2 Data Model (Editor Only)
 
-The V2 project data model is hierarchical: **pages → rows → choices → addons**
+The V2 project data model is hierarchical: **pages → rows → choices → addons**, with buttons as children of rows
 
 Key types defined in `app/lib/types/v2/`:
 
 ```typescript
 interface Project {
-  content: ProjectContent;  // objects, children links, scores
+  formatVersion: 2;
+  content: ProjectContent;  // objects, children, scores, groups, variables, words
   config: ProjectConfig;    // pages config, backpack config
   styles: ProjectStyles;    // style rules and defaults
   media: ProjectMedia;      // images and media assets
@@ -83,6 +84,7 @@ enum ObjectType {
   row = 'row',
   choice = 'choice',
   addon = 'addon',
+  button = 'button',
 }
 ```
 
@@ -90,6 +92,9 @@ In V2, objects are stored in a flat map with parent-child relationships tracked 
 - `objects`: Map of all objects by ID
 - `children`: Map of parent ID to array of child references
 - `parents`: Computed reverse index
+- `scores`, `groups`, `variables`, `words`: Other entities, by ID
+
+See `docs/formats/v2.md` for components, conditions and effects.
 
 ### State Management
 
@@ -159,7 +164,7 @@ Supports remote project lists via the `remote` field for fetching additional pro
 - **V1 Format** (see `app/lib/import/schema/v1-format.ts`): Used by the **viewer** for MeanDelay iCYOA compatibility. This is the primary production format.
 - **V2 Format** (see `app/lib/import/schema/v2-format.ts`): Used by the **editor** (early prototype). This format is not yet finalized and subject to change.
 
-Import logic handles format detection in `app/lib/import/project.ts`. When working on the viewer, use V1 format exclusively.
+Import logic handles format detection in `app/lib/import/project.ts`; the V1 → V2 converters are in `app/lib/import/v1/`, one file per entity. When working on the viewer, use V1 format exclusively.
 
 ## Code layout rules
 
