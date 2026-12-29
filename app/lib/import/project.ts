@@ -1,22 +1,12 @@
-import {
-  clone,
-  concat,
-  filter,
-  isEmpty,
-  isNotEmpty,
-  keys,
-  map,
-  omit,
-  prop,
-  reject,
-  startsWith,
-} from 'ramda';
+import { clone, isNotEmpty, isNotNil, omit, prop, startsWith } from 'ramda';
 
 import { DefaultProject } from '~/lib/editor/defaults';
 import { toConditionTerm } from '~/lib/import/condition';
 import { V1ProjectSchema } from '~/lib/import/schema/v1-format';
 import { V2ProjectSchema } from '~/lib/import/schema/v2-format';
 import { convertChoiceStyles, convertRowStyles } from '~/lib/import/style';
+import { rawRefs } from '~/lib/import/v1/refs';
+import { convertRequirement } from '~/lib/import/v1/requirement';
 import type { EditorProject } from '~/lib/shared/tables/editor_projects';
 import type { Project as LegacyProject } from '~/lib/types/v1';
 import type { Project } from '~/lib/types/v2';
@@ -25,11 +15,7 @@ import { createId } from '~/lib/types/v2/id';
 import type { ChoiceObject, RowObject } from '~/lib/types/v2/objects';
 import { ObjectType } from '~/lib/types/v2/objects/base';
 import { ComponentType } from '~/lib/types/v2/objects/components/choice';
-import {
-  ConditionMode,
-  ConditionType,
-  type ObjectCondition,
-} from '~/lib/types/v2/objects/components/condition';
+import { ConditionMode } from '~/lib/types/v2/objects/components/condition';
 import type { LayoutChildProps } from '~/lib/types/v2/objects/layout';
 import { type ObjectScore, ScoreType } from '~/lib/types/v2/score';
 import { rowItemAlign } from '~/lib/viewer/layout/rowLayout';
@@ -221,36 +207,10 @@ function convertLegacyProject(legacy: LegacyProject): ImportResult {
         };
       }
 
-      if (isNotEmpty(object.requireds)) {
-        const requirements: ObjectCondition[] = [];
-
-        for (const required of object.requireds) {
-          requirements.push({
-            id: createId(),
-            type: required.required
-              ? ConditionType.required
-              : ConditionType.incompatible,
-            mode:
-              required.type === 'or' ? ConditionMode.any : ConditionMode.all,
-            objectIds: reject(
-              isEmpty,
-              concat(
-                map(
-                  (key: string): string =>
-                    // This is some obscure typescript magic
-                    prop(key as `reqId${number}`, required),
-                  filter(startsWith('reqId'), keys(required)),
-                ),
-                map(prop('req'), required.orRequired),
-              ),
-            ),
-            activeWhen: isNotEmpty(required.requireds)
-              ? toConditionTerm(required.requireds)
-              : undefined,
-            hidden: !required.showRequired,
-          });
-        }
-
+      const requirements = object.requireds
+        .map((term) => convertRequirement(term, rawRefs))
+        .filter(isNotNil);
+      if (isNotEmpty(requirements)) {
         choiceObject.components[ComponentType.Requirements] = {
           type: ComponentType.Requirements,
           requirements: requirements,

@@ -15,8 +15,8 @@
             </span>
             <span class="italic">{{ requirement.mode }}</span>
             <span class="flex flex-col gap-1">
-              <span v-for="choiceId in requirement.objectIds" :key="choiceId">
-                {{ getChoiceName(choiceId) }}
+              <span v-for="(term, idx) in requirement.terms" :key="idx">
+                {{ conditionText(term, projectStore.getName) }}
               </span>
             </span>
           </div>
@@ -104,10 +104,10 @@ import {
 
 import IconButton from '~/components/utils/IconButton.vue';
 import { useProjectStore } from '~/composables/editor/useProjectStore';
+import { conditionText } from '~/lib/editor/conditionText';
 import { ConditionTypes } from '~/lib/editor/const';
 import { createId } from '~/lib/types/v2/id';
 import type { ChoiceObject } from '~/lib/types/v2/objects';
-import { ObjectType } from '~/lib/types/v2/objects/base';
 import {
   ComponentType,
   type RequirementsComponent,
@@ -133,10 +133,6 @@ const component = computed((): RequirementsComponent => {
 
 function getConditionTypeLabel(type: ConditionType): string {
   return find((ct) => ct.value === type, ConditionTypes)?.label ?? 'Unknown';
-}
-
-function getChoiceName(choiceId: string) {
-  return projectStore.get(choiceId, ObjectType.choice)?.name ?? 'Unknown';
 }
 
 const editRequirement = (id: string) => {
@@ -174,7 +170,7 @@ const editRequirement = (id: string) => {
 const DefaultCondition: Omit<ObjectCondition, 'id'> = {
   type: ConditionType.required,
   mode: ConditionMode.all,
-  objectIds: [],
+  terms: [],
   hidden: true,
 };
 

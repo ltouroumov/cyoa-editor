@@ -1,10 +1,13 @@
-import { P, match } from 'ts-pattern';
+import { match } from 'ts-pattern';
 
 import { type V1Refs, rawRefs } from '~/lib/import/v1/refs';
 import type { ConditionTerm as ConditionTermV1 } from '~/lib/types/v1';
 import {
+  type CompareCondition,
   type CompareOp,
   type ConditionTerm,
+  type IsSelectedCondition,
+  type IsSetCondition,
   type ValueRef,
   isAllOfTerm,
   isAlwaysTerm,
@@ -18,67 +21,79 @@ import {
 
 const ALWAYS: ConditionTerm = { always: true };
 
+/** The test that a V1 selection ID stands for, before any negation. */
+export function selectionTerm(
+  id: string,
+  refs: V1Refs,
+): IsSelectedCondition | IsSetCondition {
+  const variable = refs.variable(id);
+  return variable === undefined
+    ? { isSelected: refs.choice(id) }
+    : { isSet: variable };
+}
+
+/** The IDs an `id` or `or` term lists. */
+export function selectionIds(term: ConditionTermV1): string[] {
+  return term.type === 'or'
+    ? term.orRequired.map(({ req }) => req).filter((id) => id !== '')
+    : extractReqIds(term);
+}
+
+/**
+ * The comparison a `points` or `pointCompare` term makes, before any negation.
+ * `null` when it restricts nothing.
+ */
+export function comparisonTerm(
+  term: ConditionTermV1,
+  refs: V1Refs,
+): CompareCondition | null {
+  // An unknown point type counts as zero, as in the viewer.
+  const scoreRef = (id: string): ValueRef => {
+    const score = refs.score(id);
+    return score === undefined ? 0 : { score };
+  };
+
+  if (term.type === 'points') {
+    const check = pointsCheck(term);
+    if (check === null) return null;
+
+    const operator = check.operator as CompareOp;
+    return { compare: [scoreRef(term.reqId), operator, check.threshold] };
+  }
+
+  const operator = pointCompareOperator(term) as CompareOp | null;
+  if (operator === null) return null;
+
+  return {
+    compare: [scoreRef(term.reqId), operator, scoreRef(term.reqId1!)],
+  };
+}
+
 /** The terms must all hold. `undefined` when they restrict nothing. */
 export function toConditionTerm(
   terms: ConditionTermV1[],
   refs: V1Refs = rawRefs,
 ): ConditionTerm | undefined {
   function selection(id: string, selected: boolean): ConditionTerm {
-    const variable = refs.variable(id);
-    if (variable !== undefined) {
-      const isSet = { isSet: variable };
-      return selected ? isSet : { not: isSet };
-    }
-
-    const choice = refs.choice(id);
-    return selected ? { isSelected: choice } : { isNotSelected: choice };
-  }
-
-  // An unknown point type counts as zero, as in the viewer.
-  function scoreRef(id: string): ValueRef {
-    const score = refs.score(id);
-    return score === undefined ? 0 : { score };
-  }
-
-  function comparison(
-    compare: [ValueRef, CompareOp, ValueRef],
-    required: boolean,
-  ): ConditionTerm {
-    return required ? { compare } : { not: { compare } };
+    const term = selectionTerm(id, refs);
+    if (selected) return term;
+    return 'isSet' in term ? { not: term } : { isNotSelected: term.isSelected };
   }
 
   function buildBase(term: ConditionTermV1): ConditionTerm {
-    return match(term)
-      .with({ type: 'id' }, ({ required }) => ({
-        allOf: extractReqIds(term).map((id) => selection(id, required)),
-      }))
-      .with({ type: 'or' }, ({ required, orRequired }) => ({
-        anyOf: orRequired
-          .map(({ req }) => req)
-          .filter((id) => id !== '')
-          .map((id) => selection(id, required)),
-      }))
-      .with({ type: 'points' }, ({ required, reqId }) => {
-        const check = pointsCheck(term);
-        if (check === null) return ALWAYS;
+    const selections = () =>
+      selectionIds(term).map((id) => selection(id, term.required));
+    const comparison = (): ConditionTerm => {
+      const compare = comparisonTerm(term, refs);
+      if (compare === null) return ALWAYS;
+      return term.required ? compare : { not: compare };
+    };
 
-        const operator = check.operator as CompareOp;
-        return comparison(
-          [scoreRef(reqId), operator, check.threshold],
-          required,
-        );
-      })
-      .with({ type: 'pointCompare' }, ({ required, reqId, reqId1 }) => {
-        const operator = pointCompareOperator(term) as CompareOp | null;
-        if (operator === null) return ALWAYS;
-
-        return comparison(
-          [scoreRef(reqId), operator, scoreRef(reqId1!)],
-          required,
-        );
-      })
-      .with({ type: P._ }, () => ALWAYS)
-      .exhaustive();
+    return match(term.type)
+      .with('id', () => ({ allOf: selections() }))
+      .with('or', () => ({ anyOf: selections() }))
+      .with('points', 'pointCompare', comparison)
+      .otherwise(() => ALWAYS);
   }
 
   // Nested requirements guard their parent: it is skipped when they fail.
