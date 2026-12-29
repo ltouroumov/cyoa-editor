@@ -13,6 +13,7 @@
       v-model="buildNotes[noteId].text"
       class="note-text w-full"
       placeholder="Add notes here..."
+      @update:model-value="markNotesModified"
     ></Textarea>
     <div v-if="hasNote && !editable" class="note-text">
       {{ buildNotes[noteId].text }}
@@ -28,6 +29,7 @@ const {
   hasNote: _hasNote,
   createNote,
   removeNote,
+  markNotesModified,
 } = useBuildNotes();
 
 const $props = defineProps<{

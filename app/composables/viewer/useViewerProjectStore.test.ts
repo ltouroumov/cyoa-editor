@@ -59,6 +59,19 @@ describe('useViewerProjectStore selection', () => {
     store.store = { status: 'loaded', file: withButtons(), local: false };
   });
 
+  it('marks the build modified when only an amount changes', () => {
+    select('m');
+    store.buildModified = false;
+    store.incSelected('m');
+    expect(store.selected.m).toBe(2);
+    expect(store.buildModified).toBe(true);
+
+    store.buildModified = false;
+    store.decSelected('m');
+    expect(store.selected.m).toBe(1);
+    expect(store.buildModified).toBe(true);
+  });
+
   it('selects and deselects', () => {
     select('a');
     expect(store.selected).toEqual({ a: 1 });

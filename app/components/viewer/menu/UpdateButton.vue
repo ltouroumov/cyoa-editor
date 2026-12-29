@@ -33,7 +33,7 @@ const requestUpdate = ($event: MouseEvent) => {
   }
   $confirm.require({
     target: $event.currentTarget as HTMLElement,
-    message: 'Updating reloads the page and your unsaved choices will be lost.',
+    message: 'Updating reloads the page and your unsaved changes will be lost.',
     icon: 'pi pi-exclamation-triangle',
     group: 'popup',
     rejectProps: {

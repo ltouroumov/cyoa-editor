@@ -368,6 +368,7 @@ export const useViewerProjectStore = defineStore('project', () => {
         obj,
         incValue,
       );
+      buildModified.value = true;
     }
   };
 
@@ -379,6 +380,7 @@ export const useViewerProjectStore = defineStore('project', () => {
         setSelected(id, false);
       } else {
         selected.value[id] = nextValue;
+        buildModified.value = true;
       }
     }
   };

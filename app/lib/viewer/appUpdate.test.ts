@@ -77,4 +77,22 @@ describe('shouldWarnOnUnload', () => {
     ).rejects.toThrow('nope');
     expect(lib.shouldWarnOnUnload(true)).toBe(true);
   });
+
+  it('comes back on when the new worker is discarded', async () => {
+    const { worker, moveTo } = fakeWorker();
+    await lib.applyUpdate(fakeEnv(worker), { discardUnsaved: true });
+    moveTo('redundant');
+    expect(lib.shouldWarnOnUnload(true)).toBe(true);
+  });
+
+  it('comes back on when activation never happens', async () => {
+    vi.useFakeTimers();
+    await lib.applyUpdate(fakeEnv(fakeWorker().worker), {
+      discardUnsaved: true,
+    });
+    expect(lib.shouldWarnOnUnload(true)).toBe(false);
+    vi.advanceTimersByTime(10_000);
+    expect(lib.shouldWarnOnUnload(true)).toBe(true);
+    vi.useRealTimers();
+  });
 });

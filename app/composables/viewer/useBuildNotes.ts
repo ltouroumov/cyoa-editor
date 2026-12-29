@@ -3,7 +3,11 @@ import { assoc, dissoc, filter, has, startsWith, values, where } from 'ramda';
 import { useViewerProjectRefs } from '~/composables/viewer/useViewerProjectStore';
 
 export function useBuildNotes() {
-  const { buildNotes } = useViewerProjectRefs();
+  const { buildNotes, buildModified } = useViewerProjectRefs();
+
+  const markNotesModified = () => {
+    buildModified.value = true;
+  };
 
   const hasNote = (noteId: string): boolean => {
     return has(noteId, buildNotes.value);
@@ -20,10 +24,12 @@ export function useBuildNotes() {
       { id: noteId, title: '', text: '' },
       buildNotes.value,
     );
+    markNotesModified();
   };
 
   const removeNote = (noteId: string) => {
     buildNotes.value = dissoc(noteId, buildNotes.value);
+    markNotesModified();
   };
 
   const globalNotes = computed(() => {
@@ -33,5 +39,12 @@ export function useBuildNotes() {
     );
   });
 
-  return { buildNotes, globalNotes, hasNote, createNote, removeNote };
+  return {
+    buildNotes,
+    globalNotes,
+    hasNote,
+    createNote,
+    removeNote,
+    markNotesModified,
+  };
 }
