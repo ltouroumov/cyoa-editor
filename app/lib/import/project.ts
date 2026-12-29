@@ -2,8 +2,14 @@ import { clone, isNotEmpty, isNotNil, omit, prop, startsWith } from 'ramda';
 
 import { BACKPACK_PAGE_ID, DefaultProject } from '~/lib/editor/defaults';
 import { toConditionTerm } from '~/lib/import/condition';
+import { ImportError } from '~/lib/import/ImportError';
 import { V1ProjectSchema } from '~/lib/import/schema/v1-format';
-import { V2ProjectSchema } from '~/lib/import/schema/v2-format';
+import {
+  V2FileSchema,
+  V2ProjectSchema,
+  V2SchemaId,
+} from '~/lib/import/schema/v2-format';
+import { upgradeProject } from '~/lib/import/upgrade';
 import { rawRefs } from '~/lib/import/v1/refs';
 import { convertRequirement } from '~/lib/import/v1/requirement';
 import { convertScores } from '~/lib/import/v1/scores';
@@ -30,8 +36,6 @@ type ImportResult = {
   project: Omit<EditorProject, 'id'>;
   data: Project;
 };
-
-class ImportError extends Error {}
 
 // Base grid is 60 columns to handle multiples of 2, 3, 4, 5, and 6
 const ObjectSizeMap: Record<string, number> = {
@@ -73,29 +77,43 @@ function classToWidth(widthClass: string): number {
 }
 
 export async function importProject(inputData: any): Promise<ImportResult> {
+  if (inputData?.$schema === V2SchemaId) return readV2File(inputData);
+
   const v1ParseResult = V1ProjectSchema.safeParse(inputData);
   if (v1ParseResult.success) {
     return convertLegacyProject(v1ParseResult.data);
-  } else {
-    const v2ParseResult = V2ProjectSchema.safeParse(inputData);
-    if (v2ParseResult.success) {
-      const project = prop('$project', inputData) as EditorProject;
-      const data = omit(['$schema', '$project'], inputData) as Project;
-      return { project, data };
-    } else {
-      throw new ImportError('Invalid Schema');
-    }
   }
+  throw new ImportError('Invalid Schema');
 }
 
-function convertLegacyProject(legacy: LegacyProject): ImportResult {
-  const project: Omit<EditorProject, 'id'> = {
-    name: legacy.rows[0]?.title || 'Imported Project',
+function readV2File(inputData: any): ImportResult {
+  const file = V2FileSchema.safeParse(inputData);
+  if (!file.success) throw new ImportError('Invalid Schema');
+
+  const data = upgradeProject(omit(['$schema', '$project'], inputData));
+  if (!V2ProjectSchema.safeParse(data).success) {
+    throw new ImportError('Invalid Schema');
+  }
+
+  const project = {
+    ...newProject(file.data.$project.name),
+    ...(prop('$project', inputData) as object),
+  };
+  return { project, data };
+}
+
+function newProject(name: string): Omit<EditorProject, 'id'> {
+  return {
+    name,
     tags: [],
     createdAt: new Date(),
     updatedAt: new Date(),
     currentVersion: 1,
   };
+}
+
+function convertLegacyProject(legacy: LegacyProject): ImportResult {
+  const project = newProject(legacy.rows[0]?.title || 'Imported Project');
 
   const data = clone(DefaultProject);
   // The defaults bring a backpack view that an imported project replaces.
