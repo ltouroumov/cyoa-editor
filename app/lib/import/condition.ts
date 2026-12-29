@@ -1,112 +1,128 @@
-import * as R from 'ramda';
-import {
-  chain,
-  concat,
-  head,
-  identity,
-  isEmpty,
-  map,
-  partition,
-  prop,
-} from 'ramda';
 import { P, match } from 'ts-pattern';
 
+import { type V1Refs, rawRefs } from '~/lib/import/v1/refs';
 import type { ConditionTerm as ConditionTermV1 } from '~/lib/types/v1';
 import {
-  type AllOfCondition,
-  type AnyOfCondition,
+  type CompareOp,
   type ConditionTerm,
+  type ValueRef,
+  isAllOfTerm,
   isAlwaysTerm,
+  isAnyOfTerm,
 } from '~/lib/types/v2/condition';
-import { extractReqIds } from '~/lib/viewer/conditions';
+import {
+  extractReqIds,
+  pointCompareOperator,
+  pointsCheck,
+} from '~/lib/viewer/conditions';
 
+const ALWAYS: ConditionTerm = { always: true };
+
+/** The terms must all hold. `undefined` when they restrict nothing. */
 export function toConditionTerm(
   terms: ConditionTermV1[],
+  refs: V1Refs = rawRefs,
 ): ConditionTerm | undefined {
-  const AllOf = (terms: ConditionTerm[]): ConditionTerm => ({ allOf: terms });
-  const AnyOf = (terms: ConditionTerm[]): ConditionTerm => ({ anyOf: terms });
-  const IsSelected = (id: string): ConditionTerm => ({ isSelected: id });
-  const IsNotSelected = (id: string): ConditionTerm => ({ isNotSelected: id });
-
-  function buildCondition(term: ConditionTermV1): ConditionTerm {
-    // Compute the base condition microcode
-    const base = match(term)
-      .with({ type: 'id', required: true }, (): ConditionTerm => {
-        const ids = extractReqIds(term);
-        return AllOf(R.map(IsSelected, ids));
-      })
-      .with({ type: 'id', required: false }, (): ConditionTerm => {
-        const ids = extractReqIds(term);
-        return AllOf(R.map(IsNotSelected, ids));
-      })
-      .with(
-        { type: 'or', required: true, orRequired: P.select() },
-        (orRequired): ConditionTerm => {
-          const ids = R.reject(R.isEmpty, R.map(R.prop('req'), orRequired));
-          return AnyOf(R.map(IsSelected, ids));
-        },
-      )
-      .with(
-        { type: 'or', required: false, orRequired: P.select() },
-        (orRequired): ConditionTerm => {
-          const ids = R.reject(R.isEmpty, R.map(R.prop('req'), orRequired));
-          return AnyOf(R.map(IsNotSelected, ids));
-        },
-      )
-      .otherwise((): ConditionTerm => ({ always: true }));
-
-    if (isEmpty(term.requireds)) {
-      return base;
-    } else {
-      // Handle sub-conditions
-      const inner: ConditionTerm[] = map(buildCondition, term.requireds);
-      return AllOf([base, ...inner]);
+  function selection(id: string, selected: boolean): ConditionTerm {
+    const variable = refs.variable(id);
+    if (variable !== undefined) {
+      const isSet = { isSet: variable };
+      return selected ? isSet : { not: isSet };
     }
+
+    const choice = refs.choice(id);
+    return selected ? { isSelected: choice } : { isNotSelected: choice };
   }
 
-  function simplify(term: ConditionTerm): ConditionTerm {
+  // An unknown point type counts as zero, as in the viewer.
+  function scoreRef(id: string): ValueRef {
+    const score = refs.score(id);
+    return score === undefined ? 0 : { score };
+  }
+
+  function comparison(
+    compare: [ValueRef, CompareOp, ValueRef],
+    required: boolean,
+  ): ConditionTerm {
+    return required ? { compare } : { not: { compare } };
+  }
+
+  function buildBase(term: ConditionTermV1): ConditionTerm {
     return match(term)
-      .with({ allOf: P.select() }, (terms: ConditionTerm[]): ConditionTerm => {
-        const [allOfChildren, otherChildren] = partition(
-          (term): term is AllOfCondition => 'allOf' in term,
-          terms,
+      .with({ type: 'id' }, ({ required }) => ({
+        allOf: extractReqIds(term).map((id) => selection(id, required)),
+      }))
+      .with({ type: 'or' }, ({ required, orRequired }) => ({
+        anyOf: orRequired
+          .map(({ req }) => req)
+          .filter((id) => id !== '')
+          .map((id) => selection(id, required)),
+      }))
+      .with({ type: 'points' }, ({ required, reqId }) => {
+        const check = pointsCheck(term);
+        if (check === null) return ALWAYS;
+
+        const operator = check.operator as CompareOp;
+        return comparison(
+          [scoreRef(reqId), operator, check.threshold],
+          required,
         );
-        // Flatten all children of the same type into this level
-        const flatChildren = chain(prop('allOf'), allOfChildren);
-        // Concatenate all children and recursively simplify
-        const simplified = map(simplify, concat(flatChildren, otherChildren));
-        if (simplified.length === 0) {
-          return { always: true };
-        } else if (simplified.length === 1) {
-          return head(simplified)!;
-        } else {
-          return AllOf(simplified);
-        }
       })
-      .with({ anyOf: P.select() }, (terms: ConditionTerm[]): ConditionTerm => {
-        const [anyOfChildren, otherChildren] = partition(
-          (term): term is AnyOfCondition => 'anyOf' in term,
-          terms,
+      .with({ type: 'pointCompare' }, ({ required, reqId, reqId1 }) => {
+        const operator = pointCompareOperator(term) as CompareOp | null;
+        if (operator === null) return ALWAYS;
+
+        return comparison(
+          [scoreRef(reqId), operator, scoreRef(reqId1!)],
+          required,
         );
-        // Flatten all children of the same type into this level
-        const flatChildren = chain(prop('anyOf'), anyOfChildren);
-        // Concatenate all children and recursively simplify
-        const simplified = map(simplify, concat(flatChildren, otherChildren));
-        if (simplified.length === 0) {
-          return { always: true };
-        } else if (simplified.length === 1) {
-          return head(simplified)!;
-        } else {
-          return AnyOf(simplified);
-        }
       })
-      .otherwise(identity);
+      .with({ type: P._ }, () => ALWAYS)
+      .exhaustive();
   }
 
-  const simplified = simplify(AllOf(map(buildCondition, terms)));
-  if (isAlwaysTerm(simplified)) {
-    return undefined;
-  } else {
-    return simplified;
+  // Nested requirements guard their parent: it is skipped when they fail.
+  function buildCondition(term: ConditionTermV1): ConditionTerm {
+    const base = buildBase(term);
+    if (term.requireds.length === 0) return base;
+
+    return {
+      if: { allOf: term.requireds.map(buildCondition) },
+      then: base,
+    };
   }
+
+  const simplified = simplify({ allOf: terms.map(buildCondition) });
+  return isAlwaysTerm(simplified) ? undefined : simplified;
+}
+
+function simplify(term: ConditionTerm): ConditionTerm {
+  if (isAllOfTerm(term)) {
+    const terms = term.allOf
+      .map(simplify)
+      .filter((child) => !isAlwaysTerm(child))
+      .flatMap((child) => (isAllOfTerm(child) ? child.allOf : [child]));
+
+    if (terms.length === 0) return ALWAYS;
+    return terms.length === 1 ? terms[0]! : { allOf: terms };
+  }
+
+  if (isAnyOfTerm(term)) {
+    const terms = term.anyOf
+      .map(simplify)
+      .flatMap((child) => (isAnyOfTerm(child) ? child.anyOf : [child]));
+
+    if (terms.length === 0 || terms.some(isAlwaysTerm)) return ALWAYS;
+    return terms.length === 1 ? terms[0]! : { anyOf: terms };
+  }
+
+  if ('if' in term) {
+    const condition = simplify(term.if);
+    const then = simplify(term.then);
+    if (isAlwaysTerm(condition)) return then;
+    if (isAlwaysTerm(then)) return ALWAYS;
+    return { if: condition, then };
+  }
+
+  return term;
 }

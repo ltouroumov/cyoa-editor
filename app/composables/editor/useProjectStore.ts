@@ -100,6 +100,11 @@ export const useProjectStore = defineStore('project-v2', () => {
     return objects.value.get(id);
   }
 
+  /** The display name of whatever a condition refers to. */
+  function getName(id: string): string {
+    return getObject(id)?.name ?? scores.value.get(id)?.title ?? '???';
+  }
+
   function getChildren(id: string): ChildObject[] {
     return children.value.get(id) ?? [];
   }
@@ -132,6 +137,7 @@ export const useProjectStore = defineStore('project-v2', () => {
     // Getters
     get,
     getObject,
+    getName,
     getChildren,
     getParent,
     getParents,
