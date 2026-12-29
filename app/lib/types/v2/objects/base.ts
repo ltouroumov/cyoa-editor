@@ -3,6 +3,7 @@ export enum ObjectType {
   row = 'row',
   choice = 'choice',
   addon = 'addon',
+  button = 'button',
 }
 
 export interface ObjectBase {

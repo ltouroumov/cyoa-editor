@@ -5,6 +5,7 @@ import { match } from 'ts-pattern';
 import type {
   AddonObject,
   AnyObject,
+  ButtonObject,
   ChildObject,
   ChoiceObject,
   PageObject,
@@ -27,6 +28,7 @@ export const createObject = (type: ObjectType, id: string): AnyObject =>
             itemWidth: 4,
           },
           requirements: {},
+          components: {},
         }) as RowObject,
     )
     .with(
@@ -50,6 +52,17 @@ export const createObject = (type: ObjectType, id: string): AnyObject =>
           header: {},
           components: {},
         }) as AddonObject,
+    )
+    .with(
+      ObjectType.button,
+      () =>
+        ({
+          id,
+          type,
+          name: 'New Button',
+          header: {},
+          components: {},
+        }) as ButtonObject,
     )
     .exhaustive();
 

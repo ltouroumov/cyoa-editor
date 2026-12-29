@@ -6,6 +6,8 @@ export const GridItemPositions: { label: string; value: string }[] = [
   { label: 'Left-Aligned', value: 'left' },
   { label: 'Centered', value: 'center' },
   { label: 'Right-Aligned', value: 'right' },
+  { label: 'Spaced Around', value: 'space-around' },
+  { label: 'Spaced Between', value: 'space-between' },
 ];
 
 export const GridItemWidths: { label: string; value: number }[] = [
@@ -41,4 +43,5 @@ export const ObjectTypeNames: Record<ObjectType, string> = {
   [ObjectType.row]: 'Row',
   [ObjectType.choice]: 'Choice',
   [ObjectType.addon]: 'Addon',
+  [ObjectType.button]: 'Button',
 };

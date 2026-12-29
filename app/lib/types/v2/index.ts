@@ -1,5 +1,9 @@
-import type { BackpackRow } from '~/lib/types/v2/backpack';
 import type { ClipboardItem } from '~/lib/types/v2/clipboard';
+import type {
+  ProjectGroup,
+  ProjectVariable,
+  ProjectWord,
+} from '~/lib/types/v2/content';
 import type { ProjectImage } from '~/lib/types/v2/media';
 import type { AnyObject, ChildObject } from '~/lib/types/v2/objects';
 import type { ProjectScore } from '~/lib/types/v2/score';
@@ -12,11 +16,15 @@ export interface ProjectContent {
   children: Record<string, ChildObject[]>;
   // Index scores
   scores: Record<string, ProjectScore>;
+  groups: Record<string, ProjectGroup>;
+  variables: Record<string, ProjectVariable>;
+  words: Record<string, ProjectWord>;
 }
 
 export interface ProjectBackpack {
-  // Backpack rows
-  rows: BackpackRow[];
+  // The page holding the backpack, never shown as a tab
+  page: string;
+  width?: number;
 }
 
 export interface ProjectPages {
@@ -51,6 +59,8 @@ export interface ProjectMedia {
  * pages -> rows -> choices -> components
  */
 export interface Project {
+  formatVersion: 2;
+
   // Index content
   content: ProjectContent;
 

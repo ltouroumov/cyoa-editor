@@ -1,6 +1,6 @@
 import { clone, isNotEmpty, isNotNil, omit, prop, startsWith } from 'ramda';
 
-import { DefaultProject } from '~/lib/editor/defaults';
+import { BACKPACK_PAGE_ID, DefaultProject } from '~/lib/editor/defaults';
 import { toConditionTerm } from '~/lib/import/condition';
 import { V1ProjectSchema } from '~/lib/import/schema/v1-format';
 import { V2ProjectSchema } from '~/lib/import/schema/v2-format';
@@ -17,6 +17,7 @@ import type { ChoiceObject, RowObject } from '~/lib/types/v2/objects';
 import { ObjectType } from '~/lib/types/v2/objects/base';
 import { ComponentType } from '~/lib/types/v2/objects/components/choice';
 import { ConditionMode } from '~/lib/types/v2/objects/components/condition';
+import type { HeaderLayout } from '~/lib/types/v2/objects/components/header';
 import type { LayoutChildProps } from '~/lib/types/v2/objects/layout';
 import { rowItemAlign } from '~/lib/viewer/layout/rowLayout';
 
@@ -51,6 +52,12 @@ const ObjectSizeMap: Record<string, number> = {
   'w-9': 5,
 };
 
+const ChoiceLayouts: Record<string, HeaderLayout> = {
+  '1': 'top',
+  '2': 'left',
+  '3': 'right',
+};
+
 function classToWidth(widthClass: string): number {
   return ObjectSizeMap[widthClass];
 }
@@ -81,11 +88,19 @@ function convertLegacyProject(legacy: LegacyProject): ImportResult {
   };
 
   const data = clone(DefaultProject);
-  data.content.children['@root'] = [{ id: '@default' }];
-  data.content.objects['@default'] = {
-    id: '@default',
-    type: ObjectType.page,
-    name: 'Default',
+  // The defaults bring a backpack view that an imported project replaces.
+  data.content.objects = {
+    '@default': { id: '@default', type: ObjectType.page, name: 'Default' },
+    [BACKPACK_PAGE_ID]: {
+      id: BACKPACK_PAGE_ID,
+      type: ObjectType.page,
+      name: 'Backpack',
+    },
+  };
+  data.content.children = {
+    '@root': [{ id: '@default' }, { id: BACKPACK_PAGE_ID }],
+    '@default': [],
+    [BACKPACK_PAGE_ID]: [],
   };
 
   // Convert project-level styles to V2 defaults
@@ -116,9 +131,8 @@ function convertLegacyProject(legacy: LegacyProject): ImportResult {
     }
   }
 
-  data.content.children['@default'] = [];
   for (const row of legacy.rows) {
-    data.content.children['@default'].push({ id: row.id });
+    data.content.children['@default']!.push({ id: row.id });
     const rowObject: RowObject = {
       id: row.id,
       type: ObjectType.row,
@@ -131,9 +145,11 @@ function convertLegacyProject(legacy: LegacyProject): ImportResult {
         itemWidth: classToWidth(row.objectWidth),
       },
       requirements: {
-        allowedChoices: row.allowedChoices,
+        // V1 writes "no limit" as 0.
+        allowedChoices: row.allowedChoices || undefined,
         display: toConditionTerm(row.requireds),
       },
+      components: {},
     };
 
     if (isNotEmpty(row.titleText)) {
@@ -181,7 +197,7 @@ function convertLegacyProject(legacy: LegacyProject): ImportResult {
         header: {
           title: object.title,
           text: object.text,
-          layout: `${object.template}`,
+          layout: ChoiceLayouts[object.template],
         },
 
         components: {},

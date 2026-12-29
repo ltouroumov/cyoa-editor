@@ -19,6 +19,22 @@ describe('object tree', () => {
     });
   });
 
+  it('creates rows with an empty set of components', () => {
+    expect(createObject(ObjectType.row, 'r')).toMatchObject({
+      components: {},
+    });
+  });
+
+  it('creates buttons', () => {
+    expect(createObject(ObjectType.button, 'b')).toEqual({
+      id: 'b',
+      type: 'button',
+      name: 'New Button',
+      header: {},
+      components: {},
+    });
+  });
+
   it('moves a sibling without changing the input', () => {
     const siblings = kids();
 
