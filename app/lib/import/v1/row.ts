@@ -58,6 +58,9 @@ function convertHeader(ctx: ImportContext, row: ProjectRow): RowHeader {
   const image = ctx.addImage(row, row.title);
   if (image) header.image = image;
 
+  // The editor's form shows the text and image of extended headers only.
+  if (header.text || header.image) header.isExtended = true;
+
   return header;
 }
 

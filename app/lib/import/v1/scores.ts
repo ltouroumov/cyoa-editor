@@ -27,7 +27,7 @@ export function convertScores(
       warn({
         code: 'missing-reference',
         objectId,
-        message: `A score for the missing point type "${score.id}" was dropped.`,
+        message: `The score "${label(score)}" has no point type that exists ("${score.id}"), and was dropped.`,
       });
       return [];
     }
@@ -58,6 +58,10 @@ export function convertScores(
     return [combined];
   });
 }
+
+/** The line as V1 writes it on the choice. */
+const label = ({ beforeText, value, afterText }: V1Score): string =>
+  [beforeText, value, afterText].filter(Boolean).join(' ');
 
 function convertLine(score: V1Score, scoreId: string): ScoreLine {
   const value = Number.parseInt(score.value) || 0;

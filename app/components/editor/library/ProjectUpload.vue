@@ -9,20 +9,34 @@
     choose-label="Upload Project"
     @select="onFileSelect"
   />
+  <ImportWarningsDialog :warnings="warnings" @close="warnings = []" />
 </template>
 
 <script setup lang="ts">
+import ImportWarningsDialog from '~/components/editor/library/ImportWarningsDialog.vue';
 import { useEditorLibrary } from '~/composables/editor/useEditorLibrary';
+import type { ImportWarning } from '~/lib/import/warnings';
 import { readFileContents } from '~/lib/shared/file';
 
+const $toast = useToast();
 const { importProjectFile } = useEditorLibrary();
+const warnings = ref<ImportWarning[]>([]);
 
 async function onFileSelect(event: any) {
   const file = event.files[0];
-  const data = await readFileContents(file);
-  if (data && typeof data === 'string') {
-    const projectData = JSON.parse(data);
-    await importProjectFile(projectData);
+  try {
+    const data = await readFileContents(file);
+    if (data && typeof data === 'string') {
+      warnings.value = await importProjectFile(JSON.parse(data));
+    }
+  } catch (error) {
+    console.error(error);
+    $toast.add({
+      severity: 'error',
+      summary: 'Could not import the project',
+      detail: error instanceof Error ? error.message : String(error),
+      life: 10000,
+    });
   }
 }
 </script>

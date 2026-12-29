@@ -61,7 +61,7 @@ export function useEditorLibrary() {
   }
 
   async function importProjectFile(projectData: any) {
-    const { project, data } = await importProject(projectData);
+    const { project, data, warnings } = await importProject(projectData);
 
     const projectId = await dexie.editor_projects.add(project);
     const versionId = await dexie.editor_projects_versions.add({
@@ -73,6 +73,8 @@ export function useEditorLibrary() {
     await dexie.editor_projects.update(projectId, {
       currentVersionId: versionId,
     });
+
+    return warnings;
   }
 
   async function loadProject(projectId: number, restoreNavigation = true) {

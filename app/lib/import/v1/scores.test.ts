@@ -119,3 +119,24 @@ describe('convertScores', () => {
     ).toHaveLength(2);
   });
 });
+
+describe('a score without a point type', () => {
+  it('quotes the label V1 showed, so it can be restored', () => {
+    const none = { ...rawRefs, score: () => undefined };
+
+    run(
+      [
+        {
+          id: '',
+          value: '-120',
+          beforeText: 'Gain:',
+          afterText: 'Freedom',
+          requireds: [],
+        },
+      ],
+      none,
+    );
+
+    expect(warnings[0]?.message).toContain('"Gain: -120 Freedom"');
+  });
+});

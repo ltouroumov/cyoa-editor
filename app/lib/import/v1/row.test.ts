@@ -125,3 +125,18 @@ describe('convertRow', () => {
     ).toEqual(['row', 'choice', 'addon', 'score']);
   });
 });
+
+describe('the row header form', () => {
+  const header = (over: Record<string, unknown>) => {
+    const { ctx } = createContext(project({ rows: [row('r', [], over)] }));
+    return convertRow(ctx, ctx.legacy.rows[0]!, 'row').header!;
+  };
+
+  it('is extended when there is something it would otherwise hide', () => {
+    expect(header({ titleText: 'About' }).isExtended).toBe(true);
+    expect(header({ image: 'data:image/png;base64,AA==' }).isExtended).toBe(
+      true,
+    );
+    expect(header({ title: 'Plain' }).isExtended).toBeUndefined();
+  });
+});
