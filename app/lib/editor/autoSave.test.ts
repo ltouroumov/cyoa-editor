@@ -1,0 +1,181 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { createSaveScheduler } from '~/lib/editor/autoSave';
+
+function setup() {
+  let version = 0;
+  const calls: { manual: boolean }[] = [];
+  const pending: { resolve(): void; reject(e: Error): void }[] = [];
+  const onError = vi.fn();
+  const scheduler = createSaveScheduler({
+    changeVersion: () => version,
+    save: (request) => {
+      calls.push(request);
+      return new Promise<void>((resolve, reject) =>
+        pending.push({ resolve, reject }),
+      );
+    },
+    onError,
+    onState: () => {},
+  });
+  const edit = () => {
+    version++;
+    scheduler.changed();
+  };
+  const finish = async (error?: Error) => {
+    const next = pending.shift()!;
+    if (error) next.reject(error);
+    else next.resolve();
+    await vi.advanceTimersByTimeAsync(0);
+  };
+  return { scheduler, calls, onError, edit, finish };
+}
+
+const advance = (ms: number) => vi.advanceTimersByTimeAsync(ms);
+const failure = new Error('full');
+
+describe('save scheduler', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  it('saves 5 s after a change', async () => {
+    const { calls, edit } = setup();
+    edit();
+    await advance(4999);
+    expect(calls).toEqual([]);
+    await advance(1);
+    expect(calls).toEqual([{ manual: false }]);
+  });
+
+  it('keeps the delay while typing', async () => {
+    const { calls, edit } = setup();
+    for (let i = 0; i < 5; i++) {
+      edit();
+      await advance(1000);
+    }
+    expect(calls).toHaveLength(1);
+  });
+
+  it('keeps an edit made during a save unsaved', async () => {
+    const { scheduler, calls, edit, finish } = setup();
+    edit();
+    await advance(5000);
+    edit();
+    await finish();
+    expect(scheduler.isDirty()).toBe(true);
+    await advance(5000);
+    expect(calls).toHaveLength(2);
+    await finish();
+    expect(scheduler.isDirty()).toBe(false);
+  });
+
+  it('runs one save at a time', async () => {
+    const { scheduler, calls, edit, finish } = setup();
+    edit();
+    await advance(5000);
+    void scheduler.save();
+    void scheduler.save();
+    expect(calls).toHaveLength(1);
+    await finish();
+    expect(calls).toEqual([{ manual: false }, { manual: true }]);
+    await finish();
+    expect(calls).toHaveLength(2);
+  });
+
+  it('recovers from a failure', async () => {
+    const { scheduler, calls, edit, finish } = setup();
+    edit();
+    await advance(5000);
+    await finish(failure);
+    edit();
+    await advance(5000);
+    expect(calls).toHaveLength(2);
+    expect(scheduler.isDirty()).toBe(true);
+  });
+
+  it('reports a failing streak once', async () => {
+    const { onError, edit, finish } = setup();
+    for (let i = 0; i < 3; i++) {
+      edit();
+      await advance(5000);
+      await finish(failure);
+    }
+    expect(onError).toHaveBeenCalledTimes(1);
+    expect(onError).toHaveBeenCalledWith(failure);
+  });
+
+  it('reports every failed request', async () => {
+    const { scheduler, onError, edit, finish } = setup();
+    edit();
+    await advance(5000);
+    await finish(failure);
+    const result = scheduler.save();
+    await finish(failure);
+    await expect(result).resolves.toBe(false);
+    expect(onError).toHaveBeenCalledTimes(2);
+  });
+
+  it('flushes what is unsaved', async () => {
+    const { scheduler, calls, edit, finish } = setup();
+    edit();
+    const result = scheduler.flush();
+    await finish();
+    await expect(result).resolves.toBe(true);
+    expect(calls).toHaveLength(1);
+  });
+
+  it('has nothing to flush when clean', async () => {
+    const { scheduler, calls } = setup();
+    await expect(scheduler.flush()).resolves.toBe(true);
+    expect(calls).toEqual([]);
+  });
+
+  it('flushes edits made while flushing', async () => {
+    const { scheduler, calls, edit, finish } = setup();
+    edit();
+    const result = scheduler.flush();
+    edit();
+    await finish();
+    await finish();
+    await expect(result).resolves.toBe(true);
+    expect(calls).toHaveLength(2);
+  });
+
+  it('reports a failed flush', async () => {
+    const { scheduler, onError, edit, finish } = setup();
+    edit();
+    const result = scheduler.flush();
+    await finish(failure);
+    await expect(result).resolves.toBe(false);
+    expect(scheduler.isDirty()).toBe(true);
+    expect(onError).toHaveBeenCalledTimes(1);
+  });
+
+  it('saves on the interval', async () => {
+    const { scheduler, calls, edit } = setup();
+    scheduler.setInterval(60000);
+    edit();
+    await advance(59999);
+    expect(calls).toEqual([]);
+    await advance(1);
+    expect(calls).toHaveLength(1);
+  });
+
+  it('does nothing when disabled', async () => {
+    const { scheduler, calls, edit } = setup();
+    edit();
+    scheduler.setInterval('off');
+    edit();
+    await advance(600000);
+    expect(calls).toEqual([]);
+  });
+
+  it('counts what is loaded as saved on reset', async () => {
+    const { scheduler, calls, edit } = setup();
+    edit();
+    scheduler.reset();
+    await advance(600000);
+    expect(calls).toEqual([]);
+    expect(scheduler.isDirty()).toBe(false);
+  });
+});
