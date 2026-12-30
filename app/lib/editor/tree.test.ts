@@ -6,6 +6,7 @@ import {
   insertChild,
   moveAbsolute,
   moveRelative,
+  setChildWidth,
 } from '~/lib/editor/tree';
 import { ObjectType } from '~/lib/types/v2/objects/base';
 
@@ -70,5 +71,16 @@ describe('canDelete', () => {
   it('keeps the backpack page, which nothing could bring back', () => {
     expect(canDelete('@backpack', config)).toBe(false);
     expect(canDelete('@default', config)).toBe(true);
+  });
+
+  it('sets and clears the width of one child without touching the others', () => {
+    const before = kids();
+    const wide = setChildWidth(before, 'a', 30);
+    expect(wide).toEqual([{ id: 'a', layout: { width: 30 } }, { id: 'b' }]);
+    expect(before).toEqual(kids());
+    expect(setChildWidth(wide, 'a', undefined)).toEqual([
+      { id: 'a', layout: {} },
+      { id: 'b' },
+    ]);
   });
 });

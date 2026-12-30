@@ -108,6 +108,22 @@ export function moveAbsolute(
   return index < 0 ? null : move(siblings, index, position);
 }
 
+/** `undefined` gives the child back its parent's width. */
+export function setChildWidth(
+  siblings: ChildObject[],
+  childId: string,
+  width: number | undefined,
+): ChildObject[] {
+  return siblings.map((child) => {
+    if (child.id !== childId) return child;
+    const { width: _, ...layout } = child.layout ?? {};
+    return {
+      ...child,
+      layout: width === undefined ? layout : { ...layout, width },
+    };
+  });
+}
+
 /** The backpack page cannot be made again, so it stays. */
 export const canDelete = (
   objectId: string,
