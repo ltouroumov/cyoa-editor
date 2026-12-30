@@ -21,11 +21,11 @@
                 <div>
                   <Skeleton width="10rem" height="6rem" animation="none" />
                 </div>
-                <div class="flex flex-col grow gap-3">
+                <div class="flex flex-col grow gap-3 min-w-0">
                   <div class="flex flex-row items-start">
-                    <div class="flex flex-col grow gap-1">
+                    <div class="flex flex-col grow gap-1 min-w-0">
                       <h2
-                        class="text-amber-500 text-2xl bold hover:underline hover:cursor-pointer"
+                        class="text-amber-500 text-2xl bold wrap-anywhere hover:underline hover:cursor-pointer"
                         @click="doLoad(item.id)"
                       >
                         {{ item.name }}
@@ -36,13 +36,40 @@
                           {{ format(item.updatedAt, 'yyyy-MM-dd HH:mm') }}
                         </span>
                         /
-                        <span>Version: {{ item.currentVersion }}</span>
+                        <span>Revision: {{ item.currentVersion }}</span>
                       </span>
-                      <div class="flex flex-row gap-1">
-                        <Tag v-for="tag in item.tags" :key="tag">{{ tag }}</Tag>
+                      <span
+                        v-if="item.author || item.version"
+                        class="flex flex-row gap-3 text-sm wrap-anywhere"
+                      >
+                        <span v-if="item.author">by {{ item.author }}</span>
+                        <span v-if="item.version">
+                          Version {{ item.version }}
+                        </span>
+                      </span>
+                      <p
+                        v-if="item.description"
+                        class="text-sm text-muted-color line-clamp-2 wrap-anywhere whitespace-pre-line"
+                      >
+                        {{ item.description }}
+                      </p>
+                      <div class="flex flex-row flex-wrap gap-1">
+                        <Tag
+                          v-for="tag in item.tags"
+                          :key="tag"
+                          class="max-w-full wrap-anywhere"
+                        >
+                          {{ tag }}
+                        </Tag>
                       </div>
                     </div>
                     <div class="flex flex-row gap-1">
+                      <IconButton
+                        severity="secondary"
+                        icon="iconify solar--pen-bold-duotone"
+                        title="Project details"
+                        @click="openDetails(item)"
+                      />
                       <IconButton
                         v-if="item.currentVersionId"
                         severity="secondary"
@@ -81,6 +108,7 @@
 import { format } from 'date-fns';
 
 import { useEditorLibrary } from '~/composables/editor/useEditorLibrary';
+import { useProjectDetailsDialog } from '~/composables/editor/useProjectDetailsDialog';
 import { useDexie } from '~/composables/shared/useDexie';
 import { useLiveQuery } from '~/composables/shared/useLiveQuery';
 import {
@@ -94,6 +122,7 @@ import { downloadBlob } from '~/lib/shared/download';
 import type { EditorProject } from '~/lib/shared/tables/editor_projects';
 
 const { loadProject } = useEditorLibrary();
+const { openDetails } = useProjectDetailsDialog();
 const dexie = useDexie();
 const $confirm = useConfirm();
 const $toast = useToast();

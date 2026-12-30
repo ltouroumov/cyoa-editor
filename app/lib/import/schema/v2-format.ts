@@ -19,6 +19,10 @@ export const V2FileSchema = z.object({
   $schema: z.literal(V2SchemaId),
   $project: z.object({
     name: z.string(),
+    author: z.string().optional(),
+    version: z.string().optional(),
+    description: z.string().optional(),
+    tags: z.array(z.string()).optional(),
   }),
 });
 

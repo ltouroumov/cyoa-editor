@@ -35,7 +35,7 @@
     </div>
   </div>
   <Drawer v-model:visible="showMenu">
-    <template #container="{ closeCallback }">
+    <template #container>
       <div class="flex flex-col gap-2 p-4">
         <div
           class="font-bold text-surface-400 border-b border-surface-700 pb-2"
@@ -45,6 +45,12 @@
         <div class="font-bold text-primary truncate">
           {{ editorStore.project!.name }}
         </div>
+        <MenuItem
+          icon="iconify solar--document-text-line-duotone"
+          @click="showDetails()"
+        >
+          Project Details
+        </MenuItem>
         <MenuItem
           :icon="
             editorStore.autoSaveInterval === 'off'
@@ -96,6 +102,7 @@ import MenuBarItem from '~/components/editor/menu/MenuBarItem.vue';
 import MenuItem from '~/components/editor/menu/MenuItem.vue';
 import { useEditorAutoSave } from '~/composables/editor/useEditorAutoSave';
 import { useEditorStore } from '~/composables/editor/useEditorStore';
+import { useProjectDetailsDialog } from '~/composables/editor/useProjectDetailsDialog';
 import type { MenuBarItemData } from '~/lib/types/editor/menu';
 
 const editorStore = useEditorStore();
@@ -106,6 +113,12 @@ const autoSaveMenu = ref();
 const showMenu = ref<boolean>(false);
 const toggleMenu = (set?: boolean) => {
   showMenu.value = set ?? !showMenu.value;
+};
+
+const { openDetails } = useProjectDetailsDialog();
+const showDetails = () => {
+  toggleMenu(false);
+  openDetails(editorStore.project!);
 };
 
 const TABS: MenuBarItemData[] = [

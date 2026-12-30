@@ -1,9 +1,16 @@
 import type { Project } from '~/lib/types/v2';
 
-export interface EditorProject {
-  id: number;
+/** What an author says about a project; kept outside its versions. */
+export type ProjectDetails = {
   name: string;
+  author?: string;
+  version?: string;
+  description?: string;
   tags: string[];
+};
+
+export interface EditorProject extends ProjectDetails {
+  id: number;
   currentVersion: number;
   currentVersionId?: number;
 

@@ -51,12 +51,48 @@ describe('importProject', () => {
 
   it('reads back its own downloads', async () => {
     const { data } = await importProject(sample('words-test'));
-    const file = JSON.parse(toProjectFile(data, 'My CYOA'));
+    const file = JSON.parse(toProjectFile(data, { name: 'My CYOA', tags: [] }));
 
     const again = await importProject(file);
 
     expect(again.project.name).toBe('My CYOA');
     expect(again.data).toEqual(JSON.parse(JSON.stringify(data)));
+  });
+
+  const details = {
+    name: 'My CYOA',
+    author: 'Ann',
+    version: '1.2 beta',
+    description: 'Line one\n\nLine two',
+    tags: ['worm', 'fantasy'],
+  };
+
+  it('carries the project details', async () => {
+    const { data } = await importProject(sample('words-test'));
+    const file = toProjectFile(data, details);
+    expect((await importProject(JSON.parse(file))).project).toMatchObject(
+      details,
+    );
+  });
+
+  it('leaves empty details out of the file', async () => {
+    const { data } = await importProject(sample('words-test'));
+    const file = toProjectFile(data, { name: 'x', author: '  ', tags: [] });
+    expect(JSON.parse(file).$project).toEqual({ name: 'x' });
+  });
+
+  it.each([
+    { author: 1 },
+    { version: 2 },
+    { description: [] },
+    { tags: null },
+    { tags: 'worm' },
+    { tags: [1] },
+  ])('refuses a header with %o', async (bad) => {
+    const { data } = await importProject(sample('words-test'));
+    const file = JSON.parse(toProjectFile(data, details));
+    Object.assign(file.$project, bad);
+    await expect(importProject(file)).rejects.toThrow('Invalid Schema');
   });
 
   it('reads a download made before files carried a header', async () => {
