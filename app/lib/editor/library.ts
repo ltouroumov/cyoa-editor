@@ -8,9 +8,11 @@ import { upgradeProject } from '~/lib/import/upgrade';
 import type { ImportWarning } from '~/lib/import/warnings';
 import { copyData } from '~/lib/shared/copy';
 import type { AppDb } from '~/lib/shared/db';
+import { cleanDetails } from '~/lib/shared/projectDetails';
 import type {
   EditorProject,
   EditorProjectVersion,
+  ProjectDetails,
 } from '~/lib/shared/tables/editor_projects';
 import type { Project } from '~/lib/types/v2';
 
@@ -60,9 +62,8 @@ const addProject = (
     return projectId;
   });
 
-const newProject = (name: string, tags: string[] = []): NewProject => ({
-  name,
-  tags,
+const newProject = (details: ProjectDetails): NewProject => ({
+  ...details,
   currentVersion: 1,
   createdAt: new Date(),
   updatedAt: new Date(),
@@ -88,7 +89,11 @@ export async function createProject(db: AppDb, name: string): Promise<number> {
   const trimmed = name.trim();
   if (!trimmed) throw new LibraryError('A project needs a name.');
 
-  return addProject(db, newProject(trimmed), DefaultProject);
+  return addProject(
+    db,
+    newProject({ name: trimmed, tags: [] }),
+    DefaultProject,
+  );
 }
 
 export async function importProjectFile(
@@ -102,9 +107,13 @@ export async function importProjectFile(
     throw new ImportError('Not a JSON file');
   }
   const { project, data, warnings } = await importProject(input);
-  // A file header may carry anything: only the name is taken.
-  const name = String(project.name).trim() || 'Imported Project';
-  const projectId = await addProject(db, newProject(name), data);
+  const details = cleanDetails(project);
+  const name = details.name || 'Imported Project';
+  const projectId = await addProject(
+    db,
+    newProject({ ...details, name }),
+    data,
+  );
   return { projectId, warnings };
 }
 
@@ -204,7 +213,7 @@ export function cloneProject(db: AppDb, projectId: number): Promise<number> {
 
     return addProject(
       db,
-      newProject(`${source.name} (copy)`, [...source.tags]),
+      newProject({ ...cleanDetails(source), name: `${source.name} (copy)` }),
       data,
     );
   });
@@ -249,6 +258,6 @@ export async function exportProject(
   const { project, data } = await openProject(db, projectId);
   return {
     fileName: exportFileName(project.name),
-    content: toProjectFile(data, project.name),
+    content: toProjectFile(data, project),
   };
 }

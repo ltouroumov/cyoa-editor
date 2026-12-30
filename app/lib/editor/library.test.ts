@@ -77,7 +77,6 @@ describe('editor library', () => {
     const file = JSON.parse((await exportProject(db, source)).content);
     file.$project = {
       name: '   ',
-      tags: null,
       currentVersion: 'x',
       createdAt: 'x',
       updatedAt: 'garbage',
@@ -179,6 +178,30 @@ describe('editor library', () => {
         .equals(copy.project.id)
         .count(),
     ).toBe(1);
+  });
+
+  it('keeps details through import, clone and export', async () => {
+    const source = await createProject(db, 'A');
+    const file = JSON.parse((await exportProject(db, source)).content);
+    file.$project = {
+      name: 'B',
+      author: ' Ann ',
+      version: '2',
+      description: 'one\ntwo',
+      tags: [' worm ', 'worm', ''],
+    };
+    const expected = {
+      author: 'Ann',
+      version: '2',
+      description: 'one\ntwo',
+      tags: ['worm'],
+    };
+
+    const { projectId } = await importProjectFile(db, JSON.stringify(file));
+    const cloneId = await cloneProject(db, projectId);
+    expect((await openProject(db, cloneId)).project).toMatchObject(expected);
+    const exported = JSON.parse((await exportProject(db, cloneId)).content);
+    expect(exported.$project).toEqual({ name: 'B (copy)', ...expected });
   });
 
   it('hides a deleted project, keeps its data and will not open it', async () => {
