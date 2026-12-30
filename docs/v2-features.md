@@ -1,0 +1,358 @@
+# V2 Feature Tracker
+
+What the [V2 format](formats/v2.md), the editor and a future V2 viewer can do,
+today and in the plan. It also replaces the old V1 feature parity tracker.
+
+Last reviewed: 2026-12-30. Statuses come from reading the code, not from trying
+each feature in the browser.
+
+## Reading the tables
+
+| Status       | Meaning                                                |
+|--------------|--------------------------------------------------------|
+| `[Done]`     | Fully supported.                                       |
+| `[Partial]`  | Partly supported; the note says what is missing.       |
+| `[Stub]`     | There is a button or screen that does nothing.         |
+| `[Missing]`  | Not supported yet.                                     |
+| `[Deferred]` | Left out on purpose.                                   |
+| `[N/A]`      | Does not apply.                                        |
+
+- **Format:** the V2 types and schema can express it.
+- **Editor:** an author can create and change it. Data that only survives import
+  and saving counts as `[Missing]`.
+- **Viewer:** a player sees it work from a V2 project. No viewer reads V2 yet,
+  so this is `[Missing]` throughout.
+- ***(planned)*** marks features that neither V1 nor the V2 schema has yet.
+
+The current viewer plays **V1** projects and supports every V1 feature listed
+here, except those under [V1 viewer gaps](#v1-viewer-gaps). Where V1 behaviour is
+subtle, the notes point to [V1 behaviour reference](#v1-behaviour-reference),
+which a V2 viewer should read before reimplementing it.
+
+The Standard (text-adventure) CYOA mode of the legacy app is not a goal, now or
+later.
+
+---
+
+# Editor application
+
+## Library
+
+| Feature | Editor | Notes |
+|---|---|---|
+| Create a project | `[Done]` | Closing the dialog without a name is not handled |
+| Open a project | `[Done]` | |
+| Search projects by name | `[Done]` | |
+| Delete a project | `[Partial]` | Soft delete; no confirmation and no way to restore |
+| Clone a project | `[Partial]` | **Bug:** the copy opens empty, as its version is not copied |
+| Last modified date | `[Stub]` | Hardcoded |
+| Tags | `[Stub]` | A hardcoded tag is shown |
+| Thumbnails | `[Stub]` | Placeholder box |
+
+## Import and export
+
+| Feature | Editor | Notes |
+|---|---|---|
+| Import a V1 project | `[Done]` | Converted to V2 |
+| List what a V1 import changed | `[Done]` | |
+| Import a V2 file | `[Done]` | Older V2 shapes are upgraded |
+| Download a V2 file | `[Done]` | |
+| Check cross-references | `[Missing]` | `validateProject` exists but only tests call it |
+| Export to V1 *(planned)* | `[Missing]` | Best effort, with some loss |
+| Export a zip with images in a folder | `[Missing]` | |
+
+## Saving
+
+| Feature | Editor | Notes |
+|---|---|---|
+| Manual save | `[Done]` | Always makes a new version |
+| Auto-save, with a choice of interval | `[Partial]` | **Bug:** reordering and child width changes do not mark the project as changed |
+| Save status indicator | `[Done]` | |
+| Version history | `[Partial]` | Versions are stored; there is no screen to browse or restore them |
+
+## Project settings
+
+| Feature | Format | Editor | Notes |
+|---|---|---|---|
+| Project name | `[Done]` | `[Partial]` | Set on creation only |
+| Other metadata (author, description, version) | `[Missing]` | `[Missing]` | `$project` holds only the name |
+| Main page and page tabs | `[Done]` | `[Missing]` | `config.pages` |
+| Backpack page and width | `[Done]` | `[Missing]` | `config.backpack` |
+| Default style per target | `[Done]` | `[Missing]` | Default styles are only highlighted in the list |
+| Default texts for new objects | `[N/A]` | `[Missing]` | |
+| Project statistics | `[N/A]` | `[Missing]` | |
+
+## Navigation
+
+| Feature | Editor | Notes |
+|---|---|---|
+| Sections: content, scores, media, styles | `[Done]` | |
+| Variables section | `[Stub]` | Menu item with no action |
+| Breadcrumbs and Back | `[Partial]` | Addons show as `???` |
+| Restore the open screen from the URL | `[Done]` | |
+| Close a project | `[Done]` | |
+
+## Search
+
+| Feature | Editor | Notes |
+|---|---|---|
+| Project search (Ctrl+K) | `[Partial]` | Objects only, by name and ID; styles and media are not searched |
+| Filter rows, choices, addons, styles, images | `[Done]` | On each list screen |
+| Pick a choice for a condition | `[Done]` | |
+| "Where is this used?" | `[Stub]` | "Uses" and link buttons on media |
+
+## Object actions
+
+| Feature | Editor | Notes |
+|---|---|---|
+| Reorder rows, choices and addons | `[Done]` | See the auto-save bug |
+| Delete objects | `[Partial]` | **Bug:** children stay in the file, and references are not cleaned up |
+| Delete scores, styles and images | `[Stub]` | **Bug:** confirms, then does nothing |
+| Copy to clipboard | `[Partial]` | Objects and scores; not images or styles |
+| Paste from clipboard | `[Stub]` | |
+| Clipboard panel | `[Partial]` | List and remove work; pagination is fake |
+| Clone | `[Stub]` | |
+| Cut | `[Stub]` | |
+| Move to another parent | `[Stub]` | |
+| Change all IDs to titles | `[Missing]` | |
+
+## Authoring helpers
+
+| Feature | Editor | Notes |
+|---|---|---|
+| Preview the project | `[Stub]` | Nothing turns it on |
+| Style templates (one-click themes) | `[Missing]` | |
+| Bulk image compression | `[Missing]` | |
+| Symbol and alt-code palette | `[Missing]` | |
+
+---
+
+# Project features
+
+## Objects and pages
+
+| Feature | Format | Editor | Viewer | Notes |
+|---|---|---|---|---|
+| Rows | `[Done]` | `[Done]` | `[Missing]` | |
+| Choices | `[Done]` | `[Done]` | `[Missing]` | |
+| Addons with their own image | `[Done]` | `[Partial]` | `[Missing]` | Create, reorder and delete; opening one shows a blank screen |
+| Buttons | `[Done]` | `[Partial]` | `[Missing]` | Listed, reordered and deleted; not created or opened |
+| Several pages | `[Done]` | `[Partial]` | `[Missing]` | Create and rename; the page's layout and style are placeholders |
+| Screens for showing several pages *(planned)* | `[Done]` | `[Missing]` | `[Missing]` | For multi-stage CYOAs |
+| Sub-choices *(planned)* | `[Missing]` | `[Missing]` | `[Missing]` | See [Sub-choices](formats/v2.md#planned-features) |
+
+## Text and headers
+
+| Feature | Format | Editor | Viewer | Notes |
+|---|---|---|---|---|
+| Titles and rich body text | `[Done]` | `[Partial]` | `[Missing]` | "Add Header" does nothing, so a new row cannot get one |
+| Words (`{{id}}` replaced by a phrase) | `[Done]` | `[Missing]` | `[Missing]` | |
+| Live score totals in text | `[Done]` | `[Partial]` | `[Missing]` | `{{id}}` can be typed by hand |
+| Words changed by conditions | `[Done]` | `[Missing]` | `[Missing]` | A switch on the word |
+
+## Groups and backpack
+
+| Feature | Format | Editor | Viewer | Notes |
+|---|---|---|---|---|
+| Groups | `[Done]` | `[Missing]` | `[Missing]` | |
+| Group membership of choices and rows | `[Done]` | `[Missing]` | `[Missing]` | `groups` component |
+| Backpack view rows, filtered by group | `[Done]` | `[Partial]` | `[Missing]` | The row edits like any other; the view's own settings do not |
+| Result rows (the same view on any page) | `[Done]` | `[Missing]` | `[Missing]` | |
+| Score subtotals in a view | `[Done]` | `[Missing]` | `[Missing]` | |
+
+## Selection and rows
+
+| Feature | Format | Editor | Viewer | Notes |
+|---|---|---|---|---|
+| Pick one or more choices | `[Done]` | `[Done]` | `[Missing]` | |
+| Display-only choices and info rows | `[Done]` | `[Partial]` | `[Missing]` | Rows: allowed choices "None". Choices: no control |
+| Multi-select with minimum and maximum | `[Done]` | `[Missing]` | `[Missing]` | |
+| Multi-select counted in a score | `[Done]` | `[Missing]` | `[Missing]` | `counterScoreId` |
+| Limit of choices per row | `[Done]` | `[Done]` | `[Missing]` | |
+| Limit that depends on conditions | `[Done]` | `[Partial]` | `[Missing]` | Shown, not editable |
+| Choice that raises or lowers a row's limit | `[Done]` | `[Missing]` | `[Missing]` | `adjust-limit` |
+| Player uploads a picture | `[Done]` | `[Missing]` | `[Missing]` | |
+
+## Effects
+
+| Feature | Format | Editor | Viewer | Notes |
+|---|---|---|---|---|
+| Grant other choices | `[Done]` | `[Missing]` | `[Missing]` | |
+| Granted by a condition | `[Done]` | `[Missing]` | `[Missing]` | |
+| Exclude choices, rows or groups | `[Done]` | `[Missing]` | `[Missing]` | |
+| Multiply or divide a score | `[Done]` | `[Missing]` | `[Missing]` | |
+| Reset all picks when a choice is picked | `[Deferred]` | `[Deferred]` | `[Deferred]` | Effects only hold while their source is active; a `reset` button covers the need |
+
+## Buttons
+
+| Feature | Format | Editor | Viewer | Notes |
+|---|---|---|---|---|
+| Draw random choices, optionally weighted | `[Done]` | `[Missing]` | `[Missing]` | Per-choice `draw-weight` |
+| Add a random amount to a score | `[Done]` | `[Missing]` | `[Missing]` | |
+| Flip a variable | `[Done]` | `[Missing]` | `[Missing]` | |
+| Reset the build | `[Done]` | `[Missing]` | `[Missing]` | |
+| Disable or hide a button by condition | `[Done]` | `[Missing]` | `[Missing]` | |
+| Define toggle variables | `[Done]` | `[Missing]` | `[Missing]` | |
+
+## Scores
+
+| Feature | Format | Editor | Viewer | Notes |
+|---|---|---|---|---|
+| Score types (name, unit, starting value) | `[Done]` | `[Partial]` | `[Missing]` | Edit only; none can be created |
+| Starting value that depends on conditions | `[Done]` | `[Partial]` | `[Missing]` | Shown, not editable |
+| Score shown only under a condition | `[Done]` | `[Done]` | `[Missing]` | |
+| Gain, cost and set lines on choices | `[Done]` | `[Partial]` | `[Missing]` | Only on choices that already have scores |
+| Scores on addons | `[Done]` | `[Missing]` | `[Missing]` | |
+| Conditional score lines | `[Done]` | `[Partial]` | `[Missing]` | One condition per score; several cases are shown, not edited |
+| Hidden score lines | `[Done]` | `[Missing]` | `[Missing]` | Shown, not editable |
+| Text before and after a value | `[Done]` | `[Missing]` | `[Missing]` | |
+| Lowest allowed total | `[Done]` | `[Missing]` | `[Missing]` | `minValue` |
+| Sign shown with values | `[Done]` | `[Missing]` | `[Missing]` | `sign` |
+| Score icon | `[Done]` | `[Missing]` | `[Missing]` | |
+
+## Conditions
+
+| Feature | Format | Editor | Viewer | Notes |
+|---|---|---|---|---|
+| Selected and not selected | `[Done]` | `[Done]` | `[Missing]` | |
+| Nested AND and OR | `[Done]` | `[Done]` | `[Missing]` | |
+| Comparing scores, pick counts and numbers | `[Done]` | `[Partial]` | `[Missing]` | Shown and removable only |
+| Variable is set | `[Done]` | `[Partial]` | `[Missing]` | Shown and removable only |
+| NOT and IF | `[Done]` | `[Partial]` | `[Missing]` | Shown and removable only |
+| Requirement list shown to the player, with its texts | `[Done]` | `[Partial]` | `[Missing]` | New entries test picks only; only choices that already have the list |
+| Requirements on addons | `[Done]` | `[Missing]` | `[Missing]` | |
+| Choice or addon visibility | `[Done]` | `[Missing]` | `[Missing]` | |
+| Row display condition | `[Done]` | `[Done]` | `[Missing]` | Hides the row, keeps its picks |
+| Row choice condition | `[Done]` | `[Done]` | `[Missing]` | Deselects its choices when it fails |
+
+## Layout
+
+| Feature | Format | Editor | Viewer | Notes |
+|---|---|---|---|---|
+| Choices per row and their alignment | `[Done]` | `[Done]` | `[Missing]` | New rows start with a width of 4, which the list does not offer |
+| Width of a single choice | `[Done]` | `[Done]` | `[Missing]` | See the auto-save bug |
+| Half-width rows | `[Done]` | `[Missing]` | `[Missing]` | A child width of 30 on the page |
+| Image side (top, left, right, bottom) | `[Done]` | `[Missing]` | `[Missing]` | |
+| One template and width for all choices | `[Done]` | `[Missing]` | `[Missing]` | |
+| Hide choice text in a row | `[Done]` | `[Missing]` | `[Missing]` | |
+| Equal choice heights | `[Done]` | `[Missing]` | `[Missing]` | A style setting |
+| Single column on narrow screens | `[N/A]` | `[N/A]` | `[Missing]` | |
+| Header and footer choice templates *(planned)* | `[Missing]` | `[Missing]` | `[Missing]` | |
+
+## Styling
+
+| Feature | Format | Editor | Viewer | Notes |
+|---|---|---|---|---|
+| Shared style rules | `[Done]` | `[Partial]` | `[Missing]` | Edit only; none can be created |
+| Attach styles to rows and choices | `[Done]` | `[Done]` | `[Missing]` | |
+| Attach styles to pages, addons, buttons, scores | `[Done]` | `[Missing]` | `[Missing]` | |
+| Simple styles: background, margins, border, text, content layout | `[Done]` | `[Partial]` | `[Missing]` | Which of these appear depends on the target |
+| Gradients, shadows, image styles, text alignment | `[Done]` | `[Missing]` | `[Missing]` | |
+| Selected and blocked looks and filters | `[Done]` | `[Missing]` | `[Missing]` | |
+| Hide blocked choices | `[Done]` | `[Missing]` | `[Missing]` | `blocked.hidden` |
+| Multi-select control style | `[Done]` | `[Missing]` | `[Missing]` | |
+| Score bar style | `[Done]` | `[Partial]` | `[Missing]` | Positive and negative colours, among others, have no fields |
+| Advanced (Tailwind class) styles | `[Done]` | `[Stub]` | `[Missing]` | |
+| CSS styles | `[Done]` | `[Stub]` | `[Missing]` | |
+
+## Media
+
+| Feature | Format | Editor | Viewer | Notes |
+|---|---|---|---|---|
+| Embedded and linked images | `[Done]` | `[Partial]` | `[Missing]` | Existing images can be replaced; none can be added |
+| Title, author and source of an image | `[Done]` | `[Done]` | `[Missing]` | |
+| Set the image of a row, choice or addon | `[Done]` | `[Missing]` | `[Missing]` | The overlay buttons do nothing |
+
+---
+
+# Player features
+
+These belong to the viewer and are not stored in the project. All exist for V1.
+
+| Feature | V2 viewer |
+|---|---|
+| Project list, remote lists and loading files | `[Missing]` |
+| Saved builds | `[Missing]` |
+| Build codes, with pick counts and uploaded pictures | `[Missing]` |
+| Build notes | `[Missing]` |
+| Backpack, full or project width | `[Missing]` |
+| Backpack export as images or standalone HTML | `[Missing]` |
+| Score bar | `[Missing]` |
+| Search over choices | `[Missing]` |
+| Download the loaded project | `[Missing]` |
+| Image cache, offline use and hiding remote images | `[Missing]` |
+| App update prompt and unsaved-work warning | `[Missing]` |
+
+---
+
+# V1 viewer gaps
+
+| Feature | Why |
+|---|---|
+| Download the whole page as an image | Not needed; the backpack can be exported |
+| List of IDs and names | Search covers it |
+| Project statistics | Not needed |
+
+# V1 behaviour reference
+
+How the V1 viewer behaves where it is not obvious. V2 does not reproduce every
+quirk; see [Meaning of effects](formats/v2.md#meaning-of-effects).
+
+## Selection
+
+- **Row limit:** picking over `allowedChoices` deselects the oldest pick.
+- **`deselectChoices` rows:** choices are dropped when the row's requirements
+  fail, repeated until nothing changes, so it cascades. Imports of builds behave
+  the same. Legacy only did this on rows at their choice limit; not ported.
+- **Incompatibility:** deselecting A also drops whatever needed A.
+- **Deactivate:** runs on select only. A target may be a choice, a row's
+  `resultGroupId` or a group ID.
+- **Reset on select (`cleanACtivatedOnSelect`):** only the choice and what it
+  activates survive. Build imports skip it.
+- **Object buttons (`isButtonObject`):** only make the choice unclickable.
+- **Image upload:** a file (shrunk in the browser) or a link. The choice keeps
+  its cost, requirements and limits, unlike legacy, where it was never selected.
+  Legacy `id/IMG#` codes still load.
+
+## Buttons
+
+- Random draws only take choices that could be clicked, never selected ones, so
+  `onlyUnselectedChoices` is not read.
+- Adding points with a button was only implemented by the legacy creator.
+  Pressing again re-rolls.
+- Toggle variables (`variables[]`, `buttonRandom` false) put the variable's ID in
+  the activated set. Legacy's `variables[].isTrue` is never used. A V2 viewer
+  should keep variables as their own state rather than as fake picks.
+
+## Scores
+
+- Totals are recomputed from scratch on every change:
+  `round((start + gains) × multipliers ÷ dividers − costs)`. Only scores with a
+  multiplier or divider are rounded.
+- A multiplier may name another score. A cycle falls back to that score's
+  starting value. A zero or invalid divisor is ignored.
+- Legacy deselected choices whose conditional scores went stale. Recomputing
+  makes that unnecessary, and porting it would be harmful: switching difficulty
+  would wipe drawbacks.
+- **Below zero:** an interactive pick that would take a protected score below
+  zero is refused. Build imports skip the check.
+- **Signs:** choices show the magnitude. With `plussOrMinusAdded`, a negative
+  value shows `+`; `plussOrMinusInverted` flips that. Totals keep the real sign.
+- Legacy point comparisons number their operators differently: `points` uses
+  `1:> 2:>= 3:== 4:<= 5:<` (absent means `>=`), `pointCompare` uses
+  `1:> 2:== 3:>=`.
+- Requirement text shows `Points < 10` or `Points > Mana`; legacy omitted the
+  operator.
+
+## Display
+
+- Blocked choices are hidden entirely when `reqFilterVisibleIsOn` resolves true
+  through the choice, row and project styles. Nothing is hidden in the backpack.
+- `textIsRemoved` hides only the body paragraph; title, scores, requirements and
+  addons stay.
+- `choicesShareTemplate` forces the image-top template and the row's width.
+- Rows with images on the side switch to one column below 1000px. Half-width
+  rows pair up above 1200px.
+- Backpack buckets use a choice's first group only. Choices in the backpack keep
+  their unselected style.
+- A word's `wordChangeDeselect` is unused: phrases follow the current selection.
