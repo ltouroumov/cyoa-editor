@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia';
 import { append, dropLast, isNotNil, last, take } from 'ramda';
 
+import type { AutoSaveInterval } from '~/lib/editor/autoSave';
 import type {
   EditorProject,
   EditorProjectVersion,
@@ -9,7 +10,7 @@ import type {
 type EditorStatus = 'empty' | 'loading' | 'ready';
 
 type EditorStackRoot = 'content' | 'media' | 'styles' | 'scores';
-export type AutoSaveInterval = 'off' | 'auto' | number;
+export type { AutoSaveInterval };
 
 export const useEditorStore = defineStore('editor', () => {
   const status = ref<EditorStatus>('empty');

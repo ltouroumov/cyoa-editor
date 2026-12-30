@@ -47,7 +47,9 @@ const doNewProject = async () => {
       },
     },
     onClose: async (opt: any) => {
-      await createEmptyProject(opt.data.name);
+      // Closing or cancelling the dialog gives no data.
+      const name = opt?.data?.name?.trim();
+      if (name) await createEmptyProject(name);
     },
   });
 };

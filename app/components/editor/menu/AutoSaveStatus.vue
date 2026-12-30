@@ -6,7 +6,11 @@
     />
 
     <div
-      v-if="autoSaveUtils.isDirty"
+      v-if="autoSaveUtils.hasFailed"
+      class="iconify solar--close-circle-line-duotone size-5 text-red-500"
+    ></div>
+    <div
+      v-else-if="autoSaveUtils.isDirty"
       class="iconify solar--danger-circle-line-duotone size-5 text-yellow-500"
     ></div>
     <div

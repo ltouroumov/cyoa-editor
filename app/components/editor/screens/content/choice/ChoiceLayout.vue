@@ -39,14 +39,16 @@
 </template>
 
 <script setup lang="ts">
-import { assoc, find, isNil, omit } from 'ramda';
+import { find, isNil } from 'ramda';
 
+import { useProjectMoveUtils } from '~/composables/editor/useProjectMoveUtils';
 import { useProjectStore } from '~/composables/editor/useProjectStore';
 import { GridItemWidths } from '~/lib/editor/const';
 import type { ChildObject } from '~/lib/types/v2/objects';
 import { ObjectType } from '~/lib/types/v2/objects/base';
 
 const projectStore = useProjectStore();
+const { setWidth } = useProjectMoveUtils();
 
 const props = defineProps<{
   choiceId: string;
@@ -85,15 +87,10 @@ function showLayoutPopover(event: any) {
 }
 
 function saveLayout() {
-  if (newWidthType.value === 'auto') {
-    item.value.layout = omit(['width'], item.value.layout ?? {});
-  } else {
-    item.value.layout = assoc(
-      'width',
-      newWidthValue.value,
-      item.value.layout ?? {},
-    );
-  }
+  setWidth(
+    props.choiceId,
+    newWidthType.value === 'auto' ? undefined : newWidthValue.value,
+  );
 
   choiceLayoutPopover.value.hide();
 }

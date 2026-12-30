@@ -1,28 +1,20 @@
 import { defineStore } from 'pinia';
 import type { MenuItem } from 'primevue/menuitem';
-import { isNil, isNotNil } from 'ramda';
 
+import { pendingEdits } from '~/composables/editor/draft/useDraft';
 import { useEditorLibrary } from '~/composables/editor/useEditorLibrary';
+import { useEditorStore } from '~/composables/editor/useEditorStore';
+import { useProjectStore } from '~/composables/editor/useProjectStore';
 import {
   type AutoSaveInterval,
-  useEditorStore,
-} from '~/composables/editor/useEditorStore';
-import { useProjectStore } from '~/composables/editor/useProjectStore';
-import { debounce } from '~/lib/shared/debounce';
-
-// auto-save every 5 seconds
-const AUTO_SAVE_DEFAULT_DELAY = 1000 * 5;
-
-function resolveDelay(interval: AutoSaveInterval): number {
-  if (interval === 'auto') return AUTO_SAVE_DEFAULT_DELAY;
-  if (interval === 'off') return 0;
-  return interval;
-}
+  createSaveScheduler,
+} from '~/lib/editor/autoSave';
 
 export const useEditorAutoSave = defineStore('editor/auto-save', () => {
   const $editor = useEditorStore();
   const $project = useProjectStore();
   const $library = useEditorLibrary();
+  const $toast = useToast();
 
   const whenInterval = (name: AutoSaveInterval) => {
     if ($editor.autoSaveInterval === name)
@@ -75,96 +67,88 @@ export const useEditorAutoSave = defineStore('editor/auto-save', () => {
     ];
   });
 
-  const lastSaveVersion = ref<number>($project.changeVersion);
-  const lastSaveTime = ref<number>(Date.now());
+  const isDirty = ref(false);
+  const isSaving = ref(false);
+  const hasFailed = ref(false);
 
-  const isDirty = computed(
-    () => $project.changeVersion > lastSaveVersion.value,
-  );
-
-  const saveMutex = ref<boolean>(false);
-  const doSave = () => {
-    if (saveMutex.value) return;
-    saveMutex.value = true;
-    $library.saveProject().then(() => {
-      console.log(`project saved at ${Date.now()} (${$project.changeVersion})`);
-      // update the last auto-save time
-      lastSaveVersion.value = $project.changeVersion;
-      lastSaveTime.value = Date.now();
-      saveMutex.value = false;
-    });
-  };
-
-  const dynamicSaveTimer = ref<any>(undefined);
-  const triggerSave = debounce(() => {
-    if ($editor.autoSaveInterval !== 'auto') return;
-
-    if ($project.changeVersion > lastSaveVersion.value) {
-      const now = Date.now();
-      const elapsed = now - lastSaveTime.value;
-      if (elapsed < AUTO_SAVE_DEFAULT_DELAY) {
-        if (isNil(dynamicSaveTimer.value)) {
-          // only start a timer if there's no pending save
-          const saveDelay = AUTO_SAVE_DEFAULT_DELAY - elapsed;
-          dynamicSaveTimer.value = setTimeout(() => doSave(), saveDelay);
-          console.log(`auto-save delayed by ${saveDelay}ms`);
-        } else {
-          console.log('auto-save already pending, skipping');
-        }
-      } else {
-        // kill any pending save operation
-        clearTimeout(dynamicSaveTimer.value);
-        dynamicSaveTimer.value = undefined;
-
-        // if the project has changed since the last save, trigger a save
-        doSave();
-      }
-    }
-  }, 200);
-
-  const scheduledSaveTimer = ref<any>(undefined);
-  watch(
-    () => $editor.autoSaveInterval,
-    () => {
-      if (isNotNil(scheduledSaveTimer.value)) {
-        clearInterval(scheduledSaveTimer.value);
-        scheduledSaveTimer.value = undefined;
-      }
-
-      if (
-        $editor.autoSaveInterval !== 'auto' &&
-        $editor.autoSaveInterval !== 'off'
-      ) {
-        const delay = resolveDelay($editor.autoSaveInterval);
-        scheduledSaveTimer.value = setInterval(() => {
-          // save the project
-          if ($project.changeVersion > lastSaveVersion.value) {
-            doSave();
-          } else {
-            console.log(`save skipped: no changes (${$project.changeVersion})`);
-          }
-        }, delay);
-        console.log(`auto-save interval set to ${delay}ms`);
-      }
+  const scheduler = createSaveScheduler({
+    changeVersion: () => $project.changeVersion,
+    beforeSave: () => pendingEdits.flush(),
+    save: (request) => $library.saveProject(request),
+    onError: (error) => {
+      console.error(error);
+      $toast.add({
+        severity: 'error',
+        summary: 'Could not save the project',
+        detail: error instanceof Error ? error.message : String(error),
+        life: 10000,
+      });
     },
-    { immediate: true },
-  );
+    onState: (state) => {
+      isDirty.value = state.isDirty;
+      isSaving.value = state.isSaving;
+      hasFailed.value = state.hasFailed;
+    },
+  });
 
   watch(
     () => $project.changeVersion,
-    () => triggerSave(),
+    () => scheduler.changed(),
+  );
+  watch(
+    () => $editor.autoSaveInterval,
+    (interval) => scheduler.setInterval(interval),
+    { immediate: true },
+  );
+  // Sync, so that no edit of the next project is counted as saved.
+  watch(
+    () => $editor.project?.id,
+    () => scheduler.reset(),
+    { flush: 'sync' },
   );
 
+  async function saveNow(): Promise<boolean> {
+    const saved = await scheduler.save();
+    if (saved) {
+      $toast.add({
+        severity: 'success',
+        summary: 'Project saved',
+        detail: 'Your project has been saved successfully.',
+        life: 3000,
+      });
+    }
+    return saved;
+  }
+
+  async function saveAndUnload(): Promise<boolean> {
+    if ($editor.project === null) return true;
+
+    if (!(await scheduler.flush())) return false;
+    await $library.unloadProject();
+    return true;
+  }
+
+  let closing: Promise<boolean> | undefined;
+  /** Saves, then closes. `false` leaves the project open. */
+  function closeProject(): Promise<boolean> {
+    closing ??= saveAndUnload().finally(() => {
+      closing = undefined;
+    });
+    return closing;
+  }
+
+  function hasUnsavedChanges(): boolean {
+    pendingEdits.flush();
+    return $editor.project !== null && scheduler.isDirty();
+  }
+
   return {
-    autoSaveInterval: $editor.autoSaveInterval,
-    menuOptions,
-    lastSaveTime,
-    lastSaveVersion,
     isDirty,
-    // private store values
-    // note: pinia requires all store refs to be returned to work properly
-    __dynamicSaveTimer: dynamicSaveTimer,
-    __scheduledSaveTimer: scheduledSaveTimer,
-    __saveMutex: saveMutex,
+    isSaving,
+    hasFailed,
+    menuOptions,
+    saveNow,
+    closeProject,
+    hasUnsavedChanges,
   };
 });

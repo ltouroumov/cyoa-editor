@@ -1,0 +1,224 @@
+import 'fake-indexeddb/auto';
+
+import { readFileSync } from 'node:fs';
+
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { reactive } from 'vue';
+
+import { DefaultProject } from '~/lib/editor/defaults';
+import {
+  LibraryError,
+  cloneProject,
+  createProject,
+  deleteProject,
+  exportFileName,
+  exportProject,
+  importProjectFile,
+  listProjects,
+  matchProjects,
+  openProject,
+  saveVersion,
+} from '~/lib/editor/library';
+import { ImportError } from '~/lib/import/ImportError';
+import { AppDb } from '~/lib/shared/db';
+import type { EditorProject } from '~/lib/shared/tables/editor_projects';
+import type { Project } from '~/lib/types/v2';
+
+let db: AppDb;
+beforeEach(() => {
+  db = new AppDb();
+});
+afterEach(async () => {
+  vi.useRealTimers();
+  await db.delete();
+});
+
+const rename = (data: Project, name: string): Project => {
+  const next = structuredClone(data);
+  next.content.objects['@default']!.name = name;
+  return next;
+};
+
+describe('editor library', () => {
+  it('creates a project that opens with the default content', async () => {
+    const id = await createProject(db, '  Worm  ');
+    const { project, data } = await openProject(db, id);
+    expect(project.name).toBe('Worm');
+    expect(data).toEqual(DefaultProject);
+  });
+
+  it('rejects a blank name', async () => {
+    await expect(createProject(db, '   ')).rejects.toThrow(LibraryError);
+    expect(await db.editor_projects.count()).toBe(0);
+  });
+
+  it('leaves nothing behind when a file cannot be read', async () => {
+    for (const text of ['', 'not json', '{"hello":1}']) {
+      await expect(importProjectFile(db, text)).rejects.toThrow(ImportError);
+    }
+    expect(await db.editor_projects.count()).toBe(0);
+    expect(await db.editor_projects_versions.count()).toBe(0);
+  });
+
+  it('takes only the name from a file header', async () => {
+    const first = await createProject(db, 'Kept');
+    const file = JSON.parse((await exportProject(db, first)).content);
+    file.$project = { name: 'Other', id: first, deleted: true };
+    const { projectId } = await importProjectFile(db, JSON.stringify(file));
+    expect(projectId).not.toBe(first);
+    expect((await listProjects(db)).map((p) => p.name)).toEqual([
+      'Kept',
+      'Other',
+    ]);
+  });
+
+  it('ignores bad values in a file header', async () => {
+    const source = await createProject(db, 'A');
+    const file = JSON.parse((await exportProject(db, source)).content);
+    file.$project = {
+      name: '   ',
+      tags: null,
+      currentVersion: 'x',
+      createdAt: 'x',
+      updatedAt: 'garbage',
+    };
+    const { projectId } = await importProjectFile(db, JSON.stringify(file));
+    const { project } = await openProject(db, projectId);
+    expect(project.name).toBe('Imported Project');
+    expect(project.tags).toEqual([]);
+    expect(project.currentVersion).toBe(1);
+    expect(project.createdAt).toBeInstanceOf(Date);
+    expect(project.updatedAt).toBeInstanceOf(Date);
+  });
+
+  it.each([
+    ['no data', undefined],
+    ['data that is not a project', { hello: 1 }],
+    ['an old project without config', { content: { objects: {} } }],
+  ])('says why it cannot open %s', async (_, data: any) => {
+    const id = await createProject(db, 'A');
+    const { version } = await openProject(db, id);
+    await db.editor_projects_versions.put({ ...version, data });
+    await expect(openProject(db, id)).rejects.toThrow(LibraryError);
+  });
+
+  it('imports a V1 sample', async () => {
+    const text = readFileSync('docs/samples/layout-test.json', 'utf8');
+    const { projectId } = await importProjectFile(db, text);
+    expect((await openProject(db, projectId)).data.formatVersion).toBe(2);
+  });
+
+  it('updates a recent version, and makes a new one when old or forced', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-01-01T10:00:00Z'));
+    const id = await createProject(db, 'A');
+    const { version, data } = await openProject(db, id);
+
+    vi.setSystemTime(new Date('2026-01-01T10:04:00Z'));
+    const same = await saveVersion(db, version, rename(data, 'one'));
+    expect(same.id).toBe(version.id);
+
+    vi.setSystemTime(new Date('2026-01-01T10:06:00Z'));
+    const next = await saveVersion(db, same, rename(data, 'two'));
+    expect(next.id).not.toBe(same.id);
+
+    const forced = await saveVersion(db, next, rename(data, 'three'), {
+      forceNew: true,
+    });
+    expect(forced.id).not.toBe(next.id);
+
+    const opened = await openProject(db, id);
+    expect(opened.data.content.objects['@default']!.name).toBe('three');
+    expect(opened.project.updatedAt).toEqual(new Date('2026-01-01T10:06:00Z'));
+  });
+
+  it('fails to save over a version that is gone', async () => {
+    const id = await createProject(db, 'A');
+    const { version, data } = await openProject(db, id);
+    await db.editor_projects_versions.delete(version.id);
+    await expect(saveVersion(db, version, data)).rejects.toThrow(LibraryError);
+  });
+
+  it('saves data that holds reactive proxies', async () => {
+    const id = await createProject(db, 'A');
+    const { version, data } = await openProject(db, id);
+    const proxied = {
+      ...data,
+      content: reactive(structuredClone(data.content)),
+    };
+    await expect(saveVersion(db, version, proxied)).resolves.toBeDefined();
+  });
+
+  it('saves a large project without stalling', async () => {
+    const id = await createProject(db, 'A');
+    const { version, data } = await openProject(db, id);
+    const images = Object.fromEntries(
+      Array.from({ length: 60000 }, (_, i) => [
+        `i${i}`,
+        { id: `i${i}`, isRemote: true, data: 'https://x', metadata: {} },
+      ]),
+    );
+    const started = performance.now();
+    await saveVersion(db, version, { ...data, media: { images } });
+    expect(performance.now() - started).toBeLessThan(2000);
+  }, 60000);
+
+  it('clones the saved state and tags, not the history', async () => {
+    const id = await createProject(db, 'A');
+    await db.editor_projects.update(id, { tags: ['worm'] });
+    const { version, data } = await openProject(db, id);
+    await saveVersion(db, version, rename(data, 'edited'), { forceNew: true });
+
+    const copy = await openProject(db, await cloneProject(db, id));
+    expect(copy.project.name).toBe('A (copy)');
+    expect(copy.project.tags).toEqual(['worm']);
+    expect(copy.data.content.objects['@default']!.name).toBe('edited');
+    expect(
+      await db.editor_projects_versions
+        .where('projectId')
+        .equals(copy.project.id)
+        .count(),
+    ).toBe(1);
+  });
+
+  it('hides a deleted project, keeps its data and will not open it', async () => {
+    const id = await createProject(db, 'A');
+    await deleteProject(db, id);
+    expect(await listProjects(db)).toEqual([]);
+    expect((await db.editor_projects.get(id))!.deletedAt).toBeInstanceOf(Date);
+    expect(await db.editor_projects_versions.count()).toBe(1);
+    await expect(openProject(db, id)).rejects.toThrow(LibraryError);
+    await expect(openProject(db, 999)).rejects.toThrow(LibraryError);
+  });
+
+  it('matches names ignoring case', () => {
+    const projects = [
+      { name: 'Worm V17' },
+      { name: 'Other' },
+    ] as EditorProject[];
+    expect(matchProjects(projects, 'worm').map((p) => p.name)).toEqual([
+      'Worm V17',
+    ]);
+    expect(matchProjects(projects, '')).toHaveLength(2);
+  });
+
+  it('exports a file that imports again, upgraded from an old shape', async () => {
+    const id = await createProject(db, 'A');
+    const { version } = await openProject(db, id);
+    const old: any = structuredClone(DefaultProject);
+    delete old.formatVersion;
+    await db.editor_projects_versions.update(version.id, { data: old });
+
+    const file = await exportProject(db, id);
+    expect(JSON.parse(file.content).formatVersion).toBe(2);
+    await expect(importProjectFile(db, file.content)).resolves.toBeDefined();
+  });
+
+  it.each([
+    ["Lt Ouroumov's Worm CYOA V17", 'Lt-Ouroumovs-Worm-CYOA-V17.json'],
+    ['Приключение 2', 'Приключение-2.json'],
+    ['../??', 'project.json'],
+  ])('names the export of %s', (name, fileName) => {
+    expect(exportFileName(name)).toBe(fileName);
+  });
+});

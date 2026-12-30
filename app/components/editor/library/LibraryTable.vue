@@ -7,7 +7,7 @@
         </InputGroupAddon>
         <InputText v-model="search" placeholder="Search ..." />
       </InputGroup>
-      <DataView :value="projects" data-key="id">
+      <DataView :value="visible" data-key="id">
         <template #list="{ items }">
           <div class="flex flex-col">
             <div v-for="(item, index) in items" :key="index">
@@ -31,11 +31,15 @@
                         {{ item.name }}
                       </h2>
                       <span class="text-sm text-surface-500">
-                        <span>Last Modified: 2024-01-01</span> /
+                        <span>
+                          Last Modified:
+                          {{ format(item.updatedAt, 'yyyy-MM-dd HH:mm') }}
+                        </span>
+                        /
                         <span>Version: {{ item.currentVersion }}</span>
                       </span>
-                      <div>
-                        <Tag>Worm</Tag>
+                      <div class="flex flex-row gap-1">
+                        <Tag v-for="tag in item.tags" :key="tag">{{ tag }}</Tag>
                       </div>
                     </div>
                     <div class="flex flex-row gap-1">
@@ -54,7 +58,7 @@
                       <IconButton
                         severity="danger"
                         icon="iconify solar--trash-bin-trash-linear"
-                        @click="doDelete(item.id)"
+                        @click="doDelete(item)"
                       />
                     </div>
                   </div>
@@ -74,72 +78,80 @@
 </template>
 
 <script setup lang="ts">
-import { assoc, includes, isEmpty, isNotNil, omit, pipe } from 'ramda';
+import { format } from 'date-fns';
 
 import { useEditorLibrary } from '~/composables/editor/useEditorLibrary';
 import { useDexie } from '~/composables/shared/useDexie';
 import { useLiveQuery } from '~/composables/shared/useLiveQuery';
-import { toProjectFile } from '~/lib/import/project';
+import {
+  cloneProject,
+  deleteProject,
+  exportProject,
+  listProjects,
+  matchProjects,
+} from '~/lib/editor/library';
+import { downloadBlob } from '~/lib/shared/download';
 import type { EditorProject } from '~/lib/shared/tables/editor_projects';
 
 const { loadProject } = useEditorLibrary();
 const dexie = useDexie();
+const $confirm = useConfirm();
+const $toast = useToast();
 
 const search = ref<string>('');
-const projects = useLiveQuery<EditorProject[]>(() => {
-  return dexie.editor_projects
-    .filter(
-      (project) =>
-        !project.deleted &&
-        (isEmpty(search.value) ||
-          includes(search.value.toLowerCase(), project.name.toLowerCase())),
-    )
-    .toArray();
-});
+const projects = useLiveQuery<EditorProject[]>(() => listProjects(dexie));
+// The live query only follows the database, not the search box.
+const visible = computed(() =>
+  matchProjects(projects.value ?? [], search.value),
+);
+
+/** Runs a library action, and shows why when it fails. */
+const attempt = async (summary: string, action: () => Promise<unknown>) => {
+  try {
+    await action();
+  } catch (error) {
+    console.error(error);
+    $toast.add({
+      severity: 'error',
+      summary,
+      detail: error instanceof Error ? error.message : String(error),
+      life: 10000,
+    });
+  }
+};
 
 const doLoad = async (id: number) => {
   await loadProject(id);
 };
 
-const doDownload = async (id: number) => {
-  const project = (await dexie.editor_projects.get(id))!;
-  if (project.currentVersionId) {
-    const version = (await dexie.editor_projects_versions.get(
-      project.currentVersionId,
-    ))!;
-    const projectData = toProjectFile(version.data, project.name);
-    const projectBlob = new Blob([projectData], { type: 'application/json' });
-    const dataURL = URL.createObjectURL(projectBlob);
-
-    const linkEl = document.createElement('a');
-    linkEl.style.display = 'none';
-    linkEl.download = `project-${version.id}.json`;
-    linkEl.href = dataURL;
-
-    document.body.appendChild(linkEl);
-    linkEl.click();
-
-    URL.revokeObjectURL(dataURL);
-  }
-};
-
-const doDelete = async (id: number) => {
-  // Soft-delete the project
-  await dexie.editor_projects.update(id, (project) => {
-    project.deleted = true;
+const doDownload = (id: number) =>
+  attempt('Could not export the project', async () => {
+    const { fileName, content } = await exportProject(dexie, id);
+    downloadBlob(new Blob([content], { type: 'application/json' }), fileName);
   });
-};
 
-const doClone = async (id: number) => {
-  const project = await dexie.editor_projects.get(id);
-  if (isNotNil(project)) {
-    const newProject = pipe(
-      omit(['id', 'currentVersionId']),
-      assoc('createdAt', new Date()),
-      assoc('updatedAt', new Date()),
-    )(project);
-    await dexie.editor_projects.add(newProject);
-  }
+const doClone = (id: number) =>
+  attempt('Could not clone the project', () => cloneProject(dexie, id));
+
+const doDelete = (project: EditorProject) => {
+  $confirm.require({
+    group: 'modal',
+    icon: 'pi pi-exclamation-triangle',
+    header: 'Delete project',
+    message: `Delete "${project.name}"?`,
+    rejectProps: {
+      label: 'Cancel',
+      severity: 'secondary',
+      outlined: true,
+    },
+    acceptProps: {
+      label: 'Delete',
+    },
+    accept: () =>
+      attempt('Could not delete the project', () =>
+        deleteProject(dexie, project.id),
+      ),
+  });
 };
 </script>
 
