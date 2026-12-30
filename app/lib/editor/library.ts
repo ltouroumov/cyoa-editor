@@ -134,6 +134,25 @@ export async function openProject(
   return { project, version, data: upgradeProject(version.data) };
 }
 
+async function updateVersion(
+  db: AppDb,
+  current: EditorProjectVersion,
+  data: Project,
+  now: Date,
+): Promise<EditorProjectVersion> {
+  const version = (current.version ?? 0) + 1;
+  // Dexie does not fail when there is nothing to update.
+  const updated = await db.editor_projects_versions.update(current.id, {
+    data,
+    updatedAt: now,
+    version,
+  });
+  if (!updated) {
+    throw new LibraryError('The saved data of this project is missing.');
+  }
+  return { ...current, version };
+}
+
 export function saveVersion(
   db: AppDb,
   current: EditorProjectVersion,
@@ -150,21 +169,9 @@ export function saveVersion(
     const { projectId } = current;
     const project = await findProject(db, projectId);
 
-    let saved = current;
-    if (isNew) {
-      saved = await addVersion(db, projectId, copy);
-    } else {
-      // Dexie does not fail when there is nothing to update.
-      const updated = await db.editor_projects_versions.update(current.id, {
-        data: copy,
-        updatedAt: now,
-        version: (current.version ?? 0) + 1,
-      });
-      if (!updated) {
-        throw new LibraryError('The saved data of this project is missing.');
-      }
-      saved = { ...current, version: (current.version ?? 0) + 1 };
-    }
+    const saved = isNew
+      ? await addVersion(db, projectId, copy)
+      : await updateVersion(db, current, copy, now);
 
     await db.editor_projects.update(projectId, {
       updatedAt: now,
