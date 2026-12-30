@@ -119,6 +119,20 @@ describe('editor library', () => {
     await expect(saveVersion(db, version, proxied)).resolves.toBeDefined();
   });
 
+  it('saves a large project without stalling', async () => {
+    const id = await createProject(db, 'A');
+    const { version, data } = await openProject(db, id);
+    const images = Object.fromEntries(
+      Array.from({ length: 60000 }, (_, i) => [
+        `i${i}`,
+        { id: `i${i}`, isRemote: true, data: 'https://x', metadata: {} },
+      ]),
+    );
+    const started = performance.now();
+    await saveVersion(db, version, { ...data, media: { images } });
+    expect(performance.now() - started).toBeLessThan(2000);
+  }, 60000);
+
   it('clones the saved state and tags, not the history', async () => {
     const id = await createProject(db, 'A');
     await db.editor_projects.update(id, { tags: ['worm'] });

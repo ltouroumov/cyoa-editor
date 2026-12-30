@@ -1,11 +1,12 @@
 /** What the library screen does with stored projects. */
-import { clone, isNil } from 'ramda';
+import { isNil } from 'ramda';
 
 import { DefaultProject } from '~/lib/editor/defaults';
 import { ImportError } from '~/lib/import/ImportError';
 import { importProject, toProjectFile } from '~/lib/import/project';
 import { upgradeProject } from '~/lib/import/upgrade';
 import type { ImportWarning } from '~/lib/import/warnings';
+import { copyData } from '~/lib/shared/copy';
 import type { AppDb } from '~/lib/shared/db';
 import type {
   EditorProject,
@@ -36,7 +37,7 @@ const addVersion = async (
 ): Promise<EditorProjectVersion> => {
   const version = {
     projectId,
-    data: clone(data),
+    data: copyData(data),
     createdAt: new Date(),
     version: 1,
   };
@@ -160,7 +161,7 @@ export function saveVersion(
   options?: { forceNew?: boolean },
 ): Promise<EditorProjectVersion> {
   // Copied before the transaction: IndexedDB cannot store reactive proxies.
-  const copy = clone(data);
+  const copy = copyData(data);
   const now = new Date();
   const age = now.getTime() - current.createdAt.getTime();
   const isNew = options?.forceNew || age >= VERSION_WINDOW_SECS * 1000;

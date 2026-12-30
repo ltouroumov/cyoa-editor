@@ -8,6 +8,7 @@ import {
   DefaultProjectStyles,
   FORMAT_VERSION,
 } from '~/lib/editor/defaults';
+import { copyData } from '~/lib/shared/copy';
 import type {
   Project,
   ProjectConfig,
@@ -89,10 +90,10 @@ export const useProjectStore = defineStore('project-v2', () => {
         variables: copyToObject(variables.value),
         words: copyToObject(words.value),
       },
-      config: clone(config.value),
-      styles: clone(styles.value),
-      media: clone(media.value),
-      clipboard: clone(clipboard.value),
+      config: copyData(config.value),
+      styles: copyData(styles.value),
+      media: copyData(media.value),
+      clipboard: copyData(clipboard.value),
     };
   }
 
