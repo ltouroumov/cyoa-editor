@@ -28,7 +28,7 @@ async function onFileSelect(event: any) {
   const file = event.files[0];
   try {
     const data = await readFileContents(file);
-    if (data && typeof data === 'string') {
+    if (typeof data === 'string') {
       warnings.value = await importFile(data);
     }
   } catch (error) {

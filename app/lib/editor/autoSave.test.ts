@@ -7,8 +7,15 @@ function setup() {
   const calls: { manual: boolean }[] = [];
   const pending: { resolve(): void; reject(e: Error): void }[] = [];
   const onError = vi.fn();
+  // An edit a form still holds back; `beforeSave` lets it through.
+  const form = { held: false };
   const scheduler = createSaveScheduler({
     changeVersion: () => version,
+    beforeSave: () => {
+      if (!form.held) return;
+      form.held = false;
+      version++;
+    },
     save: (request) => {
       calls.push(request);
       return new Promise<void>((resolve, reject) =>
@@ -28,7 +35,7 @@ function setup() {
     else next.resolve();
     await vi.advanceTimersByTimeAsync(0);
   };
-  return { scheduler, calls, onError, edit, finish };
+  return { scheduler, calls, onError, edit, finish, form };
 }
 
 const advance = (ms: number) => vi.advanceTimersByTimeAsync(ms);
@@ -139,6 +146,28 @@ describe('save scheduler', () => {
     await finish();
     await expect(result).resolves.toBe(true);
     expect(calls).toHaveLength(2);
+  });
+
+  it('flushes an edit a form took during the save', async () => {
+    const { scheduler, calls, edit, finish, form } = setup();
+    edit();
+    const result = scheduler.flush();
+    form.held = true;
+    await finish();
+    expect(calls).toHaveLength(2);
+    await finish();
+    await expect(result).resolves.toBe(true);
+    expect(scheduler.isDirty()).toBe(false);
+  });
+
+  it('takes what forms hold into an automatic save', async () => {
+    const { scheduler, edit, finish, form } = setup();
+    edit();
+    form.held = true;
+    await advance(5000);
+    await finish();
+    expect(form.held).toBe(false);
+    expect(scheduler.isDirty()).toBe(false);
   });
 
   it('reports a failed flush', async () => {

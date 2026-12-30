@@ -53,7 +53,7 @@ describe('editor library', () => {
   });
 
   it('leaves nothing behind when a file cannot be read', async () => {
-    for (const text of ['not json', '{"hello":1}']) {
+    for (const text of ['', 'not json', '{"hello":1}']) {
       await expect(importProjectFile(db, text)).rejects.toThrow(ImportError);
     }
     expect(await db.editor_projects.count()).toBe(0);
@@ -70,6 +70,36 @@ describe('editor library', () => {
       'Kept',
       'Other',
     ]);
+  });
+
+  it('ignores bad values in a file header', async () => {
+    const source = await createProject(db, 'A');
+    const file = JSON.parse((await exportProject(db, source)).content);
+    file.$project = {
+      name: '   ',
+      tags: null,
+      currentVersion: 'x',
+      createdAt: 'x',
+      updatedAt: 'garbage',
+    };
+    const { projectId } = await importProjectFile(db, JSON.stringify(file));
+    const { project } = await openProject(db, projectId);
+    expect(project.name).toBe('Imported Project');
+    expect(project.tags).toEqual([]);
+    expect(project.currentVersion).toBe(1);
+    expect(project.createdAt).toBeInstanceOf(Date);
+    expect(project.updatedAt).toBeInstanceOf(Date);
+  });
+
+  it.each([
+    ['no data', undefined],
+    ['data that is not a project', { hello: 1 }],
+    ['an old project without config', { content: { objects: {} } }],
+  ])('says why it cannot open %s', async (_, data: any) => {
+    const id = await createProject(db, 'A');
+    const { version } = await openProject(db, id);
+    await db.editor_projects_versions.put({ ...version, data });
+    await expect(openProject(db, id)).rejects.toThrow(LibraryError);
   });
 
   it('imports a V1 sample', async () => {

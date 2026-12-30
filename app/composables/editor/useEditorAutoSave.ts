@@ -73,6 +73,7 @@ export const useEditorAutoSave = defineStore('editor/auto-save', () => {
 
   const scheduler = createSaveScheduler({
     changeVersion: () => $project.changeVersion,
+    beforeSave: () => pendingEdits.flush(),
     save: (request) => $library.saveProject(request),
     onError: (error) => {
       console.error(error);
@@ -107,7 +108,6 @@ export const useEditorAutoSave = defineStore('editor/auto-save', () => {
   );
 
   async function saveNow(): Promise<boolean> {
-    pendingEdits.flush();
     const saved = await scheduler.save();
     if (saved) {
       $toast.add({
@@ -123,7 +123,6 @@ export const useEditorAutoSave = defineStore('editor/auto-save', () => {
   async function saveAndUnload(): Promise<boolean> {
     if ($editor.project === null) return true;
 
-    pendingEdits.flush();
     if (!(await scheduler.flush())) return false;
     await $library.unloadProject();
     return true;

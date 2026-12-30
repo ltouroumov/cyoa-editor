@@ -102,14 +102,26 @@ export async function importProjectFile(
     throw new ImportError('Not a JSON file');
   }
   const { project, data, warnings } = await importProject(input);
-  // A file header may carry anything: only these fields are taken.
-  const { name, tags, currentVersion, createdAt, updatedAt } = project;
-  const projectId = await addProject(
-    db,
-    { name, tags, currentVersion, createdAt, updatedAt },
-    data,
-  );
+  // A file header may carry anything: only the name is taken.
+  const name = String(project.name).trim() || 'Imported Project';
+  const projectId = await addProject(db, newProject(name), data);
   return { projectId, warnings };
+}
+
+/** Stored data as a current project, or why it cannot be one. */
+function readData(stored: unknown): Project {
+  const unreadable = 'The saved data of this project cannot be read.';
+  let data: Project;
+  try {
+    data = upgradeProject(stored);
+  } catch (error) {
+    if (error instanceof ImportError) throw error;
+    throw new LibraryError(unreadable);
+  }
+  if (!data?.content?.objects || !data.config) {
+    throw new LibraryError(unreadable);
+  }
+  return data;
 }
 
 export async function openProject(
@@ -132,7 +144,7 @@ export async function openProject(
     version = await findVersion(db, project.currentVersionId);
   }
 
-  return { project, version, data: upgradeProject(version.data) };
+  return { project, version, data: readData(version.data) };
 }
 
 async function updateVersion(

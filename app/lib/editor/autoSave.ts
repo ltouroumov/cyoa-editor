@@ -13,6 +13,8 @@ type SaveRequest = { manual: boolean };
 
 export function createSaveScheduler(options: {
   changeVersion: () => number;
+  /** Brings in edits that have not reached the project yet. */
+  beforeSave?: () => void;
   save: (request: SaveRequest) => Promise<void>;
   onError: (error: unknown) => void;
   onState: (state: SaveState) => void;
@@ -47,6 +49,7 @@ export function createSaveScheduler(options: {
 
   async function run(manual: boolean, asked: boolean): Promise<boolean> {
     cancelDelay();
+    options.beforeSave?.();
     // Read first: what changes during the save is not in it.
     const version = options.changeVersion();
     lastAttempt = Date.now();
@@ -116,11 +119,13 @@ export function createSaveScheduler(options: {
     },
     save: () => request(true, true),
     async flush(): Promise<boolean> {
-      while (running || isDirty()) {
+      for (;;) {
+        // Also after a save, as forms may have taken edits during it.
+        options.beforeSave?.();
+        if (!running && !isDirty()) return true;
         const saved = running && !isDirty() ? running : request(false, true);
         if (!(await saved)) return false;
       }
-      return true;
     },
     reset() {
       cancelDelay();

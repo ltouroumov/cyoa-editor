@@ -3,13 +3,11 @@ import { useEditorStore } from '~/composables/editor/useEditorStore';
 import { useProjectStore } from '~/composables/editor/useProjectStore';
 import { useDexie } from '~/composables/shared/useDexie';
 import {
-  LibraryError,
   createProject,
   importProjectFile,
   openProject,
   saveVersion,
 } from '~/lib/editor/library';
-import { ImportError } from '~/lib/import/ImportError';
 import type { ImportWarning } from '~/lib/import/warnings';
 
 export function useEditorLibrary() {
@@ -30,37 +28,33 @@ export function useEditorLibrary() {
   }
 
   async function loadProject(projectId: number, restoreNavigation = true) {
-    let opened: Awaited<ReturnType<typeof openProject>>;
     try {
-      opened = await openProject(dexie, projectId);
+      const opened = await openProject(dexie, projectId);
+      await editorStore.withLoadingState(async () => {
+        // First, so that data it cannot take in leaves the library as it was.
+        projectStore.importData(opened.data);
+        editorStore.project = opened.project;
+        editorStore.version = opened.version;
+        editorStore.mode = 'editor';
+
+        // Restore navigation state from hash if enabled
+        if (restoreNavigation) {
+          const hashState = restoreFromHash();
+          if (hashState.root) {
+            editorStore.root = hashState.root as any;
+          }
+          restoreStack(hashState);
+        }
+      });
     } catch (error) {
-      if (!(error instanceof ImportError || error instanceof LibraryError)) {
-        throw error;
-      }
+      console.error(error);
       $toast.add({
         severity: 'error',
         summary: 'Could not open the project',
-        detail: error.message,
+        detail: error instanceof Error ? error.message : String(error),
         life: 6000,
       });
-      return;
     }
-
-    await editorStore.withLoadingState(async () => {
-      editorStore.project = opened.project;
-      editorStore.version = opened.version;
-      projectStore.importData(opened.data);
-      editorStore.mode = 'editor';
-
-      // Restore navigation state from hash if enabled
-      if (restoreNavigation) {
-        const hashState = restoreFromHash();
-        if (hashState.root) {
-          editorStore.root = hashState.root as any;
-        }
-        restoreStack(hashState);
-      }
-    });
   }
 
   async function initializeFromHash() {
@@ -80,6 +74,7 @@ export function useEditorLibrary() {
 
   /** Saves the open project; throws when it cannot. */
   async function saveProject({ manual }: { manual: boolean }) {
+    if (!editorStore.project) return;
     await editorStore.withLoadingState(async () => {
       editorStore.version = await saveVersion(
         dexie,
