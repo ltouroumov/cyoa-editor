@@ -8,6 +8,7 @@
 </template>
 
 <script setup lang="ts">
+import { useEditorAutoSave } from '~/composables/editor/useEditorAutoSave';
 import { useEditorLibrary } from '~/composables/editor/useEditorLibrary';
 import { useEditorRouting } from '~/composables/editor/useEditorRouting';
 import { useEditorStore } from '~/composables/editor/useEditorStore';
@@ -18,10 +19,22 @@ const { initializeFromHash } = useEditorLibrary();
 // Initialize hash-based routing
 useEditorRouting();
 
+const autoSave = useEditorAutoSave();
+
+const warnUnsaved = (event: BeforeUnloadEvent) => {
+  if (autoSave.hasUnsavedChanges()) event.preventDefault();
+};
+
 // Initialize from hash on mount
 onMounted(() => {
+  window.addEventListener('beforeunload', warnUnsaved);
   initializeFromHash();
 });
+onUnmounted(() => {
+  window.removeEventListener('beforeunload', warnUnsaved);
+});
+
+onBeforeRouteLeave(() => autoSave.closeProject());
 </script>
 
 <style>

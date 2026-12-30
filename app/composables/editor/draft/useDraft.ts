@@ -1,9 +1,13 @@
 import { clone } from 'ramda';
 
 import { useProjectStore } from '~/composables/editor/useProjectStore';
+import { createPendingEdits } from '~/lib/editor/pendingEdits';
 import { type DebouncedFn, debounce } from '~/lib/shared/debounce';
 
 export const DRAFT_FLUSH_DELAY = 300;
+
+/** Drafts that have not reached the store yet; flushed before a save. */
+export const pendingEdits = createPendingEdits();
 
 export function useDraft<T>(
   getFromStore: () => T | undefined,
@@ -53,8 +57,11 @@ export function useDraft<T>(
     }
   });
 
+  const removePending = pendingEdits.add(debouncedFlush.flush);
+
   onUnmounted(() => {
     debouncedFlush.flush();
+    removePending();
   });
 
   return draft;

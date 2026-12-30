@@ -72,13 +72,13 @@
         </MenuItem>
         <MenuItem
           icon="iconify solar--file-download-bold-duotone"
-          @click="library.saveProject({ manual: true })"
+          @click="autoSaveUtils.saveNow()"
         >
           Save Project
         </MenuItem>
         <MenuItem
           icon="iconify solar--file-remove-bold-duotone"
-          @click="library.unloadProject()"
+          @click="autoSaveUtils.closeProject()"
         >
           Close Project
         </MenuItem>
@@ -95,11 +95,9 @@ import AutoSaveStatus from '~/components/editor/menu/AutoSaveStatus.vue';
 import MenuBarItem from '~/components/editor/menu/MenuBarItem.vue';
 import MenuItem from '~/components/editor/menu/MenuItem.vue';
 import { useEditorAutoSave } from '~/composables/editor/useEditorAutoSave';
-import { useEditorLibrary } from '~/composables/editor/useEditorLibrary';
 import { useEditorStore } from '~/composables/editor/useEditorStore';
 import type { MenuBarItemData } from '~/lib/types/editor/menu';
 
-const library = useEditorLibrary();
 const editorStore = useEditorStore();
 const autoSaveUtils = useEditorAutoSave();
 
