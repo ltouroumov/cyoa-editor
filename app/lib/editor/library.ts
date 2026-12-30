@@ -1,0 +1,234 @@
+/** What the library screen does with stored projects. */
+import { clone, isNil } from 'ramda';
+
+import { DefaultProject } from '~/lib/editor/defaults';
+import { ImportError } from '~/lib/import/ImportError';
+import { importProject, toProjectFile } from '~/lib/import/project';
+import { upgradeProject } from '~/lib/import/upgrade';
+import type { ImportWarning } from '~/lib/import/warnings';
+import type { AppDb } from '~/lib/shared/db';
+import type {
+  EditorProject,
+  EditorProjectVersion,
+} from '~/lib/shared/tables/editor_projects';
+import type { Project } from '~/lib/types/v2';
+
+/** A library action that cannot be done, with a message for the user. */
+export class LibraryError extends Error {}
+
+/** A save updates the current version while it is younger than this. */
+export const VERSION_WINDOW_SECS = 300;
+
+type NewProject = Omit<EditorProject, 'id'>;
+
+const writing = <T>(db: AppDb, work: () => Promise<T>): Promise<T> =>
+  db.transaction(
+    'rw',
+    db.editor_projects,
+    db.editor_projects_versions,
+    work,
+  ) as Promise<T>;
+
+const addVersion = async (
+  db: AppDb,
+  projectId: number,
+  data: Project,
+): Promise<EditorProjectVersion> => {
+  const version = {
+    projectId,
+    data: clone(data),
+    createdAt: new Date(),
+    version: 1,
+  };
+  const id = (await db.editor_projects_versions.add(version))!;
+  return { ...version, id };
+};
+
+/** A project and its first version, or neither. */
+const addProject = (
+  db: AppDb,
+  project: NewProject,
+  data: Project,
+): Promise<number> =>
+  writing(db, async () => {
+    const projectId = (await db.editor_projects.add(project))!;
+    const version = await addVersion(db, projectId, data);
+    await db.editor_projects.update(projectId, {
+      currentVersionId: version.id,
+    });
+    return projectId;
+  });
+
+const newProject = (name: string, tags: string[] = []): NewProject => ({
+  name,
+  tags,
+  currentVersion: 1,
+  createdAt: new Date(),
+  updatedAt: new Date(),
+});
+
+async function findProject(db: AppDb, projectId: number) {
+  const project = await db.editor_projects.get(projectId);
+  if (!project || project.deleted) {
+    throw new LibraryError('This project no longer exists.');
+  }
+  return project;
+}
+
+async function findVersion(db: AppDb, versionId: number) {
+  const version = await db.editor_projects_versions.get(versionId);
+  if (!version) {
+    throw new LibraryError('The saved data of this project is missing.');
+  }
+  return version;
+}
+
+export async function createProject(db: AppDb, name: string): Promise<number> {
+  const trimmed = name.trim();
+  if (!trimmed) throw new LibraryError('A project needs a name.');
+
+  return addProject(db, newProject(trimmed), DefaultProject);
+}
+
+export async function importProjectFile(
+  db: AppDb,
+  text: string,
+): Promise<{ projectId: number; warnings: ImportWarning[] }> {
+  let input: unknown;
+  try {
+    input = JSON.parse(text);
+  } catch {
+    throw new ImportError('Not a JSON file');
+  }
+  const { project, data, warnings } = await importProject(input);
+  // A file header may carry anything: only these fields are taken.
+  const { name, tags, currentVersion, createdAt, updatedAt } = project;
+  const projectId = await addProject(
+    db,
+    { name, tags, currentVersion, createdAt, updatedAt },
+    data,
+  );
+  return { projectId, warnings };
+}
+
+export async function openProject(
+  db: AppDb,
+  projectId: number,
+): Promise<{
+  project: EditorProject;
+  version: EditorProjectVersion;
+  data: Project;
+}> {
+  const project = await findProject(db, projectId);
+
+  let version: EditorProjectVersion;
+  if (isNil(project.currentVersionId)) {
+    version = await addVersion(db, projectId, DefaultProject);
+    await db.editor_projects.update(projectId, {
+      currentVersionId: version.id,
+    });
+  } else {
+    version = await findVersion(db, project.currentVersionId);
+  }
+
+  return { project, version, data: upgradeProject(version.data) };
+}
+
+export function saveVersion(
+  db: AppDb,
+  current: EditorProjectVersion,
+  data: Project,
+  options?: { forceNew?: boolean },
+): Promise<EditorProjectVersion> {
+  // Copied before the transaction: IndexedDB cannot store reactive proxies.
+  const copy = clone(data);
+  const now = new Date();
+  const age = now.getTime() - current.createdAt.getTime();
+  const isNew = options?.forceNew || age >= VERSION_WINDOW_SECS * 1000;
+
+  return writing(db, async () => {
+    const { projectId } = current;
+    const project = await findProject(db, projectId);
+
+    let saved = current;
+    if (isNew) {
+      saved = await addVersion(db, projectId, copy);
+    } else {
+      // Dexie does not fail when there is nothing to update.
+      const updated = await db.editor_projects_versions.update(current.id, {
+        data: copy,
+        updatedAt: now,
+        version: (current.version ?? 0) + 1,
+      });
+      if (!updated) {
+        throw new LibraryError('The saved data of this project is missing.');
+      }
+      saved = { ...current, version: (current.version ?? 0) + 1 };
+    }
+
+    await db.editor_projects.update(projectId, {
+      updatedAt: now,
+      currentVersionId: saved.id,
+      currentVersion: project.currentVersion + (isNew ? 1 : 0),
+    });
+    return saved;
+  });
+}
+
+export function cloneProject(db: AppDb, projectId: number): Promise<number> {
+  return writing(db, async () => {
+    const source = await findProject(db, projectId);
+    const data = isNil(source.currentVersionId)
+      ? DefaultProject
+      : (await findVersion(db, source.currentVersionId)).data;
+
+    return addProject(
+      db,
+      newProject(`${source.name} (copy)`, [...source.tags]),
+      data,
+    );
+  });
+}
+
+export async function deleteProject(
+  db: AppDb,
+  projectId: number,
+): Promise<void> {
+  await db.editor_projects.update(projectId, {
+    deleted: true,
+    deletedAt: new Date(),
+  });
+}
+
+export function listProjects(db: AppDb): Promise<EditorProject[]> {
+  return db.editor_projects.filter((project) => !project.deleted).toArray();
+}
+
+export function matchProjects(
+  projects: EditorProject[],
+  search: string,
+): EditorProject[] {
+  const needle = search.toLowerCase();
+  return projects.filter((project) =>
+    project.name.toLowerCase().includes(needle),
+  );
+}
+
+export function exportFileName(name: string): string {
+  const base = name
+    .replace(/[^\p{L}\p{N} _-]/gu, '')
+    .trim()
+    .replace(/ +/g, '-');
+  return `${base || 'project'}.json`;
+}
+
+export async function exportProject(
+  db: AppDb,
+  projectId: number,
+): Promise<{ fileName: string; content: string }> {
+  const { project, data } = await openProject(db, projectId);
+  return {
+    fileName: exportFileName(project.name),
+    content: toProjectFile(data, project.name),
+  };
+}

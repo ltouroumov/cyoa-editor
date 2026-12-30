@@ -11,6 +11,7 @@ export interface EditorProject {
   updatedAt: Date;
 
   deleted?: boolean;
+  deletedAt?: Date;
 }
 
 export interface EditorProjectVersion {
