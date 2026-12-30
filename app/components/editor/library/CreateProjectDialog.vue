@@ -1,5 +1,5 @@
 <template>
-  <div class="flex flex-col items-stretch gap-2">
+  <form class="flex flex-col items-stretch gap-2" @submit.prevent="doSave">
     <Fluid>
       <IftaLabel>
         <InputText v-model="props.name" />
@@ -7,9 +7,9 @@
       </IftaLabel>
     </Fluid>
     <div class="flex flex-row justify-end">
-      <Button @click="doSave">Create</Button>
+      <Button type="submit" :disabled="!props.name.trim()">Create</Button>
     </div>
-  </div>
+  </form>
 </template>
 
 <script setup lang="ts">
@@ -22,6 +22,7 @@ const props = ref({
 });
 
 const doSave = () => {
+  if (!props.value.name.trim()) return;
   dialogRef.value.close(clone(props.value));
 };
 </script>

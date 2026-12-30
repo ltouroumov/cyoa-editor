@@ -1,5 +1,6 @@
 <template>
   <FileUpload
+    ref="upload"
     mode="basic"
     :custom-upload="true"
     accept="application/json"
@@ -19,7 +20,8 @@ import type { ImportWarning } from '~/lib/import/warnings';
 import { readFileContents } from '~/lib/shared/file';
 
 const $toast = useToast();
-const { importProjectFile } = useEditorLibrary();
+const { importFile } = useEditorLibrary();
+const upload = ref();
 const warnings = ref<ImportWarning[]>([]);
 
 async function onFileSelect(event: any) {
@@ -27,7 +29,7 @@ async function onFileSelect(event: any) {
   try {
     const data = await readFileContents(file);
     if (data && typeof data === 'string') {
-      warnings.value = await importProjectFile(JSON.parse(data));
+      warnings.value = await importFile(data);
     }
   } catch (error) {
     console.error(error);
@@ -37,6 +39,9 @@ async function onFileSelect(event: any) {
       detail: error instanceof Error ? error.message : String(error),
       life: 10000,
     });
+  } finally {
+    // Otherwise picking the same file again does nothing.
+    upload.value?.clear();
   }
 }
 </script>

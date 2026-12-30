@@ -72,7 +72,7 @@
         </MenuItem>
         <MenuItem
           icon="iconify solar--file-download-bold-duotone"
-          @click="library.saveProject({ notify: true, eager: true })"
+          @click="library.saveProject({ manual: true })"
         >
           Save Project
         </MenuItem>

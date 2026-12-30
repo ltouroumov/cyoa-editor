@@ -86,7 +86,7 @@ export const useEditorAutoSave = defineStore('editor/auto-save', () => {
   const doSave = () => {
     if (saveMutex.value) return;
     saveMutex.value = true;
-    $library.saveProject().then(() => {
+    $library.saveProject({ manual: false }).then(() => {
       console.log(`project saved at ${Date.now()} (${$project.changeVersion})`);
       // update the last auto-save time
       lastSaveVersion.value = $project.changeVersion;
