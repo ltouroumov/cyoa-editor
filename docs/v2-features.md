@@ -40,13 +40,14 @@ later.
 
 | Feature | Editor | Notes |
 |---|---|---|
-| Create a project | `[Done]` | Closing the dialog without a name is not handled |
+| Create a project | `[Done]` | |
 | Open a project | `[Done]` | |
 | Search projects by name | `[Done]` | |
-| Delete a project | `[Partial]` | Soft delete; no confirmation and no way to restore |
-| Clone a project | `[Partial]` | **Bug:** the copy opens empty, as its version is not copied |
-| Last modified date | `[Stub]` | Hardcoded |
-| Tags | `[Stub]` | A hardcoded tag is shown |
+| Delete a project | `[Partial]` | Soft delete; no way to restore yet |
+| Recover deleted projects | `[Missing]` | |
+| Clone a project | `[Done]` | Copies the latest saved state, not the history |
+| Last modified date | `[Done]` | |
+| Tags | `[Partial]` | Shown; cannot be edited |
 | Thumbnails | `[Stub]` | Placeholder box |
 
 ## Import and export
@@ -66,9 +67,11 @@ later.
 | Feature | Editor | Notes |
 |---|---|---|
 | Manual save | `[Done]` | Always makes a new version |
-| Auto-save, with a choice of interval | `[Partial]` | **Bug:** reordering and child width changes do not mark the project as changed |
+| Auto-save, with a choice of interval | `[Done]` | |
+| Save on close, and warn before losing changes | `[Done]` | |
 | Save status indicator | `[Done]` | |
 | Version history | `[Partial]` | Versions are stored; there is no screen to browse or restore them |
+| Prune old data | `[Missing]` | Includes hard deletion 30 days after a project is deleted; projects without `deletedAt` count from when pruning first sees them |
 
 ## Project settings
 
@@ -105,7 +108,7 @@ later.
 
 | Feature | Editor | Notes |
 |---|---|---|
-| Reorder rows, choices and addons | `[Done]` | See the auto-save bug |
+| Reorder rows, choices and addons | `[Done]` | |
 | Delete objects | `[Partial]` | **Bug:** children stay in the file, and references are not cleaned up |
 | Delete scores, styles and images | `[Stub]` | **Bug:** confirms, then does nothing |
 | Copy to clipboard | `[Partial]` | Objects and scores; not images or styles |
@@ -230,7 +233,7 @@ later.
 | Feature | Format | Editor | Viewer | Notes |
 |---|---|---|---|---|
 | Choices per row and their alignment | `[Done]` | `[Done]` | `[Missing]` | New rows start with a width of 4, which the list does not offer |
-| Width of a single choice | `[Done]` | `[Done]` | `[Missing]` | See the auto-save bug |
+| Width of a single choice | `[Done]` | `[Done]` | `[Missing]` | |
 | Half-width rows | `[Done]` | `[Missing]` | `[Missing]` | A child width of 30 on the page |
 | Image side (top, left, right, bottom) | `[Done]` | `[Missing]` | `[Missing]` | |
 | One template and width for all choices | `[Done]` | `[Missing]` | `[Missing]` | |
