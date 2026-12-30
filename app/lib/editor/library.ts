@@ -204,6 +204,32 @@ export function saveVersion(
   });
 }
 
+/** Stores edited details; the versioned project data is left alone. */
+export function updateDetails(
+  db: AppDb,
+  projectId: number,
+  details: ProjectDetails,
+): Promise<EditorProject> {
+  const { name, tags, author, version, description } = cleanDetails(details);
+  if (!name) {
+    return Promise.reject(new LibraryError('A project needs a name.'));
+  }
+
+  return writing(db, async () => {
+    await findProject(db, projectId);
+    // Every key is passed: Dexie removes a property set to `undefined`.
+    await db.editor_projects.update(projectId, {
+      name,
+      tags,
+      author,
+      version,
+      description,
+      updatedAt: new Date(),
+    });
+    return findProject(db, projectId);
+  });
+}
+
 export function cloneProject(db: AppDb, projectId: number): Promise<number> {
   return writing(db, async () => {
     const source = await findProject(db, projectId);

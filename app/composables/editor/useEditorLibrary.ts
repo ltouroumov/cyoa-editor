@@ -7,8 +7,10 @@ import {
   importProjectFile,
   openProject,
   saveVersion,
+  updateDetails,
 } from '~/lib/editor/library';
 import type { ImportWarning } from '~/lib/import/warnings';
+import type { ProjectDetails } from '~/lib/shared/tables/editor_projects';
 
 export function useEditorLibrary() {
   const $toast = useToast();
@@ -85,7 +87,13 @@ export function useEditorLibrary() {
     });
   }
 
+  async function saveDetails(projectId: number, details: ProjectDetails) {
+    const project = await updateDetails(dexie, projectId, details);
+    if (editorStore.project?.id === projectId) editorStore.project = project;
+  }
+
   return {
+    saveDetails,
     createEmptyProject,
     importFile,
     loadProject,

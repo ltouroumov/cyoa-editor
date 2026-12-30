@@ -18,6 +18,7 @@ import {
   matchProjects,
   openProject,
   saveVersion,
+  updateDetails,
 } from '~/lib/editor/library';
 import { ImportError } from '~/lib/import/ImportError';
 import { AppDb } from '~/lib/shared/db';
@@ -202,6 +203,51 @@ describe('editor library', () => {
     expect((await openProject(db, cloneId)).project).toMatchObject(expected);
     const exported = JSON.parse((await exportProject(db, cloneId)).content);
     expect(exported.$project).toEqual({ name: 'B (copy)', ...expected });
+  });
+
+  it('saves cleaned details, clears emptied ones, and marks the change', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-01-01T10:00:00Z'));
+    const id = await createProject(db, 'A');
+    await updateDetails(db, id, { name: 'A', author: 'Ann', tags: ['x'] });
+
+    vi.setSystemTime(new Date('2026-01-02T10:00:00Z'));
+    const saved = await updateDetails(db, id, {
+      name: ' B ',
+      author: ' ',
+      version: ' 1.0 ',
+      tags: [],
+    });
+
+    expect(saved).toEqual(await db.editor_projects.get(id));
+    expect(saved).toMatchObject({ name: 'B', version: '1.0', tags: [] });
+    expect(saved).not.toHaveProperty('author');
+    expect(saved.updatedAt).toEqual(new Date('2026-01-02T10:00:00Z'));
+    expect(saved.currentVersion).toBe(1);
+  });
+
+  it('keeps details when the content is saved afterwards', async () => {
+    const id = await createProject(db, 'A');
+    const { version, data } = await openProject(db, id);
+    await updateDetails(db, id, { name: 'B', author: 'Ann', tags: [] });
+    await saveVersion(db, version, rename(data, 'edited'), { forceNew: true });
+    expect((await openProject(db, id)).project).toMatchObject({
+      name: 'B',
+      author: 'Ann',
+    });
+  });
+
+  it('refuses a blank title and a deleted project', async () => {
+    const id = await createProject(db, 'A');
+    await expect(
+      updateDetails(db, id, { name: '  ', tags: [] }),
+    ).rejects.toThrow('A project needs a name.');
+    expect((await db.editor_projects.get(id))!.name).toBe('A');
+
+    await deleteProject(db, id);
+    await expect(
+      updateDetails(db, id, { name: 'B', tags: [] }),
+    ).rejects.toThrow('This project no longer exists.');
   });
 
   it('hides a deleted project, keeps its data and will not open it', async () => {
