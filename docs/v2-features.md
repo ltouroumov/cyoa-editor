@@ -47,7 +47,7 @@ later.
 | Recover deleted projects | `[Missing]` | |
 | Clone a project | `[Done]` | Copies the latest saved state, not the history |
 | Last modified date | `[Done]` | |
-| Tags | `[Partial]` | Shown; cannot be edited |
+| Tags | `[Done]` | Edited with the project details |
 | Thumbnails | `[Stub]` | Placeholder box |
 
 ## Import and export
@@ -78,8 +78,8 @@ later.
 
 | Feature | Format | Editor | Notes |
 |---|---|---|---|
-| Project name | `[Done]` | `[Partial]` | Set on creation only |
-| Other metadata (author, description, version) | `[Missing]` | `[Missing]` | `$project` holds only the name |
+| Project name | `[Done]` | `[Done]` | |
+| Other metadata (author, description, version) | `[Done]` | `[Done]` | Held in `$project` and the library, not versioned |
 | Main page and page tabs | `[Done]` | `[Missing]` | `config.pages` |
 | Backpack page and width | `[Done]` | `[Missing]` | `config.backpack` |
 | Default style per target | `[Done]` | `[Missing]` | Default styles are only highlighted in the list |
