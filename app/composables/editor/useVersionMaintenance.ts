@@ -1,4 +1,8 @@
-/** Asks the maintenance worker to prune and compress a project's versions. */
+/** Asks the maintenance worker to prune and compress project versions. */
+export type MaintenanceMessage = { projectId: number } | { sweep: true };
+
+const SWEEP_INTERVAL_MS = 5 * 60 * 1000;
+
 let worker: Worker | undefined;
 
 function startWorker(): Worker {
@@ -13,11 +17,23 @@ function startWorker(): Worker {
 }
 
 /** Returns at once; a failure never reaches the caller. */
-export function requestVersionMaintenance(projectId: number): void {
+function send(message: MaintenanceMessage): void {
   try {
     worker ??= startWorker();
-    worker.postMessage({ projectId });
+    worker.postMessage(message);
   } catch (error) {
     console.error('Version maintenance could not start', error);
   }
+}
+
+export function requestVersionMaintenance(projectId: number): void {
+  send({ projectId });
+}
+
+/** Sweeps deleted projects now and every 5 minutes, until stopped. */
+export function startDeletedSweep(): () => void {
+  const sweep = () => send({ sweep: true });
+  sweep();
+  const timer = setInterval(sweep, SWEEP_INTERVAL_MS);
+  return () => clearInterval(timer);
 }

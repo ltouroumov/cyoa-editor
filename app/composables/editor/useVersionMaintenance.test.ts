@@ -4,6 +4,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
   vi.resetModules();
+  vi.useRealTimers();
 });
 
 const load = () => import('~/composables/editor/useVersionMaintenance');
@@ -42,5 +43,28 @@ describe('version maintenance request', () => {
     );
     const { requestVersionMaintenance } = await load();
     expect(() => requestVersionMaintenance(1)).not.toThrow();
+  });
+
+  it('asks for a sweep at once, then every 5 minutes, until stopped', async () => {
+    vi.useFakeTimers();
+    const post = vi.fn();
+    vi.stubGlobal(
+      'Worker',
+      class {
+        postMessage = post;
+        addEventListener() {}
+      },
+    );
+    const { startDeletedSweep } = await load();
+
+    const stop = startDeletedSweep();
+    expect(post.mock.calls).toEqual([[{ sweep: true }]]);
+    vi.advanceTimersByTime(5 * 60 * 1000 - 1);
+    expect(post).toHaveBeenCalledTimes(1);
+    vi.advanceTimersByTime(1);
+    expect(post).toHaveBeenCalledTimes(2);
+    stop();
+    vi.advanceTimersByTime(60 * 60 * 1000);
+    expect(post).toHaveBeenCalledTimes(2);
   });
 });
