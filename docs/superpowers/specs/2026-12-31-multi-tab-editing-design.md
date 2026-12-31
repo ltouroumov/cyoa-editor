@@ -108,9 +108,10 @@ or asking in the tab, as the simplest.
   tab" (or more) when there are readers. With no readers it may be left out (my
   call).
 - A reader can navigate and search. Everything that changes the project is
-  disabled, including copying, as the clipboard is saved with the project, on every screen, in the menus, the search
-  bar, the clipboard panel and by drag and drop. This includes Save Project,
-  Project Details and Version History. Close Project works and saves nothing.
+  disabled, on every screen, in the menus, the search bar, the clipboard panel
+  and by drag and drop. This includes copying (the clipboard is saved with the
+  project), Save Project, Project Details and Version History. Close Project
+  works and saves nothing.
 - After a reload a reader stays on the same screen, or goes to the content root
   if what it showed no longer exists.
 - A reader reloads on every save, and when the project's details change. With
