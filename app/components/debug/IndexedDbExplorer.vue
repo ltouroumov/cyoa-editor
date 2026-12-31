@@ -27,8 +27,12 @@ const tables = [
 const BIG_COLUMNS_MAP: Record<string, { omit?: string[]; evolve?: Evolver }> = {
   editor_projects_versions: {
     evolve: {
-      data: (value: any) =>
-        `Size: ${Math.ceil(JSON.stringify(value).length / (1024 * 1024))}Mb`,
+      data: (value: any) => {
+        // A compressed version is a Blob, which has no JSON form.
+        const size =
+          value instanceof Blob ? value.size : JSON.stringify(value).length;
+        return `Size: ${Math.ceil(size / (1024 * 1024))}Mb`;
+      },
     },
   },
 };
