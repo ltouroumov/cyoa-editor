@@ -22,6 +22,13 @@ import type { Project } from '~/lib/types/v2';
 /** A library action that cannot be done, with a message for the user. */
 export class LibraryError extends Error {}
 
+/** The save would overwrite a change the saved data has not seen. */
+export class StaleSaveError extends LibraryError {
+  constructor() {
+    super('This project changed somewhere else.');
+  }
+}
+
 /** A save updates the current version while it is younger than this. */
 export const VERSION_WINDOW_SECS = 300;
 
@@ -178,7 +185,7 @@ async function updateVersion(
   if (!updated) {
     throw new LibraryError('The saved data of this project is missing.');
   }
-  return { ...current, version, counts };
+  return { ...current, updatedAt: now, version, counts };
 }
 
 export function saveVersion(
@@ -196,6 +203,15 @@ export function saveVersion(
   return writing(db, async () => {
     const { projectId } = current;
     const project = await findProject(db, projectId);
+    const stored = await findVersion(db, current.id);
+    // Two writers can reach the same counter, so the time is compared too.
+    if (
+      project.currentVersionId !== current.id ||
+      stored.version !== current.version ||
+      stored.updatedAt?.getTime() !== current.updatedAt?.getTime()
+    ) {
+      throw new StaleSaveError();
+    }
 
     const saved = isNew
       ? await addVersion(db, projectId, copy)

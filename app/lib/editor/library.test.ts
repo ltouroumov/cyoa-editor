@@ -8,6 +8,7 @@ import { reactive } from 'vue';
 import { DefaultProject } from '~/lib/editor/defaults';
 import {
   LibraryError,
+  StaleSaveError,
   cloneProject,
   createProject,
   deleteProject,
@@ -162,6 +163,42 @@ describe('editor library', () => {
     const { version, data } = await openProject(db, id);
     await db.editor_projects_versions.delete(version.id);
     await expect(saveVersion(db, version, data)).rejects.toThrow(LibraryError);
+  });
+
+  it('refuses a save over a change made elsewhere in the same version', async () => {
+    const id = await createProject(db, 'A');
+    const first = await openProject(db, id);
+    const second = await openProject(db, id);
+    await saveVersion(db, first.version, rename(first.data, 'first'));
+
+    await expect(
+      saveVersion(db, second.version, rename(second.data, 'second')),
+    ).rejects.toThrow(StaleSaveError);
+    const { data } = await openProject(db, id);
+    expect(data.content.objects['@default']!.name).toBe('first');
+  });
+
+  it('refuses a save from a tab left on an older version', async () => {
+    const id = await createProject(db, 'A');
+    const first = await openProject(db, id);
+    const second = await openProject(db, id);
+    const newer = await saveVersion(db, first.version, first.data, {
+      forceNew: true,
+    });
+
+    for (const forceNew of [false, true]) {
+      await expect(
+        saveVersion(db, second.version, second.data, { forceNew }),
+      ).rejects.toThrow(StaleSaveError);
+    }
+    expect((await db.editor_projects.get(id))!.currentVersionId).toBe(newer.id);
+  });
+
+  it('accepts saves one after another', async () => {
+    const id = await createProject(db, 'A');
+    const { version, data } = await openProject(db, id);
+    const once = await saveVersion(db, version, data);
+    await expect(saveVersion(db, once, data)).resolves.toBeDefined();
   });
 
   it('saves data that holds reactive proxies', async () => {
