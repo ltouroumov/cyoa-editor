@@ -12,10 +12,15 @@ import {
   saveVersion,
 } from '~/lib/editor/library';
 import {
+  countVersions,
   maintainVersions,
   sweepDeletedProjects,
 } from '~/lib/editor/maintenance';
-import { compressData, readVersionData } from '~/lib/editor/versionData';
+import {
+  compressData,
+  countContent,
+  readVersionData,
+} from '~/lib/editor/versionData';
 import { AppDb } from '~/lib/shared/db';
 
 let db: AppDb;
@@ -159,6 +164,75 @@ describe('version maintenance', () => {
 
   it('does nothing for a project that is gone', async () => {
     await expect(maintainVersions(db, 999)).resolves.toBeUndefined();
+  });
+
+  const uncount = (id: number) =>
+    db.editor_projects_versions
+      .where('projectId')
+      .equals(id)
+      .modify((v) => {
+        delete v.counts;
+      });
+  const counts = { pages: 1, choices: 0 };
+
+  it('counts old versions and changes nothing else', async () => {
+    const id = await project();
+    const [first] = await versions(id);
+    await db.editor_projects_versions.update(first!.id, {
+      data: await compressData(DefaultProject),
+    });
+    await uncount(id);
+    const before = await versions(id);
+
+    await countVersions(db, id);
+
+    const after = await versions(id);
+    expect(after).toHaveLength(3);
+    expect(after.map((v) => v.counts)).toEqual([counts, counts, counts]);
+    expect(after.map(({ counts: _, data: _d, ...rest }) => rest)).toEqual(
+      before.map(({ data: _d, ...rest }) => rest),
+    );
+  });
+
+  it('counts past a damaged version', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const id = await project();
+    await uncount(id);
+    const [, second] = await versions(id);
+    await db.editor_projects_versions.update(second!.id, {
+      data: new Blob(['broken']),
+    });
+    await countVersions(db, id);
+    expect((await versions(id)).map((v) => v.counts)).toEqual([
+      counts,
+      undefined,
+      counts,
+    ]);
+  });
+
+  it('discards counts of a version written meanwhile', async () => {
+    const id = await project();
+    await uncount(id);
+    const newest = (await versions(id)).at(-1)!;
+    let written = false;
+    await countVersions(db, id, (data) => {
+      // Runs before the counting transaction opens, so this write lands first.
+      if (!written) {
+        written = true;
+        void db.editor_projects_versions.update(newest.id, {
+          updatedAt: new Date(2030, 0, 1),
+        });
+      }
+      return countContent(data);
+    });
+    expect((await versions(id)).at(-1)!.counts).toBeUndefined();
+  });
+
+  it('counts during the usual run', async () => {
+    const id = await project();
+    await uncount(id);
+    await maintainVersions(db, id);
+    expect((await versions(id)).map((v) => v.counts)).toEqual([counts, counts]);
   });
 });
 

@@ -90,6 +90,54 @@ export function createSaveScheduler(options: {
     return running;
   }
 
+  async function flush(): Promise<boolean> {
+    for (;;) {
+      // Also after a save, as forms may have taken edits during it.
+      options.beforeSave?.();
+      if (!running && !isDirty()) return true;
+      const saved = running && !isDirty() ? running : request(false, true);
+      if (!(await saved)) return false;
+    }
+  }
+
+  /**
+   * Saves, then runs `work`, which replaces what is open. Saves asked for in
+   * the meantime wait for it. `false`: not saved, and `work` not run.
+   */
+  async function replace(work: () => Promise<void>): Promise<boolean> {
+    // A queued save can start between `flush` returning and this resuming.
+    // Nothing may be awaited from the check until `running` is taken.
+    do {
+      if (!(await flush())) return false;
+    } while (running || next);
+
+    let failure: { error: unknown } | undefined;
+    // Never rejects: a queued save follows it with `then`.
+    running = work()
+      .then(
+        () => {
+          // What was open is gone, and so are its changes.
+          savedVersion = options.changeVersion();
+          hasFailed = false;
+          return true;
+        },
+        (error: unknown) => {
+          failure = { error };
+          return false;
+        },
+      )
+      .finally(() => {
+        running = undefined;
+        notify();
+      });
+    cancelDelay();
+    notify();
+
+    const done = await running;
+    if (failure) throw failure.error;
+    return done;
+  }
+
   function schedule() {
     if (interval !== 'auto' || delayTimer !== undefined || !isDirty()) return;
 
@@ -118,15 +166,8 @@ export function createSaveScheduler(options: {
       schedule();
     },
     save: () => request(true, true),
-    async flush(): Promise<boolean> {
-      for (;;) {
-        // Also after a save, as forms may have taken edits during it.
-        options.beforeSave?.();
-        if (!running && !isDirty()) return true;
-        const saved = running && !isDirty() ? running : request(false, true);
-        if (!(await saved)) return false;
-      }
-    },
+    flush,
+    replace,
     reset() {
       cancelDelay();
       savedVersion = options.changeVersion();

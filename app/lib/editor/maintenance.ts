@@ -1,11 +1,16 @@
-/** Prunes and compresses project versions. Run in a worker. */
+/** Prunes, counts and compresses project versions. Run in a worker. */
 import {
   type VersionTime,
   deletedKeepCount,
   versionsBeyondLatest,
   versionsToDelete,
 } from '~/lib/editor/retention';
-import { compressData } from '~/lib/editor/versionData';
+import {
+  compressData,
+  countContent,
+  readVersionData,
+} from '~/lib/editor/versionData';
+import { upgradeProject } from '~/lib/import/upgrade';
 import type { AppDb } from '~/lib/shared/db';
 import type { Project } from '~/lib/types/v2';
 
@@ -80,12 +85,49 @@ async function compressVersion(
   );
 }
 
+async function countVersion(
+  db: AppDb,
+  versionId: number,
+  count: typeof countContent,
+): Promise<void> {
+  const read = await db.editor_projects_versions.get(versionId);
+  if (!read || read.counts) return;
+
+  const counts = count(upgradeProject(await readVersionData(read.data)));
+
+  await db.transaction('rw', db.editor_projects_versions, async () => {
+    const stored = await db.editor_projects_versions.get(versionId);
+    // Written in the meantime: these counts are of older data.
+    if (!stored || stored.version !== read.version) return;
+    if (stored.updatedAt?.getTime() !== read.updatedAt?.getTime()) return;
+    await db.editor_projects_versions.update(versionId, { counts });
+  });
+}
+
+/** Counts the versions saved without counts, the newest first. */
+export async function countVersions(
+  db: AppDb,
+  projectId: number,
+  count = countContent,
+): Promise<void> {
+  const ids = await ofProject(db, projectId).primaryKeys();
+  for (const id of ids.reverse()) {
+    try {
+      await countVersion(db, id as number, count);
+    } catch (error) {
+      console.error(`Could not count version ${String(id)}`, error);
+    }
+  }
+}
+
 export async function maintainVersions(
   db: AppDb,
   projectId: number,
   compress = compressData,
 ): Promise<void> {
   await prune(db, projectId);
+  // Before compressing, so that new data is not decompressed again.
+  await countVersions(db, projectId);
   const ids = await ofProject(db, projectId).primaryKeys();
   for (const id of ids) {
     await compressVersion(db, projectId, id as number, compress);

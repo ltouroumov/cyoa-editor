@@ -67,4 +67,18 @@ describe('version maintenance request', () => {
     vi.advanceTimersByTime(60 * 60 * 1000);
     expect(post).toHaveBeenCalledTimes(2);
   });
+
+  it('asks for counts without asking for pruning', async () => {
+    const post = vi.fn();
+    vi.stubGlobal(
+      'Worker',
+      class {
+        postMessage = post;
+        addEventListener() {}
+      },
+    );
+    const { requestVersionCounts } = await load();
+    requestVersionCounts(3);
+    expect(post.mock.calls).toEqual([[{ count: 3 }]]);
+  });
 });

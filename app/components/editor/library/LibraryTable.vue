@@ -100,6 +100,13 @@
                         title="Export"
                         @click="doDownload(item.id)"
                       />
+                      <IconButton
+                        v-if="!item.deleted && item.currentVersionId"
+                        severity="secondary"
+                        icon="iconify solar--history-line-duotone"
+                        title="Version history"
+                        @click="openHistory(item)"
+                      />
                       <Button
                         v-if="item.deleted"
                         severity="secondary"
@@ -143,6 +150,7 @@ import type { MenuItem } from 'primevue/menuitem';
 
 import { useEditorLibrary } from '~/composables/editor/useEditorLibrary';
 import { useProjectDetailsDialog } from '~/composables/editor/useProjectDetailsDialog';
+import { useVersionHistoryDialog } from '~/composables/editor/useVersionHistoryDialog';
 import { useDexie } from '~/composables/shared/useDexie';
 import { useLiveQuery } from '~/composables/shared/useLiveQuery';
 import {
@@ -158,6 +166,7 @@ import type { EditorProject } from '~/lib/shared/tables/editor_projects';
 
 const { loadProject } = useEditorLibrary();
 const { openDetails } = useProjectDetailsDialog();
+const { openHistory } = useVersionHistoryDialog();
 const dexie = useDexie();
 const $confirm = useConfirm();
 const $toast = useToast();

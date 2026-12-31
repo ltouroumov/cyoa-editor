@@ -1,5 +1,6 @@
 /** Asks the maintenance worker to prune and compress project versions. */
-export type MaintenanceMessage = { projectId: number } | { sweep: true };
+export type MaintenanceMessage =
+  { projectId: number } | { count: number } | { sweep: true };
 
 const SWEEP_INTERVAL_MS = 5 * 60 * 1000;
 
@@ -28,6 +29,11 @@ function send(message: MaintenanceMessage): void {
 
 export function requestVersionMaintenance(projectId: number): void {
   send({ projectId });
+}
+
+/** Counts old versions, without pruning any. */
+export function requestVersionCounts(projectId: number): void {
+  send({ count: projectId });
 }
 
 /** Sweeps deleted projects now and every 5 minutes, until stopped. */

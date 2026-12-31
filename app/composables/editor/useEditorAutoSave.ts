@@ -137,6 +137,19 @@ export const useEditorAutoSave = defineStore('editor/auto-save', () => {
     return closing;
   }
 
+  /** `false` means the open project could not be saved, and is unchanged. */
+  async function restoreVersion(
+    projectId: number,
+    versionId: number,
+  ): Promise<boolean> {
+    const restore = () => $library.restoreVersion(projectId, versionId);
+    if ($editor.project?.id !== projectId) {
+      await restore();
+      return true;
+    }
+    return scheduler.replace(restore);
+  }
+
   function hasUnsavedChanges(): boolean {
     pendingEdits.flush();
     return $editor.project !== null && scheduler.isDirty();
@@ -149,6 +162,7 @@ export const useEditorAutoSave = defineStore('editor/auto-save', () => {
     menuOptions,
     saveNow,
     closeProject,
+    restoreVersion,
     hasUnsavedChanges,
   };
 });

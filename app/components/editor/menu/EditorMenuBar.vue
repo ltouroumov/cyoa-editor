@@ -52,6 +52,12 @@
           Project Details
         </MenuItem>
         <MenuItem
+          icon="iconify solar--history-line-duotone"
+          @click="showHistory()"
+        >
+          Version History
+        </MenuItem>
+        <MenuItem
           :icon="
             editorStore.autoSaveInterval === 'off'
               ? 'iconify solar--stopwatch-pause-line-duotone'
@@ -103,6 +109,7 @@ import MenuItem from '~/components/editor/menu/MenuItem.vue';
 import { useEditorAutoSave } from '~/composables/editor/useEditorAutoSave';
 import { useEditorStore } from '~/composables/editor/useEditorStore';
 import { useProjectDetailsDialog } from '~/composables/editor/useProjectDetailsDialog';
+import { useVersionHistoryDialog } from '~/composables/editor/useVersionHistoryDialog';
 import type { MenuBarItemData } from '~/lib/types/editor/menu';
 
 const editorStore = useEditorStore();
@@ -119,6 +126,12 @@ const { openDetails } = useProjectDetailsDialog();
 const showDetails = () => {
   toggleMenu(false);
   openDetails(editorStore.project!);
+};
+
+const { openHistory } = useVersionHistoryDialog();
+const showHistory = () => {
+  toggleMenu(false);
+  openHistory(editorStore.project!);
 };
 
 const TABS: MenuBarItemData[] = [

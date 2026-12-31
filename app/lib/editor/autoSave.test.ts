@@ -208,3 +208,67 @@ describe('save scheduler', () => {
     expect(scheduler.isDirty()).toBe(false);
   });
 });
+
+describe('replacing the open project', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  it('saves first, and does nothing when that fails', async () => {
+    const { scheduler, edit, finish } = setup();
+    const work = vi.fn(async () => {});
+    edit();
+    const done = scheduler.replace(work);
+    expect(work).not.toHaveBeenCalled();
+    await finish(new Error('full'));
+    expect(await done).toBe(false);
+    expect(work).not.toHaveBeenCalled();
+  });
+
+  it('holds saves back until the work is done, then counts as saved', async () => {
+    const { scheduler, calls, edit } = setup();
+    let release!: () => void;
+    const done = scheduler.replace(
+      () => new Promise<void>((resolve) => (release = resolve)),
+    );
+    await vi.advanceTimersByTimeAsync(0);
+    edit();
+    void scheduler.save();
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(calls).toEqual([]);
+    release();
+    expect(await done).toBe(true);
+    await vi.advanceTimersByTimeAsync(0);
+    // The queued save runs afterwards, on what replaced the project.
+    expect(calls).toEqual([{ manual: true }]);
+  });
+
+  it('runs the work only after a save queued during the first', async () => {
+    const { scheduler, calls, edit, finish } = setup();
+    const work = vi.fn(async () => {});
+    edit();
+    const done = scheduler.replace(work);
+    void scheduler.save();
+    await finish();
+    expect(calls).toHaveLength(2);
+    expect(work).not.toHaveBeenCalled();
+    await finish();
+    expect(await done).toBe(true);
+    expect(work).toHaveBeenCalledOnce();
+  });
+
+  it('counts an edit of the replaced project as saved', async () => {
+    const { scheduler, edit } = setup();
+    await scheduler.replace(async () => edit());
+    expect(scheduler.isDirty()).toBe(false);
+  });
+
+  it('passes on a failure and keeps saving', async () => {
+    const { scheduler, calls, edit } = setup();
+    await expect(
+      scheduler.replace(() => Promise.reject(new Error('gone'))),
+    ).rejects.toThrow('gone');
+    edit();
+    void scheduler.save();
+    expect(calls).toHaveLength(1);
+  });
+});

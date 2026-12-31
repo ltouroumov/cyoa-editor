@@ -21,6 +21,9 @@ export interface EditorProject extends ProjectDetails {
   deletedAt?: Date;
 }
 
+/** How much a version holds, to tell versions apart. */
+export type VersionCounts = { pages: number; choices: number };
+
 export interface EditorProjectVersion {
   id: number;
   projectId: number;
@@ -30,4 +33,5 @@ export interface EditorProjectVersion {
   createdAt: Date;
   updatedAt?: Date;
   version?: number;
+  counts?: VersionCounts;
 }
