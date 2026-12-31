@@ -49,7 +49,27 @@ describe('project roles', () => {
     const b = await tab(id);
     expect([a.state.role, b.state.role]).toEqual(['writer', 'reader']);
     await until(() => expect(a.state.readers).toBe(1));
-    expect(await heldProjects()).toContain(id);
+    // Its own project is not one that another tab edits.
+    expect(await heldProjects()).not.toContain(id);
+  });
+
+  it('lists the projects another tab holds, not its own', async () => {
+    const [own, foreign] = [++nextId, ++nextId];
+    await tab(own);
+    let release!: () => void;
+    await new Promise<void>((held) => {
+      void navigator.locks.request(`cyoa-editor:project:${foreign}`, () => {
+        held();
+        return new Promise<void>((resolve) => (release = resolve));
+      });
+    });
+    let during: Set<number> | undefined;
+    const action = ++nextId;
+    await withProjectLock(action, async () => (during = await heldProjects()));
+    expect(during).toContain(foreign);
+    expect(during).not.toContain(own);
+    expect(during).not.toContain(action);
+    release();
   });
 
   it('gives a reader the role when the writer leaves, with fresh data', async () => {
@@ -82,7 +102,7 @@ describe('project roles', () => {
     const id = ++nextId;
     const a = await tab(id, async () => false);
     const b = await tab(id);
-    expect(await b.session.takeOver()).toBe('failed');
+    expect(await b.session.takeOver()).toBe('refused');
     expect([a.state.role, b.state.role]).toEqual(['writer', 'reader']);
   });
 
@@ -129,7 +149,7 @@ describe('project roles', () => {
       b.session.takeOver(),
       c.session.takeOver(),
     ]);
-    expect(results.sort()).toEqual(['done', 'failed']);
+    expect(results.sort()).toEqual(['done', 'superseded']);
   });
 
   it('resumes writing when the asker goes away mid-handover', async () => {
@@ -156,7 +176,10 @@ describe('project roles', () => {
     a.session.leave();
     await pause(50);
     expect(b.state).toMatchObject({ role: 'reader', prepared: 0 });
-    expect(await heldProjects()).not.toContain(id);
+    const { held = [] } = await navigator.locks.query();
+    expect(held.map(({ name }) => name)).not.toContain(
+      `cyoa-editor:project:${id}`,
+    );
   });
 
   it('runs an action only on a project nobody holds', async () => {
@@ -252,7 +275,7 @@ describe('project roles', () => {
     const asking = b.session.takeOver();
     await pause(10);
     expect(await c.session.takeOver({ force: true })).toBe('done');
-    expect(await asking).toBe('failed');
+    expect(await asking).toBe('superseded');
     await pause(80);
     expect(a.state).toMatchObject({ role: 'reader', reason: 'forced-out' });
     expect(c.state).toMatchObject({ role: 'writer', reason: 'taken' });
@@ -265,7 +288,7 @@ describe('project roles', () => {
       throw new Error('full');
     });
     const b = await tab(id);
-    expect(await b.session.takeOver()).toBe('failed');
+    expect(await b.session.takeOver()).toBe('refused');
     expect(a.state).toMatchObject({ role: 'writer', reason: 'opened' });
     expect(log).toHaveBeenCalledOnce();
     log.mockRestore();
@@ -418,7 +441,7 @@ describe('project roles', () => {
       const asking = c.session.takeOver();
       await pause(20);
       a.close();
-      expect(await asking).toBe('failed');
+      expect(await asking).toBe('superseded');
       expect(b.state).toMatchObject({ role: 'writer', reason: 'inherited' });
       expect(await c.session.takeOver()).toBe('done');
       expect(b.state.reason).toBe('handed-over');
@@ -434,7 +457,7 @@ describe('project roles', () => {
     a.close();
     await until(() => expect(b.state.role).toBe('writer'));
     await pause(10);
-    expect(await c.session.takeOver({ force: true })).toBe('failed');
+    expect(await c.session.takeOver({ force: true })).toBe('superseded');
     expect(b.state).toMatchObject({ role: 'writer', reason: 'inherited' });
     expect(c.state.role).toBe('reader');
     expect(await c.session.takeOver()).toBe('done');
@@ -448,7 +471,7 @@ describe('project roles', () => {
     const other = new BroadcastChannel(`cyoa-editor:project:${id}`);
     other.postMessage({ type: 'writing' });
     await pause(10);
-    expect(await c.session.takeOver({ force: true })).toBe('failed');
+    expect(await c.session.takeOver({ force: true })).toBe('superseded');
     expect(await c.session.takeOver()).toBe('no-answer');
     expect(await c.session.takeOver({ force: true })).toBe('done');
     other.close();

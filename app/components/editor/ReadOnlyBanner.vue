@@ -25,6 +25,7 @@ import { format } from 'date-fns';
 
 import { useEditorStore } from '~/composables/editor/useEditorStore';
 import { useProjectSession } from '~/composables/editor/useProjectSession';
+import type { TakeOverResult } from '~/lib/editor/projectRole';
 
 const editorStore = useEditorStore();
 const session = useProjectSession();
@@ -39,18 +40,18 @@ onBeforeUnmount(() => {
   if (isOffering) $confirm.close();
 });
 
-async function takeOver() {
-  const result = await session.takeOver();
+const FAILURES: Partial<Record<TakeOverResult, string>> = {
+  refused: 'The other tab could not save, so it is still editing.',
+  superseded: 'Another tab got there first. You can ask it to hand over.',
+  failed: 'Could not take over editing. Try again.',
+};
+
+async function takeOver(force = false) {
+  const result = await session.takeOver(force);
   if (isGone) return;
-  if (result === 'failed') {
-    $toast.add({
-      severity: 'error',
-      summary: 'The other tab could not save, so it is still editing.',
-      life: 10000,
-    });
-  } else if (result === 'no-answer') {
-    offerToForce();
-  }
+  if (result === 'no-answer') return offerToForce();
+  const summary = FAILURES[result];
+  if (summary) $toast.add({ severity: 'error', summary, life: 10000 });
 }
 
 function offerToForce() {
@@ -77,8 +78,7 @@ function offerToForce() {
     defaultFocus: 'reject',
     accept: () => {
       settled();
-      // A failure means that another tab writes now: it can be asked again.
-      void session.takeOver(true);
+      void takeOver(true);
     },
     reject: settled,
     onHide: settled,

@@ -116,7 +116,7 @@ export const useProjectSession = defineStore('editor/session', () => {
 
     switch (reason) {
       case 'inherited':
-        notify('info', 'The other tab closed. You are now editing.');
+        notify('info', 'The other tab stopped editing. You are now editing.');
         break;
       case 'handed-over':
         handedOverNotice = notify(

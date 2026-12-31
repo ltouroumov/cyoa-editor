@@ -5,6 +5,7 @@ import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 import * as vue from 'vue';
 
 import { useDraft } from '~/composables/editor/draft/useDraft';
+import { useSaveDraft } from '~/composables/editor/draft/useSaveDraft';
 import { useEditorAutoSave } from '~/composables/editor/useEditorAutoSave';
 import { useEditorLibrary } from '~/composables/editor/useEditorLibrary';
 import { useEditorStore } from '~/composables/editor/useEditorStore';
@@ -12,7 +13,6 @@ import { useProjectSession } from '~/composables/editor/useProjectSession';
 import { useProjectStore } from '~/composables/editor/useProjectStore';
 import { DexieProvider } from '~/composables/shared/useDexie';
 import * as library from '~/lib/editor/library';
-import { heldProjects } from '~/lib/editor/projectRole';
 import { AppDb } from '~/lib/shared/db';
 
 let db: AppDb;
@@ -38,12 +38,18 @@ const { createApp } = vue.createRenderer<object, object>({
 function start() {
   const showForm = vue.ref(false);
   let draft!: vue.Ref<{ name: string }>;
+  let picked!: vue.Ref<{ name: string }>;
   const Form = vue.defineComponent(() => {
     const $project = useProjectStore();
     draft = useDraft<any>(
       () => $project.objects.get('@default'),
       (value) => $project.objects.set('@default', value),
     );
+    // Like a picked image: it counts only once committed.
+    picked = useSaveDraft<{ name: string }>(
+      () => ({ name: ($project.objects.get('@default') as any).name }),
+      () => {},
+    ).draft;
     return () => null;
   });
   let stores!: {
@@ -71,6 +77,10 @@ function start() {
   return {
     ...stores,
     showForm,
+    pick: (name: string) => {
+      picked.value.name = name;
+    },
+    picked: () => picked.value.name,
     type: (name: string) => {
       draft.value.name = name;
     },
@@ -113,7 +123,9 @@ afterEach(async () => {
   editor.stop();
   vi.restoreAllMocks();
   // The next project gets the same id, so its lock has to be free.
-  await vi.waitFor(async () => expect((await heldProjects()).size).toBe(0));
+  await vi.waitFor(async () =>
+    expect((await navigator.locks.query()).held).toEqual([]),
+  );
   await db.delete();
 });
 
@@ -170,7 +182,7 @@ it('keeps an edit whose form closes during a handover that fails', async () => {
   editor.showForm.value = false;
   await vue.nextTick();
   fail();
-  await vi.waitFor(() => expect(other.answers).toContain('failed'));
+  await vi.waitFor(() => expect(other.answers).toContain('refused'));
   other.close();
 
   expect(editor.editor.readOnly).toBe(false);
@@ -252,7 +264,7 @@ it('refuses the save of a tab that lost its role without noticing', async () => 
   other.close();
   await vi.waitFor(() => expect(editor.editor.role).toBe('writer'));
   expect(toasts.map(({ summary }) => summary)).toContain(
-    'The other tab closed. You are now editing.',
+    'The other tab stopped editing. You are now editing.',
   );
   await expect(
     library.saveVersion(db, stale.version, stale.data),
@@ -316,4 +328,25 @@ it('keeps the notices about lost work until they are dismissed', async () => {
     'This project was deleted.',
   ]);
   for (const warning of warnings()) expect(warning.life).toBeUndefined();
+});
+
+it('keeps an uncommitted pick in a reader until the stored value changes', async () => {
+  await editor.session.open(await library.createProject(db, 'A'));
+  editor.showForm.value = true;
+  await vue.nextTick();
+  editor.editor.role = 'reader';
+  editor.pick('picked');
+  const reload = async (name?: string) => {
+    const page = editor.project.objects.get('@default') as any;
+    editor.project.objects.set('@default', {
+      ...page,
+      name: name ?? page.name,
+    });
+    await vue.nextTick();
+  };
+
+  await reload();
+  expect(editor.picked()).toBe('picked');
+  await reload('from the writer');
+  expect(editor.picked()).toBe('from the writer');
 });

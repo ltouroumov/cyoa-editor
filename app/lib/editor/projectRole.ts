@@ -49,7 +49,12 @@ export type RoleHost = {
   onReaders(count: number): void;
 };
 
-export type TakeOverResult = 'done' | 'failed' | 'no-answer';
+/**
+ * `refused`: the writer could not save. `superseded`: another tab got the role
+ * first. `failed`: anything else, so no cause can be named.
+ */
+export type TakeOverResult =
+  'done' | 'refused' | 'superseded' | 'failed' | 'no-answer';
 
 export type ProjectSession = {
   /**
@@ -65,7 +70,8 @@ export type ProjectSession = {
 /** `id` is the takeover's. A tab that slept past `expires` ignores the message. */
 type Message =
   | { type: 'request' | 'saved'; id: string; expires: number }
-  | { type: 'ack' | 'failed'; id: string }
+  /** `busy`: another tab is already getting the role. */
+  | { type: 'ack' | 'refused' | 'busy' | 'failed'; id: string }
   /** Sent to all by a tab that has become the writer. */
   | { type: 'writing' };
 
@@ -80,6 +86,18 @@ type Claim = {
 const LOCK_PREFIX = 'cyoa-editor:project:';
 const lockName = (projectId: number) => `${LOCK_PREFIX}${projectId}`;
 const defaultLocks = (): LockManager | undefined => globalThis.navigator?.locks;
+
+/** The locks this tab holds. */
+const ownHolds = new Set<{ projectId: number }>();
+
+/** Returns a function to call once the lock is released. */
+function noteHold(projectId: number): () => void {
+  const hold = { projectId };
+  ownHolds.add(hold);
+  return () => ownHolds.delete(hold);
+}
+
+const ownProjects = () => [...ownHolds].map(({ projectId }) => projectId);
 
 /** Resolves once the first role has been reported through `onRole`. */
 export async function joinProject(
@@ -177,13 +195,16 @@ export async function joinProject(
       queue: { signal: mine.abort.signal },
       steal: { steal: true },
     }[how];
+    let forget: (() => void) | undefined;
     locks!
       .request(name, lockOptions, (lock) => {
         if (claim !== mine) return;
         mine.held = lock !== null;
+        if (mine.held) forget = noteHold(projectId);
         onAnswer(mine);
         return mine.held ? released : undefined;
       })
+      .finally(() => forget?.())
       .catch((error: unknown) => {
         if (claim !== mine) return;
         // Not aborted by this tab, so another one stole the lock.
@@ -248,7 +269,7 @@ export async function joinProject(
   async function answerRequest(id: string) {
     const mine = claim;
     if (!mine?.held) return;
-    if (role !== 'writer' || handingOverTo) return post({ type: 'failed', id });
+    if (role !== 'writer' || handingOverTo) return post({ type: 'busy', id });
 
     handingOverTo = id;
     post({ type: 'ack', id });
@@ -262,7 +283,7 @@ export async function joinProject(
     if (claim !== mine) return;
     if (!isSaved) {
       handingOverTo = undefined;
-      return post({ type: 'failed', id });
+      return post({ type: 'refused', id });
     }
 
     claimTimer = setTimeout(() => report('writer', 'resumed'), timings.resume);
@@ -288,7 +309,7 @@ export async function joinProject(
     if (!asking || claim?.held || claim?.how === 'steal') return;
     if (data.type === 'writing') {
       // The tab that was asked is gone. Asking again reaches the new writer.
-      return finishAsking('failed');
+      return finishAsking('superseded');
     }
     if (data.id !== asking.id) return;
     if (data.type === 'ack') {
@@ -296,9 +317,11 @@ export async function joinProject(
       askTimer = setTimeout(() => finishAsking('no-answer'), timings.save);
     } else if (data.type === 'saved' && !isLate) {
       steal();
+    } else if (data.type === 'refused') {
+      finishAsking('refused');
     } else {
-      // Refused, or offered too long ago: the writer may have resumed editing.
-      finishAsking('failed');
+      // A late offer counts as a failure: the writer may have resumed editing.
+      finishAsking(data.type === 'busy' ? 'superseded' : 'failed');
     }
   };
 
@@ -307,7 +330,7 @@ export async function joinProject(
     // Holding it as a reader: about to write, or just handed over.
     if (left || claim?.held) return Promise.resolve('failed');
     if (asking) return asking.promise;
-    if (force && hasNewWriter) return Promise.resolve('failed');
+    if (force && hasNewWriter) return Promise.resolve('superseded');
 
     asking = { id: nanoid(), ...Promise.withResolvers<TakeOverResult>() };
     const { id, promise } = asking;
@@ -350,15 +373,19 @@ export async function joinProject(
   return { takeOver, stepDown, leave };
 }
 
-/** The projects some tab is writing to. */
+/** The projects some other tab is writing to. */
 export async function heldProjects(
   locks = defaultLocks(),
 ): Promise<Set<number>> {
+  // Read on both sides: one of this tab's can come or go during the query.
+  const before = ownProjects();
   const { held = [] } = (await locks?.query()) ?? {};
+  const own = new Set([...before, ...ownProjects()]);
   return new Set(
     held
       .filter((lock) => lock.name?.startsWith(LOCK_PREFIX))
-      .map((lock) => Number(lock.name!.slice(LOCK_PREFIX.length))),
+      .map((lock) => Number(lock.name!.slice(LOCK_PREFIX.length)))
+      .filter((projectId) => !own.has(projectId)),
   );
 }
 
@@ -372,15 +399,15 @@ export async function withProjectLock(
     await work();
     return true;
   }
-  return locks.request(
-    lockName(projectId),
-    { ifAvailable: true },
-    async (lock) => {
+  let forget: (() => void) | undefined;
+  return locks
+    .request(lockName(projectId), { ifAvailable: true }, async (lock) => {
       if (!lock) return false;
+      forget = noteHold(projectId);
       await work();
       return true;
-    },
-  );
+    })
+    .finally(() => forget?.());
 }
 
 /**

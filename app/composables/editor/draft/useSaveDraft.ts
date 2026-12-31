@@ -1,4 +1,4 @@
-import { clone } from 'ramda';
+import { clone, equals } from 'ramda';
 
 import { useEditorStore } from '~/composables/editor/useEditorStore';
 import { useProjectStore } from '~/composables/editor/useProjectStore';
@@ -32,11 +32,17 @@ export function useSaveDraft<T>(
     draft.value = clone(getFromStore()!);
   };
 
-  // A reader follows the project; a writer keeps what it has not committed.
+  // The stored value the draft started from.
+  let base = clone(initial);
+
+  // A writer keeps what it has not committed. A reader does too, so that a
+  // takeover loses nothing, until the stored value changes.
   watch(getFromStore, (value) => {
-    if ($editor.role === 'reader' && value !== undefined) {
+    if (value === undefined) return;
+    if ($editor.role === 'reader' && !equals(value, base)) {
       draft.value = clone(value);
     }
+    base = clone(value);
   });
 
   return { draft, commit, cancel };
