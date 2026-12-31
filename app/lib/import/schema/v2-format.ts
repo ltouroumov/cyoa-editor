@@ -23,6 +23,9 @@ export const V2FileSchema = z.object({
     version: z.string().optional(),
     description: z.string().optional(),
     tags: z.array(z.string()).optional(),
+    id: z.uuid().optional(),
+    revision: z.number().int().positive().optional(),
+    savedAt: z.iso.datetime().optional(),
   }),
 });
 

@@ -105,7 +105,7 @@ describe('editor library', () => {
   it('takes only the name from a file header', async () => {
     const first = await createProject(db, 'Kept');
     const file = JSON.parse((await exportProject(db, first)).content);
-    file.$project = { name: 'Other', id: first, deleted: true };
+    file.$project = { name: 'Other', currentVersionId: first, deleted: true };
     const { projectId } = await importProjectFile(db, JSON.stringify(file));
     expect(projectId).not.toBe(first);
     expect((await listProjects(db)).map((p) => p.name)).toEqual([
@@ -318,7 +318,13 @@ describe('editor library', () => {
     const cloneId = await cloneProject(db, projectId);
     expect((await openProject(db, cloneId)).project).toMatchObject(expected);
     const exported = JSON.parse((await exportProject(db, cloneId)).content);
-    expect(exported.$project).toEqual({ name: 'B (copy)', ...expected });
+    expect(exported.$project).toEqual({
+      name: 'B (copy)',
+      ...expected,
+      id: (await db.editor_projects.get(cloneId))!.uuid,
+      revision: 1,
+      savedAt: expect.any(String),
+    });
   });
 
   it('saves cleaned details, clears emptied ones, and marks the change', async () => {
@@ -418,7 +424,7 @@ describe('editor library', () => {
 
     const file = JSON.parse((await exportProject(db, id)).content);
     expect(file.content.objects['@default'].name).toBe('last');
-    expect(file.$project).toEqual({ name: 'A' });
+    expect(file.$project).toMatchObject({ name: 'A', revision: 2 });
     expect((await db.editor_projects.get(id))!.deleted).toBe(true);
   });
 
@@ -454,11 +460,36 @@ describe('editor library', () => {
   });
 
   it.each([
-    ["Lt Ouroumov's Worm CYOA V17", 'Lt-Ouroumovs-Worm-CYOA-V17.json'],
-    ['Приключение 2', 'Приключение-2.json'],
-    ['../??', 'project.json'],
-  ])('names the export of %s', (name, fileName) => {
-    expect(exportFileName(name)).toBe(fileName);
+    ["Lt Ouroumov's Worm CYOA V17", 'Lt-Ouroumovs-Worm-CYOA-V17'],
+    ['Приключение 2', 'Приключение-2'],
+    ['../??', 'project'],
+  ])('names the export of %s', (name, base) => {
+    const savedAt = new Date(2026, 11, 31, 14, 32);
+    expect(exportFileName(name, 13, savedAt)).toBe(
+      `${base}_r13_2026-12-31_1432.json`,
+    );
+  });
+
+  it('seals the exported entry, and says what is in the file', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 11, 31, 14, 32));
+    const id = await createProject(db, 'A');
+    const { project, version } = await openProject(db, id);
+
+    const file = await exportProject(db, id);
+
+    expect(file.fileName).toBe('A_r1_2026-12-31_1432.json');
+    expect(JSON.parse(file.content).$project).toEqual({
+      name: 'A',
+      id: project.uuid,
+      revision: 1,
+      savedAt: new Date(2026, 11, 31, 14, 32).toISOString(),
+    });
+    const entry = await db.editor_projects_versions.get(version.id);
+    expect(entry!.sealed).toBe(true);
+    // Sealing is not a write that a tab has to reload for.
+    const saved = await saveVersion(db, version, DefaultProject);
+    expect(saved.revision).toBe(2);
   });
 
   const compressCurrent = async (id: number) => {

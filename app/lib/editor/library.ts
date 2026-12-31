@@ -141,8 +141,7 @@ export async function importProjectFile(
   } catch {
     throw new ImportError('Not a JSON file');
   }
-  const { project, data, warnings } = await importProject(input);
-  const details = cleanDetails(project);
+  const { details, data, warnings } = await importProject(input);
   const name = details.name || 'Imported Project';
   const projectId = await addProject(
     db,
@@ -415,27 +414,46 @@ export function matchProjects(
   );
 }
 
-export function exportFileName(name: string): string {
+export function exportFileName(
+  name: string,
+  revision: number,
+  savedAt: Date,
+): string {
   const base = name
     .replace(/[^\p{L}\p{N} _-]/gu, '')
     .trim()
     .replace(/ +/g, '-');
-  return `${base || 'project'}.json`;
+  const time = format(savedAt, 'yyyy-MM-dd_HHmm');
+  return `${base || 'project'}_r${revision}_${time}.json`;
 }
 
+/** Seals the exported entry, so that the file's revision keeps its content. */
 export async function exportProject(
   db: AppDb,
   projectId: number,
 ): Promise<{ fileName: string; content: string }> {
-  // Not `openProject`: a deleted project can be exported, and nothing is written.
-  const project = await db.editor_projects.get(projectId);
-  if (!project) throw new LibraryError('This project no longer exists.');
-  const data = isNil(project.currentVersionId)
-    ? DefaultProject
-    : (await findVersion(db, project.currentVersionId)).data;
+  // Not `openProject`: a deleted project can be exported too. One transaction,
+  // so that no save slips in between reading the data and sealing it.
+  const { project, entry } = await writing(db, async () => {
+    const project = await db.editor_projects.get(projectId);
+    if (!project) throw new LibraryError('This project no longer exists.');
+    if (isNil(project.currentVersionId)) return { project, entry: undefined };
+    const entry = await findVersion(db, project.currentVersionId);
+    await db.editor_projects_versions.update(entry.id, { sealed: true });
+    return { project, entry };
+  });
+
+  const data = await readData(entry ? entry.data : DefaultProject);
+  const details = entry?.details ?? project;
+  const revision = entry?.revision ?? project.currentVersion;
+  const savedAt = entry?.savedAt ?? entry?.updatedAt ?? project.updatedAt;
   return {
-    fileName: exportFileName(project.name),
-    content: toProjectFile(await readData(data), project),
+    fileName: exportFileName(details.name, revision, savedAt),
+    content: toProjectFile(data, details, {
+      uuid: project.uuid,
+      revision,
+      savedAt,
+    }),
   };
 }
 
