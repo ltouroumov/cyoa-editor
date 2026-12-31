@@ -82,8 +82,9 @@ export function useEditorLibrary() {
 
   /**
    * Replaces what is open with what is stored. `write`: this tab writes, or is
-   * about to; `claim`: it takes over from another tab. Without `write` it nothing happens in a tab that writes by then, as that
-   * would drop its edits. `false`: nothing replaced.
+   * about to. `claim`: it takes over from another tab; throws if `isCurrent`
+   * no longer holds by then. Without `write`, a tab that has become the writer
+   * meanwhile is left as it is, to keep its edits. `false`: nothing replaced.
    */
   async function refreshProject(options: {
     write: boolean;
@@ -93,7 +94,10 @@ export function useEditorLibrary() {
     const { write, claim, isCurrent } = options;
     const projectId = editorStore.project?.id;
     if (projectId === undefined) return false;
-    const opened = await openProject(dexie, projectId, { write, claim });
+    const opened = await openProject(dexie, projectId, {
+      write,
+      claim: claim ? isCurrent : undefined,
+    });
 
     const isWanted = () =>
       isCurrent() &&

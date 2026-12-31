@@ -275,10 +275,12 @@ describe('project roles', () => {
     async function slowTab(projectId: number) {
       const roles: string[] = [];
       const loads: PromiseWithResolvers<void>[] = [];
+      const checks: (() => boolean)[] = [];
       const session = await joinProject(
         projectId,
         {
-          prepareToWrite: () => {
+          prepareToWrite: (isCurrent) => {
+            checks.push(isCurrent);
             loads.push(Promise.withResolvers());
             return loads.at(-1)!.promise;
           },
@@ -291,7 +293,7 @@ describe('project roles', () => {
         { timings },
       );
       sessions.push(session);
-      return { session, roles, loads };
+      return { session, roles, loads, checks };
     }
 
     it('gives up the role when it leaves', async () => {
@@ -314,8 +316,10 @@ describe('project roles', () => {
       const c = await tab(id);
       const asking = b.session.takeOver({ force: true });
       await until(() => expect(b.loads).toHaveLength(1));
+      expect(b.checks[0]!()).toBe(true);
       expect(await c.session.takeOver({ force: true })).toBe('done');
       expect(await asking).toBe('failed');
+      expect(b.checks[0]!()).toBe(false);
       b.loads[0]!.resolve();
       await pause(20);
       expect(b.roles).toEqual(['reader opened']);

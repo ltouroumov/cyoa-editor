@@ -161,12 +161,13 @@ const unstoredVersion = (
  * With `write: false` nothing is stored, for a tab that only reads. `claim` is
  * for a tab that takes over: it marks the version in the transaction that
  * reads it, so a save by the tab that wrote before is either in what is read,
- * or refused.
+ * or refused. Nothing is stored if `claim` says that the takeover no longer
+ * stands: the tab that took over since then would have its saves refused.
  */
 export async function openProject(
   db: AppDb,
   projectId: number,
-  { write, claim }: { write: boolean; claim?: boolean } = { write: true },
+  { write, claim }: { write: boolean; claim?: () => boolean } = { write: true },
 ): Promise<{
   project: EditorProject;
   version: EditorProjectVersion;
@@ -174,6 +175,10 @@ export async function openProject(
 }> {
   const readCurrent = async () => {
     const project = await findProject(db, projectId);
+    // From here on, a tab that takes over waits for this transaction.
+    if (write && claim && !claim()) {
+      throw new LibraryError('Another tab took over this project.');
+    }
     let version: EditorProjectVersion;
     if (!isNil(project.currentVersionId)) {
       version = await findVersion(db, project.currentVersionId);

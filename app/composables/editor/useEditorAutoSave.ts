@@ -90,11 +90,11 @@ export const useEditorAutoSave = defineStore('editor/auto-save', () => {
       refusals++;
       // A tab that was forced out during the save has been told already.
       if ($editor.role === 'writer') {
+        // Without `life`, so that it stays until it is dismissed.
         $toast.add({
           severity: 'warn',
           summary:
             'This project changed somewhere else. Unsaved changes here were discarded.',
-          life: 10000,
         });
       }
       await handleStale();

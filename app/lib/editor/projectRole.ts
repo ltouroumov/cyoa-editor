@@ -37,8 +37,11 @@ export const ROLE_TIMINGS: RoleTimings = {
 };
 
 export type RoleHost = {
-  /** Loads the latest saved data; awaited before the tab is told it writes. */
-  prepareToWrite(): Promise<void>;
+  /**
+   * Loads the latest saved data; awaited before the tab is told it writes.
+   * Nothing may be stored once `isCurrent` says the role was lost meanwhile.
+   */
+  prepareToWrite(isCurrent: () => boolean): Promise<void>;
   /** Stops edits and saves. `false`: not saved, and edits are allowed again. */
   handOver(): Promise<boolean>;
   onRole(role: Role, reason: RoleReason): void;
@@ -213,7 +216,7 @@ export async function joinProject(
 
   async function startWriting(mine: Claim, reason: RoleReason) {
     try {
-      await host.prepareToWrite();
+      await host.prepareToWrite(() => claim === mine && mine.held);
     } catch (error) {
       if (claim !== mine) return;
       // Without the latest data this tab must not write. Let another one try.

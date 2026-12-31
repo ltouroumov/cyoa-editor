@@ -195,7 +195,10 @@ describe('editor library', () => {
   it('refuses what an older writer saves or restores after a claim', async () => {
     const id = await createProject(db, 'A');
     const old = await openProject(db, id);
-    const claimed = await openProject(db, id, { write: true, claim: true });
+    const claimed = await openProject(db, id, {
+      write: true,
+      claim: () => true,
+    });
 
     await expect(
       saveVersion(db, old.version, rename(old.data, 'old')),
@@ -208,12 +211,21 @@ describe('editor library', () => {
     expect(data.content.objects['@default']!.name).toBe('new');
   });
 
+  it('stores nothing when the claim no longer stands', async () => {
+    const id = await createProject(db, 'A');
+    const { version, data } = await openProject(db, id);
+    await expect(
+      openProject(db, id, { write: true, claim: () => false }),
+    ).rejects.toThrow(LibraryError);
+    await expect(saveVersion(db, version, data)).resolves.toBeDefined();
+  });
+
   it('loads a save that comes just before the claim', async () => {
     const id = await createProject(db, 'A');
     const old = await openProject(db, id);
     const [, claimed] = await Promise.all([
       saveVersion(db, old.version, rename(old.data, 'last')),
-      openProject(db, id, { write: true, claim: true }),
+      openProject(db, id, { write: true, claim: () => true }),
     ]);
     expect(claimed.data.content.objects['@default']!.name).toBe('last');
     await saveVersion(db, claimed.version, claimed.data);

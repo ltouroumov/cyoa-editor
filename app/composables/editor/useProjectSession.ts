@@ -44,7 +44,9 @@ export const useProjectSession = defineStore('editor/session', () => {
   let current: Opened | undefined;
 
   const notify = (severity: 'info' | 'warn', summary: string) => {
-    const message = { severity, summary, life: 10000 };
+    // A warning tells of lost work: it stays until it is dismissed.
+    const life = severity === 'info' ? 10000 : undefined;
+    const message = { severity, summary, life };
     $toast.add(message);
     return message;
   };
@@ -56,15 +58,23 @@ export const useProjectSession = defineStore('editor/session', () => {
     $editor.toggleOmniBar(false);
   }
 
-  /** `write`: this tab writes, or is about to. `claim`: it takes over. */
+  /**
+   * `write`: this tab writes, or is about to. `claim`: it takes over, for as
+   * long as this returns true.
+   */
   function refresh(
     mine: Opened,
-    how: { write: boolean; claim?: boolean },
+    { write, claim }: { write: boolean; claim?: () => boolean },
   ): Promise<void> {
-    const isCurrent = () => current === mine;
+    const isCurrent = () => current === mine && (!claim || claim());
     const done = mine.refreshed.then(async () => {
       if (!isCurrent()) return;
-      if (!(await $library.refreshProject({ ...how, isCurrent }))) return;
+      const isReplaced = await $library.refreshProject({
+        write,
+        claim: !!claim,
+        isCurrent,
+      });
+      if (!isReplaced) return;
       $autoSave.discard();
       // Forms take in the new data before anything can be edited.
       await nextTick();
@@ -129,9 +139,9 @@ export const useProjectSession = defineStore('editor/session', () => {
   }
 
   const createHost = (mine: Opened): RoleHost => ({
-    async prepareToWrite() {
+    async prepareToWrite(isCurrent) {
       // Stores the first version if there is none, so that saves have one.
-      await refresh(mine, { write: true, claim: true });
+      await refresh(mine, { write: true, claim: isCurrent });
     },
     async handOver() {
       if (!(await mine.loaded.promise) || current !== mine) return false;
