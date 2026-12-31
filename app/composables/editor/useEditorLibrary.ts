@@ -4,6 +4,7 @@ import { useProjectStore } from '~/composables/editor/useProjectStore';
 import { requestVersionMaintenance } from '~/composables/editor/useVersionMaintenance';
 import { useDexie } from '~/composables/shared/useDexie';
 import {
+  LibraryError,
   createProject,
   importProjectFile,
   openProject,
@@ -11,6 +12,7 @@ import {
   saveVersion,
   updateDetails,
 } from '~/lib/editor/library';
+import { stackExists } from '~/lib/editor/screenStack';
 import type { ImportWarning } from '~/lib/import/warnings';
 import type { ProjectDetails } from '~/lib/shared/tables/editor_projects';
 
@@ -31,10 +33,24 @@ export function useEditorLibrary() {
     return warnings;
   }
 
-  async function loadProject(projectId: number, restoreNavigation = true) {
+  /**
+   * Call through `useProjectSession`. `false`: not opened, and told why unless
+   * `isCurrent` says that nobody waits for this project any more.
+   */
+  async function loadProject(
+    projectId: number,
+    options: {
+      write: boolean;
+      restoreNavigation?: boolean;
+      isCurrent?: () => boolean;
+    },
+  ): Promise<boolean> {
+    const { write, restoreNavigation = true, isCurrent = () => true } = options;
     try {
-      const opened = await openProject(dexie, projectId);
-      await editorStore.withLoadingState(async () => {
+      const opened = await openProject(dexie, projectId, { write });
+      if (!isCurrent()) return false;
+      return await editorStore.withLoadingState(async () => {
+        if (!isCurrent()) return false;
         // First, so that data it cannot take in leaves the library as it was.
         projectStore.importData(opened.data);
         editorStore.project = opened.project;
@@ -49,8 +65,10 @@ export function useEditorLibrary() {
           }
           restoreStack(hashState);
         }
+        return true;
       });
     } catch (error) {
+      if (!isCurrent()) return false;
       console.error(error);
       $toast.add({
         severity: 'error',
@@ -58,12 +76,44 @@ export function useEditorLibrary() {
         detail: error instanceof Error ? error.message : String(error),
         life: 6000,
       });
+      return false;
     }
   }
 
-  async function initializeFromHash() {
-    const { projectId } = restoreFromHash();
-    if (projectId) await loadProject(projectId);
+  /**
+   * Replaces what is open with what is stored. `write`: this tab writes, or is
+   * about to. `claim`: it takes over from another tab; throws if `isCurrent`
+   * no longer holds by then. Without `write`, a tab that has become the writer
+   * meanwhile is left as it is, to keep its edits. `false`: nothing replaced.
+   */
+  async function refreshProject(options: {
+    write: boolean;
+    claim?: boolean;
+    isCurrent: () => boolean;
+  }): Promise<boolean> {
+    const { write, claim, isCurrent } = options;
+    const projectId = editorStore.project?.id;
+    if (projectId === undefined) return false;
+    const opened = await openProject(dexie, projectId, {
+      write,
+      claim: claim ? isCurrent : undefined,
+    });
+
+    const isWanted = () =>
+      isCurrent() &&
+      editorStore.project?.id === projectId &&
+      (write || editorStore.role === 'reader');
+    if (!isWanted()) return false;
+    if (!stackExists(editorStore.stack, opened.data)) {
+      editorStore.clearStack('content');
+      // The open screen unmounts before what it shows is gone.
+      await nextTick();
+      if (!isWanted()) return false;
+    }
+    projectStore.importData(opened.data);
+    editorStore.project = opened.project;
+    editorStore.version = opened.version;
+    return true;
   }
 
   async function unloadProject() {
@@ -78,8 +128,12 @@ export function useEditorLibrary() {
 
   /** Saves the open project; throws when it cannot. */
   async function saveProject({ manual }: { manual: boolean }) {
-    if (!editorStore.project) return;
+    // Not `readOnly`: the save before a handover has to run.
+    const canSave = () => editorStore.project && editorStore.role === 'writer';
+    if (!canSave()) return;
     await editorStore.withLoadingState(async () => {
+      // The role can be lost, or the project closed, while that waits.
+      if (!canSave()) return;
       const previous = editorStore.version!;
       const saved = await saveVersion(
         dexie,
@@ -87,14 +141,21 @@ export function useEditorLibrary() {
         projectStore.exportData(),
         { forceNew: manual },
       );
-      editorStore.version = saved;
+      // Unless the project was reloaded or closed during the save.
+      if (editorStore.version === previous) editorStore.version = saved;
       if (saved.id !== previous.id) requestVersionMaintenance(saved.projectId);
     });
   }
 
   /** Call through `useEditorAutoSave`, which saves the open project first. */
   async function restoreVersion(projectId: number, versionId: number) {
-    const restored = await restoreStoredVersion(dexie, projectId, versionId);
+    const isOpen = editorStore.project?.id === projectId;
+    const restored = await restoreStoredVersion(
+      dexie,
+      projectId,
+      versionId,
+      isOpen ? editorStore.version! : undefined,
+    );
     requestVersionMaintenance(projectId);
     if (editorStore.project?.id !== projectId) return;
 
@@ -110,6 +171,9 @@ export function useEditorLibrary() {
   }
 
   async function saveDetails(projectId: number, details: ProjectDetails) {
+    if (editorStore.project?.id === projectId && editorStore.readOnly) {
+      throw new LibraryError('This project is being edited in another tab.');
+    }
     const project = await updateDetails(dexie, projectId, details);
     if (editorStore.project?.id === projectId) editorStore.project = project;
   }
@@ -119,9 +183,9 @@ export function useEditorLibrary() {
     createEmptyProject,
     importFile,
     loadProject,
+    refreshProject,
     unloadProject,
     saveProject,
     restoreVersion,
-    initializeFromHash,
   };
 }

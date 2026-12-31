@@ -1,5 +1,5 @@
 <template>
-  <div class="pe-4">
+  <ReadOnlyArea class="pe-4">
     <div v-for="(action, index) in actions" :key="index">
       <Button
         :label="action.label"
@@ -9,10 +9,11 @@
         @click="action?.command?.call(action)"
       />
     </div>
-  </div>
+  </ReadOnlyArea>
 </template>
 
 <script setup lang="ts">
+import ReadOnlyArea from '~/components/editor/utils/ReadOnlyArea.vue';
 import { useActionsDispatch } from '~/composables/editor/useActionsDispatch';
 
 const { actions } = useActionsDispatch();

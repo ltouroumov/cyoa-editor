@@ -1,7 +1,9 @@
 <template>
   <div class="flex flex-col gap-2 rounded border border-surface-700 p-2">
     <div class="flex flex-row justify-between items-center">
-      <ChoiceMove :choice-id="buttonId" :index="index" />
+      <ReadOnlyArea>
+        <ChoiceMove :choice-id="buttonId" :index="index" />
+      </ReadOnlyArea>
       <CardMenu :object-id="buttonId" :type="EntityType.Object" />
     </div>
     <div class="flex flex-row items-center gap-2">
@@ -18,6 +20,7 @@
 <script setup lang="ts">
 import ChoiceMove from '~/components/editor/screens/content/choice/ChoiceMove.vue';
 import CardMenu from '~/components/editor/screens/content/utils/CardMenu.vue';
+import ReadOnlyArea from '~/components/editor/utils/ReadOnlyArea.vue';
 import { useProjectStore } from '~/composables/editor/useProjectStore';
 import { EntityType } from '~/lib/types/v2/base';
 import type { ButtonObject } from '~/lib/types/v2/objects';

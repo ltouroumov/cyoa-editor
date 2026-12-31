@@ -1,7 +1,7 @@
 <template>
   <LazyProjectLibrary v-if="editorStore.mode == 'library'" />
   <LazyProjectEditor v-if="editorStore.mode === 'editor'" />
-  <DynamicDialog />
+  <DynamicDialog :key="editorStore.dialogEpoch" />
   <ConfirmDialog group="modal" />
   <ConfirmPopup group="popup" />
   <Toast />
@@ -9,13 +9,13 @@
 
 <script setup lang="ts">
 import { useEditorAutoSave } from '~/composables/editor/useEditorAutoSave';
-import { useEditorLibrary } from '~/composables/editor/useEditorLibrary';
 import { useEditorRouting } from '~/composables/editor/useEditorRouting';
 import { useEditorStore } from '~/composables/editor/useEditorStore';
+import { useProjectSession } from '~/composables/editor/useProjectSession';
 import { startDeletedSweep } from '~/composables/editor/useVersionMaintenance';
 
 const editorStore = useEditorStore();
-const { initializeFromHash } = useEditorLibrary();
+const session = useProjectSession();
 
 // Initialize hash-based routing
 useEditorRouting();
@@ -32,10 +32,11 @@ let stopSweep: (() => void) | undefined;
 onMounted(() => {
   stopSweep = startDeletedSweep();
   window.addEventListener('beforeunload', warnUnsaved);
-  initializeFromHash();
+  session.openFromHash();
 });
 onUnmounted(() => {
   stopSweep?.();
+  session.close();
   window.removeEventListener('beforeunload', warnUnsaved);
 });
 

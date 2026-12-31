@@ -118,7 +118,7 @@ describe('version maintenance', () => {
     expect(await readVersionData(kept[0]!.data)).toEqual(old);
   });
 
-  it('keeps a second tab’s save that reuses the change counter', async () => {
+  it('keeps another tab’s write that reuses the change counter', async () => {
     at(9);
     const id = await createProject(db, 'A');
     const opened = (await openProject(db, id)).version;
@@ -130,15 +130,17 @@ describe('version maintenance', () => {
     at(9, 1);
     const mine = await saveVersion(db, opened, named('mine'));
     at(9, 2);
-    const next = await saveVersion(db, mine, named('next'), { forceNew: true });
+    await saveVersion(db, mine, named('next'), { forceNew: true });
 
     await maintainVersions(db, id, async (data) => {
       const blob = await compressData(data);
-      // The other tab still has the first version open, and saves over it.
-      at(9, 3);
-      await saveVersion(db, opened, named('theirs'));
-      at(9, 4);
-      await saveVersion(db, next, named('next'));
+      // Written directly: `saveVersion` refuses this, but an older app in
+      // another tab does not.
+      await db.editor_projects_versions.update(opened.id, {
+        data: named('theirs'),
+        version: mine.version,
+        updatedAt: new Date(2026, 0, 1, 9, 3),
+      });
       return blob;
     });
 

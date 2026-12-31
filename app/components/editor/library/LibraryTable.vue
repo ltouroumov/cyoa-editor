@@ -48,6 +48,9 @@
                         >
                           {{ item.name }}
                         </h2>
+                        <Tag v-if="held.has(item.id)" severity="warn">
+                          {{ HELD_TEXT }}
+                        </Tag>
                         <Tag v-if="item.deleted" severity="secondary">
                           {{ deletedLabel(item) }}
                         </Tag>
@@ -91,6 +94,7 @@
                         severity="secondary"
                         icon="iconify solar--pen-bold-duotone"
                         title="Project details"
+                        :disabled="held.has(item.id)"
                         @click="openDetails(item)"
                       />
                       <IconButton
@@ -105,6 +109,7 @@
                         severity="secondary"
                         icon="iconify solar--history-line-duotone"
                         title="Version history"
+                        :disabled="held.has(item.id)"
                         @click="openHistory(item)"
                       />
                       <Button
@@ -124,6 +129,7 @@
                         <IconButton
                           severity="danger"
                           icon="iconify solar--trash-bin-trash-linear"
+                          :disabled="held.has(item.id)"
                           @click="doDelete(item)"
                         />
                       </template>
@@ -148,8 +154,12 @@
 import { format } from 'date-fns';
 import type { MenuItem } from 'primevue/menuitem';
 
-import { useEditorLibrary } from '~/composables/editor/useEditorLibrary';
+import {
+  HELD_TEXT,
+  useLibraryChange,
+} from '~/composables/editor/useLibraryChange';
 import { useProjectDetailsDialog } from '~/composables/editor/useProjectDetailsDialog';
+import { useProjectSession } from '~/composables/editor/useProjectSession';
 import { useVersionHistoryDialog } from '~/composables/editor/useVersionHistoryDialog';
 import { useDexie } from '~/composables/shared/useDexie';
 import { useLiveQuery } from '~/composables/shared/useLiveQuery';
@@ -161,15 +171,25 @@ import {
   matchProjects,
   restoreProject,
 } from '~/lib/editor/library';
+import { heldProjects } from '~/lib/editor/projectRole';
 import { downloadBlob } from '~/lib/shared/download';
 import type { EditorProject } from '~/lib/shared/tables/editor_projects';
 
-const { loadProject } = useEditorLibrary();
+const session = useProjectSession();
 const { openDetails } = useProjectDetailsDialog();
 const { openHistory } = useVersionHistoryDialog();
 const dexie = useDexie();
 const $confirm = useConfirm();
 const $toast = useToast();
+const { changeProject } = useLibraryChange();
+
+/** The projects open for editing in some tab. */
+const held = ref(new Set<number>());
+const readHeld = async () => {
+  held.value = await heldProjects();
+};
+onMounted(readHeld);
+useIntervalFn(readHeld, 1000);
 
 const search = ref<string>('');
 // Off again each time the library is opened: the component is remounted.
@@ -214,7 +234,7 @@ const attempt = async (summary: string, action: () => Promise<unknown>) => {
 };
 
 const doLoad = async (id: number) => {
-  await loadProject(id);
+  await session.open(id);
 };
 
 const doDownload = (id: number) =>
@@ -245,7 +265,7 @@ const doDelete = (project: EditorProject) => {
     },
     accept: () =>
       attempt('Could not delete the project', () =>
-        deleteProject(dexie, project.id),
+        changeProject(project.id, () => deleteProject(dexie, project.id)),
       ),
   });
 };

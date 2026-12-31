@@ -8,6 +8,7 @@ import { reactive } from 'vue';
 import { DefaultProject } from '~/lib/editor/defaults';
 import {
   LibraryError,
+  StaleSaveError,
   cloneProject,
   createProject,
   deleteProject,
@@ -46,6 +47,20 @@ const rename = (data: Project, name: string): Project => {
 };
 
 describe('editor library', () => {
+  it('opens for reading without writing anything', async () => {
+    const id = (await db.editor_projects.add({
+      name: 'Bare',
+      tags: [],
+      currentVersion: 1,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    }))!;
+    const { data, version } = await openProject(db, id, { write: false });
+    expect(data).toEqual(DefaultProject);
+    expect(version.id).toBe(0);
+    expect(await db.editor_projects_versions.count()).toBe(0);
+  });
+
   it('creates a project that opens with the default content', async () => {
     const id = await createProject(db, '  Worm  ');
     const { project, data } = await openProject(db, id);
@@ -162,6 +177,81 @@ describe('editor library', () => {
     const { version, data } = await openProject(db, id);
     await db.editor_projects_versions.delete(version.id);
     await expect(saveVersion(db, version, data)).rejects.toThrow(LibraryError);
+  });
+
+  it('refuses a save over a change made elsewhere in the same version', async () => {
+    const id = await createProject(db, 'A');
+    const first = await openProject(db, id);
+    const second = await openProject(db, id);
+    await saveVersion(db, first.version, rename(first.data, 'first'));
+
+    await expect(
+      saveVersion(db, second.version, rename(second.data, 'second')),
+    ).rejects.toThrow(StaleSaveError);
+    const { data } = await openProject(db, id);
+    expect(data.content.objects['@default']!.name).toBe('first');
+  });
+
+  it('refuses what an older writer saves or restores after a claim', async () => {
+    const id = await createProject(db, 'A');
+    const old = await openProject(db, id);
+    const claimed = await openProject(db, id, {
+      write: true,
+      claim: () => true,
+    });
+
+    await expect(
+      saveVersion(db, old.version, rename(old.data, 'old')),
+    ).rejects.toThrow(StaleSaveError);
+    await expect(
+      restoreVersion(db, id, old.version.id, old.version),
+    ).rejects.toThrow(StaleSaveError);
+    await saveVersion(db, claimed.version, rename(claimed.data, 'new'));
+    const { data } = await openProject(db, id);
+    expect(data.content.objects['@default']!.name).toBe('new');
+  });
+
+  it('stores nothing when the claim no longer stands', async () => {
+    const id = await createProject(db, 'A');
+    const { version, data } = await openProject(db, id);
+    await expect(
+      openProject(db, id, { write: true, claim: () => false }),
+    ).rejects.toThrow(LibraryError);
+    await expect(saveVersion(db, version, data)).resolves.toBeDefined();
+  });
+
+  it('loads a save that comes just before the claim', async () => {
+    const id = await createProject(db, 'A');
+    const old = await openProject(db, id);
+    const [, claimed] = await Promise.all([
+      saveVersion(db, old.version, rename(old.data, 'last')),
+      openProject(db, id, { write: true, claim: () => true }),
+    ]);
+    expect(claimed.data.content.objects['@default']!.name).toBe('last');
+    await saveVersion(db, claimed.version, claimed.data);
+  });
+
+  it('refuses a save from a tab left on an older version', async () => {
+    const id = await createProject(db, 'A');
+    const first = await openProject(db, id);
+    const second = await openProject(db, id);
+    const newer = await saveVersion(db, first.version, first.data, {
+      forceNew: true,
+    });
+
+    for (const forceNew of [false, true]) {
+      await expect(
+        saveVersion(db, second.version, second.data, { forceNew }),
+      ).rejects.toThrow(StaleSaveError);
+    }
+    expect((await db.editor_projects.get(id))!.currentVersionId).toBe(newer.id);
+  });
+
+  it('accepts saves one after another', async () => {
+    const id = await createProject(db, 'A');
+    const { version, data } = await openProject(db, id);
+    const once = await saveVersion(db, version, data);
+    await expect(saveVersion(db, once, data)).resolves.toBeDefined();
   });
 
   it('saves data that holds reactive proxies', async () => {
@@ -493,6 +583,22 @@ describe('version history', () => {
       currentVersion: before!.currentVersion,
     });
     expect(await db.editor_projects_versions.count()).toBe(count);
+  });
+
+  it('refuses to restore over a change made elsewhere', async () => {
+    const { id, oldId } = await twoVersions();
+    const mine = await openProject(db, id);
+    const other = await openProject(db, id);
+    await saveVersion(db, other.version, rename(other.data, 'theirs'));
+    const count = await db.editor_projects_versions.count();
+
+    await expect(restoreVersion(db, id, oldId, mine.version)).rejects.toThrow(
+      StaleSaveError,
+    );
+    expect(await db.editor_projects_versions.count()).toBe(count);
+    const now = await openProject(db, id);
+    expect(now.data.content.objects['@default']!.name).toBe('theirs');
+    await restoreVersion(db, id, oldId, now.version);
   });
 
   it('groups versions by local day', () => {

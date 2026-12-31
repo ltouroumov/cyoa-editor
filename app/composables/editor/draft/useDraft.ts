@@ -1,5 +1,6 @@
 import { clone } from 'ramda';
 
+import { useEditorStore } from '~/composables/editor/useEditorStore';
 import { useProjectStore } from '~/composables/editor/useProjectStore';
 import { createPendingEdits } from '~/lib/editor/pendingEdits';
 import { type DebouncedFn, debounce } from '~/lib/shared/debounce';
@@ -13,6 +14,7 @@ export function useDraft<T>(
   getFromStore: () => T | undefined,
   setToStore: (value: T) => void,
 ): Ref<T> {
+  const $editor = useEditorStore();
   const $project = useProjectStore();
 
   const initial = getFromStore();
@@ -24,8 +26,15 @@ export function useDraft<T>(
   const draft = ref<T>(clone(initial)) as Ref<T>;
   let isWriting = false;
   let isUpdating = false;
+  // An edit came while read-only. It counts if the tab may still write after.
+  let isHeld = false;
 
   const doFlush = (value: T): void => {
+    if ($editor.readOnly) isHeld = true;
+    else write(value);
+  };
+
+  const write = (value: T): void => {
     isWriting = true;
     setToStore(value);
     $project.markDirty();
@@ -48,6 +57,7 @@ export function useDraft<T>(
   watch(getFromStore, (newVal) => {
     if (isWriting) return;
     debouncedFlush.cancel();
+    isHeld = false;
     if (newVal !== undefined) {
       isUpdating = true;
       draft.value = clone(newVal);
@@ -57,10 +67,22 @@ export function useDraft<T>(
     }
   });
 
+  watch(
+    () => $editor.readOnly,
+    (readOnly) => {
+      if (readOnly || !isHeld) return;
+      isHeld = false;
+      debouncedFlush(draft.value);
+    },
+  );
+
   const removePending = pendingEdits.add(debouncedFlush.flush);
 
   onUnmounted(() => {
     debouncedFlush.flush();
+    // Nothing is left to hold the edit. The handover saves it if it still can;
+    // if it fails, the edit is there for the next save.
+    if (isHeld && $editor.handingOver) write(draft.value);
     removePending();
   });
 

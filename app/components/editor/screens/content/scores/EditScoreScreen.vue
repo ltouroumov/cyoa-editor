@@ -1,71 +1,74 @@
 <template>
-  <Fluid>
-    <div class="flex flex-col gap-2 justify-stretch">
-      <div class="flex flex-row gap-2">
-        <IftaLabel class="grow">
-          <InputText v-model.lazy="score.title" />
-          <label>Name</label>
-        </IftaLabel>
-        <IftaLabel>
-          <InputText v-model="score.id" disabled />
-          <label>ID</label>
-        </IftaLabel>
-      </div>
-      <div class="flex flex-col gap-2">
-        <IftaLabel>
-          <InputText
-            v-if="isSwitch(score.defaultValue)"
-            :model-value="defaultValueText(score.defaultValue)"
-            readonly
-          />
-          <InputNumber
-            v-else
-            :model-value="score.defaultValue"
-            @update:model-value="score.defaultValue = $event ?? 0"
-          />
-          <label>Value</label>
-        </IftaLabel>
-        <IftaLabel>
-          <InputText v-model="score.unit" />
-          <label>Unit</label>
-        </IftaLabel>
-        <IftaLabel>
-          <label>Display Condition</label>
-          <div
-            v-if="score.activeWhen"
-            class="p-component p-inputtext flex flex-row gap-1 items-center"
-          >
-            <ConditionDisplayShort :term="score.activeWhen" />
-            <IconButton
-              severity="secondary"
-              icon="iconify solar--pen-line-duotone"
-              class="shrink-0"
-              size="small"
-              @click="doEditDisplayRequirements()"
+  <ReadOnlyArea>
+    <Fluid>
+      <div class="flex flex-col gap-2 justify-stretch">
+        <div class="flex flex-row gap-2">
+          <IftaLabel class="grow">
+            <InputText v-model.lazy="score.title" />
+            <label>Name</label>
+          </IftaLabel>
+          <IftaLabel>
+            <InputText v-model="score.id" disabled />
+            <label>ID</label>
+          </IftaLabel>
+        </div>
+        <div class="flex flex-col gap-2">
+          <IftaLabel>
+            <InputText
+              v-if="isSwitch(score.defaultValue)"
+              :model-value="defaultValueText(score.defaultValue)"
+              readonly
             />
-          </div>
-          <div
-            v-else
-            class="p-component p-inputtext flex flex-row gap-1 items-center"
-          >
-            <div class="text-secondary grow">Always Visible</div>
-            <IconButton
-              severity="secondary"
-              icon="iconify solar--add-circle-line-duotone"
-              class="shrink-0"
-              @click="doEditDisplayRequirements()"
+            <InputNumber
+              v-else
+              :model-value="score.defaultValue"
+              @update:model-value="score.defaultValue = $event ?? 0"
             />
-          </div>
-        </IftaLabel>
+            <label>Value</label>
+          </IftaLabel>
+          <IftaLabel>
+            <InputText v-model="score.unit" />
+            <label>Unit</label>
+          </IftaLabel>
+          <IftaLabel>
+            <label>Display Condition</label>
+            <div
+              v-if="score.activeWhen"
+              class="p-component p-inputtext flex flex-row gap-1 items-center"
+            >
+              <ConditionDisplayShort :term="score.activeWhen" />
+              <IconButton
+                severity="secondary"
+                icon="iconify solar--pen-line-duotone"
+                class="shrink-0"
+                size="small"
+                @click="doEditDisplayRequirements()"
+              />
+            </div>
+            <div
+              v-else
+              class="p-component p-inputtext flex flex-row gap-1 items-center"
+            >
+              <div class="text-secondary grow">Always Visible</div>
+              <IconButton
+                severity="secondary"
+                icon="iconify solar--add-circle-line-duotone"
+                class="shrink-0"
+                @click="doEditDisplayRequirements()"
+              />
+            </div>
+          </IftaLabel>
+        </div>
       </div>
-    </div>
-  </Fluid>
+    </Fluid>
+  </ReadOnlyArea>
 </template>
 
 <script setup lang="ts">
 import type { DynamicDialogCloseOptions } from 'primevue/dynamicdialogoptions';
 import { P, match } from 'ts-pattern';
 
+import ReadOnlyArea from '~/components/editor/utils/ReadOnlyArea.vue';
 import { useDraftScore } from '~/composables/editor/draft/useDraftScore';
 import { defaultValueText } from '~/lib/editor/scoreLine';
 import type { ConditionTerm } from '~/lib/types/v2/condition';

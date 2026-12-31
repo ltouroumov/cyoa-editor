@@ -1,3 +1,4 @@
+import { useEditorStore } from '~/composables/editor/useEditorStore';
 import { useProjectStore } from '~/composables/editor/useProjectStore';
 import {
   moveRelative as moveBy,
@@ -7,12 +8,14 @@ import {
 import type { ChildObject } from '~/lib/types/v2/objects';
 
 export function useProjectMoveUtils() {
+  const editorStore = useEditorStore();
   const projectStore = useProjectStore();
 
   function reorder(
     objectId: string,
     order: (siblings: ChildObject[]) => ChildObject[] | null,
   ) {
+    if (editorStore.readOnly) return;
     const parentId: string = projectStore.getParent(objectId)!;
     const siblings = order(projectStore.children.get(parentId)!);
     if (siblings) {

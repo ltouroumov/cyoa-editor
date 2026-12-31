@@ -70,7 +70,11 @@ later.
 | Auto-save, with a choice of interval | `[Done]` | |
 | Save on close, and warn before losing changes | `[Done]` | |
 | Save status indicator | `[Done]` | |
-| Handle the same project open in two tabs | `[Missing]` | The last save wins and can silently overwrite the other tab's work |
+| Handle the same project open in two tabs | `[Done]` | One tab edits, the others are read-only and can take over |
+| Say why a takeover failed | `[Partial]` | **Bug:** if another tab became the editor while asking, the message still says the other tab could not save |
+| Say why a reader became the editor | `[Partial]` | **Bug:** "The other tab closed" can appear while that tab is still open |
+| Label projects open in another tab | `[Partial]` | **Bug:** the label can show briefly for this tab's own library action, or just after closing a project |
+| Keep an unconfirmed image on takeover | `[Missing]` | A picked image that was not saved is dropped, though the message says changes were saved |
 | Version history | `[Done]` | Browse and restore from the library or the editor menu |
 | Prune old data | `[Done]` | Old versions are pruned and compressed. A deleted project keeps every version for 10 days, then the 10 latest, from 21 days the latest, and is removed after 30 |
 
@@ -93,7 +97,7 @@ later.
 | Sections: content, scores, media, styles | `[Done]` | |
 | Variables section | `[Stub]` | Menu item with no action |
 | Breadcrumbs and Back | `[Partial]` | Addons show as `???` |
-| Restore the open screen from the URL | `[Done]` | |
+| Restore the open screen from the URL | `[Partial]` | **Bug:** an addon opened from its card puts `object:undefined` in the URL |
 | Close a project | `[Done]` | |
 
 ## Search

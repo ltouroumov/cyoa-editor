@@ -1,9 +1,13 @@
 <template>
   <div class="flex flex-col gap-2 rounded border border-surface-700 p-2">
     <div class="flex flex-row justify-between items-center">
-      <ChoiceMove :choice-id="choiceId" :index="index" />
+      <ReadOnlyArea>
+        <ChoiceMove :choice-id="choiceId" :index="index" />
+      </ReadOnlyArea>
       <div class="flex flex-row gap-2">
-        <ChoiceLayout :choice-id="choiceId" :index="index" />
+        <ReadOnlyArea>
+          <ChoiceLayout :choice-id="choiceId" :index="index" />
+        </ReadOnlyArea>
         <CardMenu :object-id="choiceId" :type="EntityType.Object" />
       </div>
     </div>
@@ -48,6 +52,7 @@ import { isNil } from 'ramda';
 
 import ChoiceImage from '~/components/editor/screens/content/choice/ChoiceImage.vue';
 import ChoiceMove from '~/components/editor/screens/content/choice/ChoiceMove.vue';
+import ReadOnlyArea from '~/components/editor/utils/ReadOnlyArea.vue';
 import { useEditorStore } from '~/composables/editor/useEditorStore';
 import { useProjectClipboard } from '~/composables/editor/useProjectClipboard';
 import { useProjectMoveUtils } from '~/composables/editor/useProjectMoveUtils';

@@ -29,6 +29,7 @@
 import { format } from 'date-fns';
 
 import { useEditorAutoSave } from '~/composables/editor/useEditorAutoSave';
+import { useLibraryChange } from '~/composables/editor/useLibraryChange';
 import { requestVersionCounts } from '~/composables/editor/useVersionMaintenance';
 import { useDexie } from '~/composables/shared/useDexie';
 import { useLiveQuery } from '~/composables/shared/useLiveQuery';
@@ -44,6 +45,7 @@ const { restoreVersion } = useEditorAutoSave();
 const dexie = useDexie();
 const $confirm = useConfirm();
 const $toast = useToast();
+const { changeProject } = useLibraryChange();
 
 const { project } = dialogRef.value.data as { project: EditorProject };
 const isRestoring = ref(false);
@@ -92,8 +94,12 @@ const lockEditor = (locked: boolean) => {
 const doRestore = async (versionId: number) => {
   lockEditor(true);
   try {
-    // A failed save has its own message.
-    if (await restoreVersion(project.id, versionId)) {
+    let isRestored = false;
+    await changeProject(project.id, async () => {
+      isRestored = await restoreVersion(project.id, versionId);
+    });
+    // A refusal or a failed save has its own message.
+    if (isRestored) {
       $toast.add({
         severity: 'success',
         summary: 'Version restored',
