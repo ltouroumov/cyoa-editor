@@ -323,6 +323,167 @@ describe('project roles', () => {
     release();
   });
 
+  // A writer that can vanish without a word, as a closed or crashed tab does.
+  async function silentWriter(projectId: number, answers: object[]) {
+    const name = `cyoa-editor:project:${projectId}`;
+    const channel = new BroadcastChannel(name);
+    channel.onmessage = ({
+      data,
+    }: MessageEvent<{ type: string; id: string }>) => {
+      if (data.type !== 'request') return;
+      for (const answer of answers)
+        channel.postMessage({ id: data.id, ...answer });
+    };
+    let release!: () => void;
+    await new Promise<void>((held) => {
+      void navigator.locks
+        .request(name, () => {
+          held();
+          return new Promise<void>((resolve) => {
+            release = resolve;
+          });
+        })
+        .catch(() => {});
+    });
+    return {
+      close: () => {
+        channel.close();
+        release();
+      },
+    };
+  }
+
+  it.each([
+    ['before answering', []],
+    ['while saving', [{ type: 'ack' }]],
+  ])(
+    'does not offer to force the tab that inherits from a writer closed %s',
+    async (_when, answers) => {
+      const id = ++nextId;
+      const a = await silentWriter(id, answers);
+      const b = await tab(id);
+      const c = await tab(id);
+      const asking = c.session.takeOver();
+      await pause(20);
+      a.close();
+      expect(await asking).toBe('failed');
+      expect(b.state).toMatchObject({ role: 'writer', reason: 'inherited' });
+      expect(await c.session.takeOver()).toBe('done');
+      expect(b.state.reason).toBe('handed-over');
+    },
+  );
+
+  it('keeps taking over when another tab said it writes just before', async () => {
+    const id = ++nextId;
+    const a = await silentWriter(id, [
+      { type: 'saved', expires: Date.now() + 10_000 },
+      { type: 'writing' },
+    ]);
+    // Slow to steal, so that `writing` arrives first.
+    const locks = {
+      query: () => navigator.locks.query(),
+      request: async (
+        name: string,
+        options: LockOptions,
+        run: LockGrantedCallback<unknown>,
+      ) => {
+        if (options.steal) await pause(20);
+        return navigator.locks.request(name, options, run);
+      },
+    } as LockManager;
+    const onRole = vi.fn();
+    const session = await joinProject(
+      id,
+      {
+        prepareToWrite: async () => {},
+        handOver: async () => true,
+        onRole,
+        onReaders: () => {},
+      },
+      { locks, timings },
+    );
+    sessions.push(session);
+    expect(await session.takeOver()).toBe('done');
+    expect(onRole).toHaveBeenLastCalledWith('writer', 'taken');
+    a.close();
+  });
+
+  it('gets back in line when waiting for the lock fails', async () => {
+    const id = ++nextId;
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const a = await tab(id);
+    let failures = 0;
+    const locks = {
+      query: () => navigator.locks.query(),
+      request: (
+        name: string,
+        options: LockOptions,
+        run: LockGrantedCallback<unknown>,
+      ) =>
+        options.signal && failures++ === 0
+          ? Promise.reject(new Error('broken'))
+          : navigator.locks.request(name, options, run),
+    } as LockManager;
+    const roles: string[] = [];
+    sessions.push(
+      await joinProject(
+        id,
+        {
+          prepareToWrite: async () => {},
+          handOver: async () => true,
+          onRole: (role, reason) => {
+            roles.push(`${role} ${reason}`);
+          },
+          onReaders: () => {},
+        },
+        { locks, timings },
+      ),
+    );
+    await until(() => expect(a.state.readers).toBe(1));
+    a.session.leave();
+    await until(() =>
+      expect(roles).toEqual(['reader opened', 'writer inherited']),
+    );
+    expect(log).toHaveBeenCalledOnce();
+    log.mockRestore();
+  });
+
+  it('carries on when the host throws on a report', async () => {
+    const id = ++nextId;
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const throwing = async () => {
+      const session = await joinProject(
+        id,
+        {
+          prepareToWrite: async () => {},
+          handOver: async () => true,
+          onRole: (_role, reason) => {
+            if (reason !== 'opened') throw new Error(reason);
+          },
+          onReaders: () => {
+            throw new Error('readers');
+          },
+        },
+        { timings },
+      );
+      sessions.push(session);
+      return session;
+    };
+    await throwing();
+    const b = await throwing();
+    // Both the old writer and the new one throw.
+    expect(await b.takeOver()).toBe('done');
+    const c = await tab(id);
+    expect(await c.session.takeOver()).toBe('done');
+    const messages = log.mock.calls.map(
+      ([, error]) => (error as Error).message,
+    );
+    expect(messages).toEqual(
+      expect.arrayContaining(['handed-over', 'taken', 'readers']),
+    );
+    log.mockRestore();
+  });
+
   it('always writes without Web Locks', async () => {
     vi.stubGlobal('navigator', {});
     try {

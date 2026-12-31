@@ -54,10 +54,17 @@ export type ProjectSession = {
 /** `id` is the takeover's. A tab that slept past `expires` ignores the message. */
 type Message =
   | { type: 'request' | 'saved'; id: string; expires: number }
-  | { type: 'ack' | 'failed'; id: string };
+  | { type: 'ack' | 'failed'; id: string }
+  /** Sent to all by a tab that has become the writer. */
+  | { type: 'writing' };
 
 /** One request for the lock. Only the latest one of a tab counts. */
-type Claim = { held: boolean; abort: AbortController; release: () => void };
+type Claim = {
+  how: 'if-free' | 'queue' | 'steal';
+  held: boolean;
+  abort: AbortController;
+  release: () => void;
+};
 
 const LOCK_PREFIX = 'cyoa-editor:project:';
 const lockName = (projectId: number) => `${LOCK_PREFIX}${projectId}`;
@@ -95,14 +102,24 @@ export async function joinProject(
 
   const post = (message: Message) => channel.postMessage(message);
 
+  /** An error in the host must not stop a takeover halfway. */
+  function tellHost(tell: () => void) {
+    try {
+      tell();
+    } catch (error) {
+      console.error('Could not report the role in the project', error);
+    }
+  }
+
   function report(newRole: Role, reason: RoleReason) {
     role = newRole;
     clearInterval(pollTimer);
     if (role === 'writer') {
       pollTimer = setInterval(countReaders, timings.poll);
       void countReaders();
+      post({ type: 'writing' });
     }
-    host.onRole(newRole, reason);
+    tellHost(() => host.onRole(newRole, reason));
     joined.resolve();
   }
 
@@ -111,7 +128,8 @@ export async function joinProject(
       .query()
       .catch((): LockManagerSnapshot => ({}));
     if (left || role !== 'writer') return;
-    host.onReaders(pending.filter((lock) => lock.name === name).length);
+    const count = pending.filter((lock) => lock.name === name).length;
+    tellHost(() => host.onReaders(count));
   }
 
   /** Gives up the current claim, whether it is held or still waiting. */
@@ -126,14 +144,16 @@ export async function joinProject(
   }
 
   /** Replaces the current claim. `onAnswer` gets `held: false` if refused. */
-  function request(
-    how: 'if-free' | 'queue' | 'steal',
-    onAnswer: (mine: Claim) => void,
-  ) {
+  function request(how: Claim['how'], onAnswer: (mine: Claim) => void) {
     drop();
     const { promise: released, resolve: release }: PromiseWithResolvers<void> =
       Promise.withResolvers();
-    const mine: Claim = { held: false, abort: new AbortController(), release };
+    const mine: Claim = {
+      how,
+      held: false,
+      abort: new AbortController(),
+      release,
+    };
     claim = mine;
     // The three cannot be combined.
     const lockOptions = {
@@ -153,8 +173,9 @@ export async function joinProject(
         // Not aborted by this tab, so another one stole the lock.
         if (error instanceof DOMException && error.name === 'AbortError')
           return lost(mine);
-        finishAsking('failed');
-        joined.reject(error);
+        if (!role) return joined.reject(error);
+        console.error('Could not wait for the project', error);
+        retryLater();
       });
   }
 
@@ -164,6 +185,12 @@ export async function joinProject(
       clearTimeout(askTimer);
       void startWriting(mine, 'inherited');
     });
+  }
+
+  function retryLater() {
+    drop();
+    claimTimer = setTimeout(waitInLine, timings.poll);
+    finishAsking('failed');
   }
 
   function steal() {
@@ -178,10 +205,7 @@ export async function joinProject(
       if (claim !== mine) return;
       // Without the latest data this tab must not write. Let another one try.
       console.error('Could not load the project to edit it', error);
-      drop();
-      claimTimer = setTimeout(waitInLine, timings.poll);
-      finishAsking('failed');
-      return;
+      return retryLater();
     }
     if (claim !== mine) return;
     report('writer', reason);
@@ -239,7 +263,13 @@ export async function joinProject(
       if (!isLate) void answerRequest(data.id);
       return;
     }
-    if (data.id !== asking?.id || claim?.held) return;
+    // The role is on its way: what other tabs say no longer matters.
+    if (!asking || claim?.held || claim?.how === 'steal') return;
+    if (data.type === 'writing') {
+      // The tab that was asked is gone. Asking again reaches the new writer.
+      return finishAsking('failed');
+    }
+    if (data.id !== asking.id) return;
     if (data.type === 'ack') {
       clearTimeout(askTimer);
       askTimer = setTimeout(() => finishAsking('no-answer'), timings.save);
