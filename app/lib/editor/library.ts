@@ -1,4 +1,5 @@
 /** What the library screen does with stored projects. */
+import { format, isSameDay, subDays } from 'date-fns';
 import { isNil } from 'ramda';
 
 import { DefaultProject } from '~/lib/editor/defaults';
@@ -14,6 +15,7 @@ import type {
   EditorProject,
   EditorProjectVersion,
   ProjectDetails,
+  VersionCounts,
 } from '~/lib/shared/tables/editor_projects';
 import type { Project } from '~/lib/types/v2';
 
@@ -319,4 +321,89 @@ export async function exportProject(
     fileName: exportFileName(project.name),
     content: toProjectFile(await readData(data), project),
   };
+}
+
+export type VersionEntry = {
+  id: number;
+  savedAt: Date;
+  counts?: VersionCounts;
+  isCurrent: boolean;
+};
+
+/** A project's saved versions, newest first, without their data. */
+export async function listVersions(
+  db: AppDb,
+  projectId: number,
+): Promise<VersionEntry[]> {
+  const { currentVersionId } = await findProject(db, projectId);
+  const ids = await db.editor_projects_versions
+    .where('projectId')
+    .equals(projectId)
+    .primaryKeys();
+  const entries: VersionEntry[] = [];
+  // One at a time: large uncompressed versions do not all fit in memory.
+  for (const id of ids) {
+    const version = await db.editor_projects_versions.get(id as number);
+    if (!version) continue;
+    entries.push({
+      id: version.id,
+      savedAt: version.updatedAt ?? version.createdAt,
+      counts: version.counts,
+      isCurrent: version.id === currentVersionId,
+    });
+  }
+  return entries.sort(
+    (a, b) => b.savedAt.getTime() - a.savedAt.getTime() || b.id - a.id,
+  );
+}
+
+/** Adds a new current version holding an older one's data. */
+export async function restoreVersion(
+  db: AppDb,
+  projectId: number,
+  versionId: number,
+): Promise<{
+  project: EditorProject;
+  version: EditorProjectVersion;
+  data: Project;
+}> {
+  await findProject(db, projectId);
+  const source = await db.editor_projects_versions.get(versionId);
+  if (source?.projectId !== projectId) {
+    throw new LibraryError('This version no longer exists.');
+  }
+  // Read before writing: a transaction closes while a stream is awaited.
+  const data = await readData(source.data);
+
+  return writing(db, async () => {
+    const { currentVersion } = await findProject(db, projectId);
+    const version = await addVersion(db, projectId, data);
+    await db.editor_projects.update(projectId, {
+      updatedAt: version.createdAt,
+      currentVersionId: version.id,
+      currentVersion: currentVersion + 1,
+    });
+    const project = await findProject(db, projectId);
+    return { project, version, data };
+  });
+}
+
+/** Splits an ordered list into local days, labelled for reading. */
+export function groupByDay(
+  versions: VersionEntry[],
+  now: Date,
+): { label: string; versions: VersionEntry[] }[] {
+  const label = (date: Date) => {
+    if (isSameDay(date, now)) return 'Today';
+    if (isSameDay(date, subDays(now, 1))) return 'Yesterday';
+    return format(date, 'yyyy-MM-dd');
+  };
+  const groups: { label: string; versions: VersionEntry[] }[] = [];
+  for (const version of versions) {
+    const name = label(version.savedAt);
+    const last = groups.at(-1);
+    if (last?.label === name) last.versions.push(version);
+    else groups.push({ label: name, versions: [version] });
+  }
+  return groups;
 }

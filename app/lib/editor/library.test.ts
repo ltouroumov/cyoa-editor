@@ -13,11 +13,14 @@ import {
   deleteProject,
   exportFileName,
   exportProject,
+  groupByDay,
   importProjectFile,
   listProjects,
+  listVersions,
   matchProjects,
   openProject,
   restoreProject,
+  restoreVersion,
   saveVersion,
   updateDetails,
 } from '~/lib/editor/library';
@@ -395,5 +398,117 @@ describe('editor library', () => {
         'The saved data of this project cannot be read.',
       );
     }
+  });
+});
+
+describe('version history', () => {
+  const at = (day: number, hour: number) =>
+    vi.setSystemTime(new Date(2026, 0, day, hour));
+
+  /** Version 'old' on day 1, then the default content, current, on day 2. */
+  const twoVersions = async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    at(1, 9);
+    const id = await createProject(db, 'A');
+    let { version } = await openProject(db, id);
+    version = await saveVersion(db, version, rename(DefaultProject, 'old'));
+    const oldId = version.id;
+    at(2, 9);
+    version = await saveVersion(db, version, DefaultProject);
+    at(3, 9);
+    return { id, oldId, currentId: version.id };
+  };
+  const row = (id: number) => db.editor_projects_versions.get(id);
+
+  it('lists versions newest first, without their data', async () => {
+    const { id, oldId, currentId } = await twoVersions();
+    const counts = { pages: 1, choices: 0 };
+    expect(await listVersions(db, id)).toEqual([
+      {
+        id: currentId,
+        savedAt: new Date(2026, 0, 2, 9),
+        counts,
+        isCurrent: true,
+      },
+      { id: oldId, savedAt: new Date(2026, 0, 1, 9), counts, isCurrent: false },
+    ]);
+  });
+
+  it('restores as a new current version', async () => {
+    const { id, oldId, currentId } = await twoVersions();
+    await updateDetails(db, id, { name: 'Renamed', tags: ['t'] });
+    const before = [await row(oldId), await row(currentId)];
+    const { currentVersion } = (await db.editor_projects.get(id))!;
+
+    const restored = await restoreVersion(db, id, oldId);
+
+    expect([await row(oldId), await row(currentId)]).toEqual(before);
+    expect([oldId, currentId]).not.toContain(restored.version.id);
+    expect(restored.data).toEqual(rename(DefaultProject, 'old'));
+    expect(restored.project).toMatchObject({
+      name: 'Renamed',
+      tags: ['t'],
+      currentVersionId: restored.version.id,
+      currentVersion: currentVersion + 1,
+      updatedAt: new Date(2026, 0, 3, 9),
+    });
+    expect((await openProject(db, id)).data).toEqual(restored.data);
+  });
+
+  it('restores compressed data in an older shape', async () => {
+    const { id, oldId } = await twoVersions();
+    const old: any = structuredClone(DefaultProject);
+    delete old.formatVersion;
+    await db.editor_projects_versions.update(oldId, {
+      data: await compressData(old),
+    });
+    const { data } = await restoreVersion(db, id, oldId);
+    expect(data.formatVersion).toBe(2);
+  });
+
+  it('changes nothing when a version cannot be restored', async () => {
+    const { id, oldId, currentId } = await twoVersions();
+    const other = await createProject(db, 'B');
+    const foreign = (await openProject(db, other)).version.id;
+    await db.editor_projects_versions.update(oldId, {
+      data: new Blob(['broken']),
+    });
+    const before = await db.editor_projects.get(id);
+    const count = await db.editor_projects_versions.count();
+
+    // Damaged, another project's, and pruned away.
+    for (const versionId of [oldId, foreign, 999]) {
+      await expect(restoreVersion(db, id, versionId)).rejects.toThrow(
+        LibraryError,
+      );
+    }
+    await deleteProject(db, id);
+    await expect(restoreVersion(db, id, currentId)).rejects.toThrow(
+      LibraryError,
+    );
+    await expect(listVersions(db, id)).rejects.toThrow(LibraryError);
+
+    expect(await db.editor_projects.get(id)).toMatchObject({
+      currentVersionId: before!.currentVersionId,
+      currentVersion: before!.currentVersion,
+    });
+    expect(await db.editor_projects_versions.count()).toBe(count);
+  });
+
+  it('groups versions by local day', () => {
+    const entry = (id: number, day: number, hour: number) => ({
+      id,
+      savedAt: new Date(2026, 0, day, hour),
+      isCurrent: false,
+    });
+    const groups = groupByDay(
+      [entry(4, 10, 0), entry(3, 9, 23), entry(2, 9, 1), entry(1, 7, 12)],
+      new Date(2026, 0, 10, 12),
+    );
+    expect(groups.map((g) => [g.label, g.versions.map((v) => v.id)])).toEqual([
+      ['Today', [4]],
+      ['Yesterday', [3, 2]],
+      ['2026-01-07', [1]],
+    ]);
   });
 });
