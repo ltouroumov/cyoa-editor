@@ -148,8 +148,8 @@
 import { format } from 'date-fns';
 import type { MenuItem } from 'primevue/menuitem';
 
-import { useEditorLibrary } from '~/composables/editor/useEditorLibrary';
 import { useProjectDetailsDialog } from '~/composables/editor/useProjectDetailsDialog';
+import { useProjectSession } from '~/composables/editor/useProjectSession';
 import { useVersionHistoryDialog } from '~/composables/editor/useVersionHistoryDialog';
 import { useDexie } from '~/composables/shared/useDexie';
 import { useLiveQuery } from '~/composables/shared/useLiveQuery';
@@ -164,7 +164,7 @@ import {
 import { downloadBlob } from '~/lib/shared/download';
 import type { EditorProject } from '~/lib/shared/tables/editor_projects';
 
-const { loadProject } = useEditorLibrary();
+const session = useProjectSession();
 const { openDetails } = useProjectDetailsDialog();
 const { openHistory } = useVersionHistoryDialog();
 const dexie = useDexie();
@@ -214,7 +214,7 @@ const attempt = async (summary: string, action: () => Promise<unknown>) => {
 };
 
 const doLoad = async (id: number) => {
-  await loadProject(id);
+  await session.open(id);
 };
 
 const doDownload = (id: number) =>

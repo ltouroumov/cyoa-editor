@@ -2,6 +2,7 @@ import { defineStore } from 'pinia';
 import { append, dropLast, isNotNil, last, take } from 'ramda';
 
 import type { AutoSaveInterval } from '~/lib/editor/autoSave';
+import type { Role } from '~/lib/editor/projectRole';
 import type {
   EditorProject,
   EditorProjectVersion,
@@ -16,6 +17,14 @@ export const useEditorStore = defineStore('editor', () => {
   const status = ref<EditorStatus>('empty');
   const project = ref<EditorProject | null>(null);
   const version = ref<EditorProjectVersion | null>(null);
+
+  /** What this tab may do with the open project; set by the session. */
+  const role = ref<Role>('writer');
+  /** Saving for the tab that takes over: no more edits. */
+  const handingOver = ref(false);
+  const readOnly = computed(() => role.value === 'reader' || handingOver.value);
+  /** Changes to close every open dialog. */
+  const dialogEpoch = ref(0);
 
   const mode = ref<'library' | 'editor'>('library');
   const root = ref<EditorStackRoot>('content');
@@ -85,6 +94,10 @@ export const useEditorStore = defineStore('editor', () => {
     status,
     project,
     version,
+    role,
+    handingOver,
+    readOnly,
+    dialogEpoch,
     mode,
     root,
     stack,

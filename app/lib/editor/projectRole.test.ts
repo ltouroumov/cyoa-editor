@@ -180,6 +180,19 @@ describe('project roles', () => {
     );
   });
 
+  it('resumes after stepping down when no other tab wrote', async () => {
+    const id = ++nextId;
+    const a = await tab(id);
+    a.session.stepDown();
+    await until(() =>
+      expect(a.state).toMatchObject({
+        role: 'writer',
+        reason: 'resumed',
+        prepared: 1,
+      }),
+    );
+  });
+
   it('tells the asking tab when the writer leaves mid-handover', async () => {
     const id = ++nextId;
     const a = await tab(id, () => new Promise(() => {}));
@@ -372,6 +385,36 @@ describe('project roles', () => {
       expect(b.state.reason).toBe('handed-over');
     },
   );
+
+  it('does not force out a writer that is new since nobody answered', async () => {
+    const id = ++nextId;
+    const a = await silentWriter(id, []);
+    const b = await tab(id);
+    const c = await tab(id);
+    expect(await c.session.takeOver()).toBe('no-answer');
+    a.close();
+    await until(() => expect(b.state.role).toBe('writer'));
+    await pause(10);
+    expect(await c.session.takeOver({ force: true })).toBe('failed');
+    expect(b.state).toMatchObject({ role: 'writer', reason: 'inherited' });
+    expect(c.state.role).toBe('reader');
+    expect(await c.session.takeOver()).toBe('done');
+  });
+
+  it('can force again once the new writer does not answer either', async () => {
+    const id = ++nextId;
+    const a = await silentWriter(id, []);
+    const c = await tab(id);
+    expect(await c.session.takeOver()).toBe('no-answer');
+    const other = new BroadcastChannel(`cyoa-editor:project:${id}`);
+    other.postMessage({ type: 'writing' });
+    await pause(10);
+    expect(await c.session.takeOver({ force: true })).toBe('failed');
+    expect(await c.session.takeOver()).toBe('no-answer');
+    expect(await c.session.takeOver({ force: true })).toBe('done');
+    other.close();
+    a.close();
+  });
 
   it('keeps taking over when another tab said it writes just before', async () => {
     const id = ++nextId;

@@ -76,6 +76,16 @@ describe('save scheduler', () => {
     expect(scheduler.isDirty()).toBe(false);
   });
 
+  it('stays clean when it is reset during a save', async () => {
+    const { scheduler, edit, finish } = setup();
+    edit();
+    await advance(5000);
+    edit();
+    scheduler.reset();
+    await finish();
+    expect(scheduler.isDirty()).toBe(false);
+  });
+
   it('runs one save at a time', async () => {
     const { scheduler, calls, edit, finish } = setup();
     edit();

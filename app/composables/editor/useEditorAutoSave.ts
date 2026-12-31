@@ -9,6 +9,7 @@ import {
   type AutoSaveInterval,
   createSaveScheduler,
 } from '~/lib/editor/autoSave';
+import { StaleSaveError } from '~/lib/editor/library';
 
 export const useEditorAutoSave = defineStore('editor/auto-save', () => {
   const $editor = useEditorStore();
@@ -71,10 +72,44 @@ export const useEditorAutoSave = defineStore('editor/auto-save', () => {
   const isSaving = ref(false);
   const hasFailed = ref(false);
 
+  let handleStale = async () => {};
+  /** Sets what brings the stored project back after a refused save. */
+  function onStale(handler: () => Promise<void>) {
+    handleStale = handler;
+  }
+
+  // Counted, as the scheduler sees a refused save as a finished one.
+  let refusals = 0;
+
+  async function save(request: { manual: boolean }) {
+    try {
+      await $library.saveProject(request);
+    } catch (error) {
+      if (!(error instanceof StaleSaveError)) throw error;
+      refusals++;
+      // A tab that was forced out during the save has been told already.
+      if ($editor.role === 'writer') {
+        $toast.add({
+          severity: 'warn',
+          summary:
+            'This project changed somewhere else. Unsaved changes here were discarded.',
+          life: 10000,
+        });
+      }
+      await handleStale();
+    }
+  }
+
+  /** Runs a save; `false` too when it was refused and the edits discarded. */
+  async function isSaved(run: () => Promise<boolean>): Promise<boolean> {
+    const before = refusals;
+    return (await run()) && refusals === before;
+  }
+
   const scheduler = createSaveScheduler({
     changeVersion: () => $project.changeVersion,
     beforeSave: () => pendingEdits.flush(),
-    save: (request) => $library.saveProject(request),
+    save,
     onError: (error) => {
       console.error(error);
       $toast.add({
@@ -108,7 +143,8 @@ export const useEditorAutoSave = defineStore('editor/auto-save', () => {
   );
 
   async function saveNow(): Promise<boolean> {
-    const saved = await scheduler.save();
+    if ($editor.readOnly) return false;
+    const saved = await isSaved(scheduler.save);
     if (saved) {
       $toast.add({
         severity: 'success',
@@ -143,11 +179,18 @@ export const useEditorAutoSave = defineStore('editor/auto-save', () => {
     versionId: number,
   ): Promise<boolean> {
     const restore = () => $library.restoreVersion(projectId, versionId);
+    let isRestored = false;
     if ($editor.project?.id !== projectId) {
       await restore();
       return true;
     }
-    return scheduler.replace(restore);
+    const isReplaced = await scheduler.replace(async () => {
+      // The save before it can have cost this tab its role.
+      if ($editor.readOnly) return;
+      await restore();
+      isRestored = true;
+    });
+    return isReplaced && isRestored;
   }
 
   function hasUnsavedChanges(): boolean {
@@ -161,6 +204,9 @@ export const useEditorAutoSave = defineStore('editor/auto-save', () => {
     hasFailed,
     menuOptions,
     saveNow,
+    flush: () => isSaved(scheduler.flush),
+    discard: scheduler.reset,
+    onStale,
     closeProject,
     restoreVersion,
     hasUnsavedChanges,

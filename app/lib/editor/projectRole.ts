@@ -6,6 +6,10 @@
 import { nanoid } from 'nanoid';
 
 export type Role = 'writer' | 'reader';
+/**
+ * `inherited`: the writer went away. `resumed`: the role came back after
+ * `handed-over` or `stepped-down`, and no other tab wrote in between.
+ */
 export type RoleReason =
   | 'opened'
   | 'inherited'
@@ -45,6 +49,10 @@ export type RoleHost = {
 export type TakeOverResult = 'done' | 'failed' | 'no-answer';
 
 export type ProjectSession = {
+  /**
+   * `force` takes the role from a writer that gave no answer. It fails if
+   * another tab has become the writer since then: that one can be asked.
+   */
   takeOver(options?: { force: boolean }): Promise<TakeOverResult>;
   /** Gives the lock up and waits in line again. */
   stepDown(): void;
@@ -99,6 +107,10 @@ export async function joinProject(
   let askTimer: ReturnType<typeof setTimeout> | undefined;
   // The takeover this tab, the writer, is saving for.
   let handingOverTo: string | undefined;
+  // Whether another tab became the writer since a request went unanswered.
+  let hasNewWriter = false;
+  // Whether this tab stepped down and no other one has written since.
+  let hasSteppedDown = false;
 
   const post = (message: Message) => channel.postMessage(message);
 
@@ -115,6 +127,7 @@ export async function joinProject(
     role = newRole;
     clearInterval(pollTimer);
     if (role === 'writer') {
+      hasSteppedDown = false;
       pollTimer = setInterval(countReaders, timings.poll);
       void countReaders();
       post({ type: 'writing' });
@@ -183,7 +196,7 @@ export async function joinProject(
     request('queue', (mine) => {
       // The role comes by itself: the writer's answer no longer matters.
       clearTimeout(askTimer);
-      void startWriting(mine, 'inherited');
+      void startWriting(mine, hasSteppedDown ? 'resumed' : 'inherited');
     });
   }
 
@@ -224,6 +237,7 @@ export async function joinProject(
 
   function finishAsking(result: TakeOverResult) {
     clearTimeout(askTimer);
+    if (result === 'no-answer') hasNewWriter = false;
     asking?.resolve(result);
     asking = undefined;
   }
@@ -263,6 +277,10 @@ export async function joinProject(
       if (!isLate) void answerRequest(data.id);
       return;
     }
+    if (data.type === 'writing') {
+      hasNewWriter = true;
+      hasSteppedDown = false;
+    }
     // The role is on its way: what other tabs say no longer matters.
     if (!asking || claim?.held || claim?.how === 'steal') return;
     if (data.type === 'writing') {
@@ -286,6 +304,7 @@ export async function joinProject(
     // Holding it as a reader: about to write, or just handed over.
     if (left || claim?.held) return Promise.resolve('failed');
     if (asking) return asking.promise;
+    if (force && hasNewWriter) return Promise.resolve('failed');
 
     asking = { id: nanoid(), ...Promise.withResolvers<TakeOverResult>() };
     const { id, promise } = asking;
@@ -301,6 +320,7 @@ export async function joinProject(
   function stepDown() {
     if (left || role !== 'writer') return;
     const mine = claim;
+    hasSteppedDown = true;
     report('reader', 'stepped-down');
     if (claim === mine) waitInLine();
   }

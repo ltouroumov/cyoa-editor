@@ -55,7 +55,8 @@ export function createSaveScheduler(options: {
     lastAttempt = Date.now();
     try {
       await options.save({ manual });
-      savedVersion = version;
+      // A reset during the save already counts later changes as saved.
+      savedVersion = Math.max(savedVersion, version);
       hasFailed = false;
       return true;
     } catch (error) {

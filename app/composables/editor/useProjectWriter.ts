@@ -11,6 +11,7 @@ export function useProjectWriter() {
   const projectStore = useProjectStore();
 
   function addObject(type: ObjectType, parentId: string) {
+    if (editorStore.readOnly) return;
     const objectId = createId(type);
     projectStore.objects.set(objectId, createObject(type, objectId));
     addChild(parentId, objectId);
@@ -18,17 +19,20 @@ export function useProjectWriter() {
   }
 
   function addChild(parentId: string, childId: string) {
+    if (editorStore.readOnly) return;
     insertChild(projectStore.children, parentId, childId);
     projectStore.markDirty();
   }
 
   function removeObject(objectId: string) {
+    if (editorStore.readOnly) return;
     projectStore.objects.delete(objectId);
     removeChild(objectId);
     projectStore.markDirty();
   }
 
   function removeChild(childId: string) {
+    if (editorStore.readOnly) return;
     const parentId = projectStore.getParent(childId);
     if (parentId) {
       const childObjects = projectStore.children.get(parentId);
