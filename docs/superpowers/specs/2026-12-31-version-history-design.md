@@ -66,6 +66,8 @@ restoring the version that was current before it.
   save fails, nothing is restored. The editor then reloads the restored data and
   returns to the content root, as the open screen may not exist in it. No later
   save may write the old editor state over the restored version.
+- While restoring, the window cannot be closed and the editor behind it takes
+  no input.
 - A version that cannot be read shows an error and changes nothing.
 - The modal closes on success, with a confirmation message.
 
