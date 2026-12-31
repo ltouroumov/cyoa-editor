@@ -75,6 +75,7 @@ const addProject = (
 
 const newProject = (details: ProjectDetails): NewProject => ({
   ...details,
+  uuid: crypto.randomUUID(),
   currentVersion: 1,
   createdAt: new Date(),
   updatedAt: new Date(),

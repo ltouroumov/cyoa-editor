@@ -11,6 +11,9 @@ export type ProjectDetails = {
 
 export interface EditorProject extends ProjectDetails {
   id: number;
+  /** Which project this is, also in exported files and on other computers. */
+  uuid: string;
+  /** The revision of the current entry. */
   currentVersion: number;
   currentVersionId?: number;
 
@@ -32,6 +35,14 @@ export interface EditorProjectVersion {
   data: Project | Blob;
   createdAt: Date;
   updatedAt?: Date;
+  /** Counts writes, to detect a stale save. Not the revision. */
   version?: number;
+  /** The project details at this revision; old entries have none. */
+  details?: ProjectDetails;
+  revision?: number;
+  /** When the content was saved; older than the write for an imported file. */
+  savedAt?: Date;
+  /** A file holds this revision, so it is never updated in place. */
+  sealed?: boolean;
   counts?: VersionCounts;
 }

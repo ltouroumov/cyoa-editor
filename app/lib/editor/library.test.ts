@@ -50,6 +50,7 @@ describe('editor library', () => {
   it('opens for reading without writing anything', async () => {
     const id = (await db.editor_projects.add({
       name: 'Bare',
+      uuid: crypto.randomUUID(),
       tags: [],
       currentVersion: 1,
       createdAt: new Date(),

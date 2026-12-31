@@ -1,5 +1,6 @@
 import Dexie, { type EntityTable, type Transaction } from 'dexie';
 
+import { cleanDetails } from '~/lib/shared/projectDetails';
 import type {
   EditorProject,
   EditorProjectVersion,
@@ -39,6 +40,29 @@ export class AppDb extends Dexie {
         await renameTable(tx, 'projects', 'editor_projects');
         await renameTable(tx, 'projects_versions', 'editor_projects_versions');
       });
+
+    this.version(4)
+      .stores({ editor_projects: '++id, name, &uuid' })
+      .upgrade(addUuids);
+  }
+}
+
+/** Each project gets a uuid, and its current entry what the library knows. */
+async function addUuids(tx: Transaction): Promise<void> {
+  const projects = tx.table<EditorProject, number>('editor_projects');
+  const versions = tx.table<EditorProjectVersion, number>(
+    'editor_projects_versions',
+  );
+  for (const project of await projects.toArray()) {
+    await projects.update(project.id, { uuid: crypto.randomUUID() });
+    if (project.currentVersionId === undefined) continue;
+    const current = await versions.get(project.currentVersionId);
+    if (!current) continue;
+    await versions.update(current.id, {
+      details: cleanDetails(project),
+      revision: project.currentVersion,
+      savedAt: current.updatedAt ?? current.createdAt,
+    });
   }
 }
 

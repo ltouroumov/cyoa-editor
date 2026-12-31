@@ -69,6 +69,7 @@ function readV2File(inputData: any): ImportResult {
 function newProject(name: string): Omit<EditorProject, 'id'> {
   return {
     name,
+    uuid: crypto.randomUUID(),
     tags: [],
     createdAt: new Date(),
     updatedAt: new Date(),
