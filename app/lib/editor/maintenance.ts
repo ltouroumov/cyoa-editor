@@ -1,5 +1,5 @@
 /** Prunes and compresses one project's versions. Run in a worker. */
-import { versionsToDelete, type VersionTime } from '~/lib/editor/retention';
+import { type VersionTime, versionsToDelete } from '~/lib/editor/retention';
 import { compressData } from '~/lib/editor/versionData';
 import type { AppDb } from '~/lib/shared/db';
 import type { Project } from '~/lib/types/v2';

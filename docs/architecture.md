@@ -106,6 +106,11 @@ Uses Dexie.js for IndexedDB storage:
 | `editor_projects`          | Editor projects                          |
 | `editor_projects_versions` | Editor project version history           |
 
+Editor versions other than the current one are gzipped and pruned by a Web
+Worker after a save that creates a new version. Counting back from the latest
+version, it keeps every version of the last hour, then the last save of each of
+the next 20 hours, then of each of the next 30 days.
+
 ## Styling System
 
 - **TailwindCSS v4**: Custom configuration in `tailwind.config.mjs`

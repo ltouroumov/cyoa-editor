@@ -1,6 +1,7 @@
 import { useEditorRouting } from '~/composables/editor/useEditorRouting';
 import { useEditorStore } from '~/composables/editor/useEditorStore';
 import { useProjectStore } from '~/composables/editor/useProjectStore';
+import { requestVersionMaintenance } from '~/composables/editor/useVersionMaintenance';
 import { useDexie } from '~/composables/shared/useDexie';
 import {
   createProject,
@@ -78,12 +79,15 @@ export function useEditorLibrary() {
   async function saveProject({ manual }: { manual: boolean }) {
     if (!editorStore.project) return;
     await editorStore.withLoadingState(async () => {
-      editorStore.version = await saveVersion(
+      const previous = editorStore.version!;
+      const saved = await saveVersion(
         dexie,
-        editorStore.version!,
+        previous,
         projectStore.exportData(),
         { forceNew: manual },
       );
+      editorStore.version = saved;
+      if (saved.id !== previous.id) requestVersionMaintenance(saved.projectId);
     });
   }
 
