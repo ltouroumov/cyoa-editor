@@ -144,9 +144,24 @@ async function readData(stored: unknown): Promise<Project> {
   return data;
 }
 
+/** A version that is not stored, so a save from it is refused. */
+const unstoredVersion = (
+  projectId: number,
+  data: Project,
+): EditorProjectVersion => ({
+  id: 0,
+  projectId,
+  data: copyData(data),
+  createdAt: new Date(),
+  version: 1,
+  counts: countContent(data),
+});
+
+/** With `write: false` nothing is stored, for a tab that only reads. */
 export async function openProject(
   db: AppDb,
   projectId: number,
+  { write } = { write: true },
 ): Promise<{
   project: EditorProject;
   version: EditorProjectVersion;
@@ -155,13 +170,15 @@ export async function openProject(
   const project = await findProject(db, projectId);
 
   let version: EditorProjectVersion;
-  if (isNil(project.currentVersionId)) {
+  if (!isNil(project.currentVersionId)) {
+    version = await findVersion(db, project.currentVersionId);
+  } else if (write) {
     version = await addVersion(db, projectId, DefaultProject);
     await db.editor_projects.update(projectId, {
       currentVersionId: version.id,
     });
   } else {
-    version = await findVersion(db, project.currentVersionId);
+    version = unstoredVersion(projectId, DefaultProject);
   }
 
   return { project, version, data: await readData(version.data) };

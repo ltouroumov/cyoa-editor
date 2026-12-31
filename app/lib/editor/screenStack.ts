@@ -1,6 +1,6 @@
 import { has, isNil } from 'ramda';
 
-import type { ProjectMedia, ProjectStyles } from '~/lib/types/v2';
+import type { Project, ProjectMedia, ProjectStyles } from '~/lib/types/v2';
 import type { AnyObject } from '~/lib/types/v2/objects';
 import { ObjectType } from '~/lib/types/v2/objects/base';
 import type { ProjectScore } from '~/lib/types/v2/score';
@@ -79,4 +79,30 @@ export function buildStackFromObjectId(
   }
 
   return stack;
+}
+
+/** Whether every screen of a stack still has what it shows. */
+export function stackExists(stack: any[], data: Project): boolean {
+  const { objects, scores } = data.content;
+  return stack.every((screen) => {
+    switch (screen.type) {
+      case 'edit-page':
+        return has(screen.pageId, objects);
+      case 'edit-row':
+        return has(screen.rowId, objects);
+      case 'edit-choice':
+        return has(screen.choiceId, objects);
+      case 'edit-addon':
+        // The addon card names it `choiceId`, a rebuilt stack `addonId`.
+        return has(screen.addonId ?? screen.choiceId, objects);
+      case 'edit-score':
+        return has(screen.scoreId, scores);
+      case 'edit-style':
+        return has(screen.styleId, data.styles.rules);
+      case 'edit-image':
+        return has(screen.imageId, data.media.images);
+      default:
+        return true;
+    }
+  });
 }

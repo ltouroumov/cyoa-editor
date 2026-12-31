@@ -47,6 +47,20 @@ const rename = (data: Project, name: string): Project => {
 };
 
 describe('editor library', () => {
+  it('opens for reading without writing anything', async () => {
+    const id = (await db.editor_projects.add({
+      name: 'Bare',
+      tags: [],
+      currentVersion: 1,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    }))!;
+    const { data, version } = await openProject(db, id, { write: false });
+    expect(data).toEqual(DefaultProject);
+    expect(version.id).toBe(0);
+    expect(await db.editor_projects_versions.count()).toBe(0);
+  });
+
   it('creates a project that opens with the default content', async () => {
     const id = await createProject(db, '  Worm  ');
     const { project, data } = await openProject(db, id);
