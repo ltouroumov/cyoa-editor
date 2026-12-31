@@ -29,21 +29,22 @@ permanent removal of deleted projects, settings for the numbers below.
 
 ## What is kept
 
-A version is kept when any of these rules keeps it:
+The rules apply one after the other, from the latest version backwards. Each one
+only looks at the versions older than those the rule before it covered.
 
-| Rule | Keeps | For |
-|---|---|---|
-| Recent | Every version from the hour before the latest one | Rolling back during a session |
-| Hourly | The last version of each hour, for 20 hours | Returning to an earlier session |
-| Daily | The last version of each day, for 30 days | Recovering from a serious mistake |
+| Order | Rule | Keeps | For |
+|---|---|---|---|
+| 1 | Recent | Every version from the hour before the latest one | Rolling back during a session |
+| 2 | Hourly | The next 20 hourly versions: the last save of each hour | Returning to an earlier session |
+| 3 | Daily | The next 30 daily versions: the last save of each day | Recovering from a serious mistake |
 
 Everything else is deleted.
 
-- Time is counted from the latest version, never from today. Leaving a project
-  alone removes nothing.
-- "20 hours" and "30 days" mean hours and days that have a save, not clock time
-  (my call, following from the point above).
-- The rules overlap: one version can satisfy several.
+- There is no age limit. The rules count versions, so only hours and days with a
+  save use up a place, and a rarely edited project keeps a long history.
+- Time is counted from the latest version, never from today.
+- When a rule stops part way through an hour or a day, the next rule still keeps
+  the newest of the versions left in it (my call).
 - Hours and days are those of the local time zone.
 - A version's time is when it was last written (`updatedAt`, else `createdAt`).
 - Manual saves are treated like any other version.
@@ -61,11 +62,15 @@ Everything else is deleted.
 
 ## When it runs
 
-After a save that creates a new version, for that project only. It prunes, then
-compresses what is left, including versions saved before this change.
+After a save that creates a new version, for that project only, in a Web Worker
+so the editor is not blocked. It prunes, then compresses what is left, including
+versions saved before this change.
 
-- The save does not wait for it, and a failure in it does not fail the save.
-  It is retried after the next new version.
+- The worker opens its own database connection. The save only sends it the
+  project ID and does not wait.
+- A failure in the worker does not fail the save. It is retried after the next
+  new version.
+- One project is processed at a time.
 - A version is only replaced by its compressed form if it has not been written
   since it was read, so another open tab cannot lose work.
 - Compression happens outside database transactions.
@@ -75,13 +80,17 @@ compresses what is left, including versions saved before this change.
 - `app/lib/editor/retention.ts`: decides which versions to delete, from their
   times alone.
 - `app/lib/editor/versionData.ts`: compresses and reads version data.
-- `app/lib/editor/library.ts`: applies both.
+- `app/lib/editor/maintenance.ts`: prunes and compresses one project's
+  versions; takes the database.
+- A worker file that only wraps `maintenance.ts`, started from
+  `useEditorLibrary`.
 
 ## Testing
 
-Unit tests for each rule, the boundaries, a long gap in editing, compressed and
-uncompressed reads, and open, clone and export afterwards. A browser run with
-the large project in `docs/tmp/`.
+Unit tests for each rule, the handover between rules, a long gap in editing,
+pruning repeatedly as versions are added, compressed and uncompressed reads, and
+open, clone and export afterwards. A browser run with the large project in
+`docs/tmp/`, checking that the worker runs in a production build.
 
 ## Docs
 
