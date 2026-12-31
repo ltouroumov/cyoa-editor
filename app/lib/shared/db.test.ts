@@ -62,3 +62,27 @@ describe('database upgrade to uuids', () => {
     expect(older).not.toHaveProperty('details');
   });
 });
+
+describe('database upgrade of an incomplete project', () => {
+  it('does not fail on a project without tags', async () => {
+    const old = await openVersion3();
+    const at = new Date();
+    await old.table('editor_projects').add({
+      id: 1,
+      name: 'Old',
+      currentVersion: 1,
+      currentVersionId: 1,
+      createdAt: at,
+      updatedAt: at,
+    });
+    await old
+      .table('editor_projects_versions')
+      .add({ id: 1, projectId: 1, data: {}, createdAt: at });
+    old.close();
+
+    db = new AppDb();
+    const current = await db.editor_projects_versions.get(1);
+
+    expect(current!.details).toEqual({ name: 'Old', tags: [] });
+  });
+});

@@ -174,7 +174,7 @@ export function useEditorLibrary() {
     if (editorStore.project?.id === projectId && editorStore.readOnly) {
       throw new LibraryError('This project is being edited in another tab.');
     }
-    const project = await updateDetails(dexie, projectId, details);
+    const { project } = await updateDetails(dexie, projectId, details);
     if (editorStore.project?.id === projectId) editorStore.project = project;
   }
 
