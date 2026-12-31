@@ -25,7 +25,8 @@ export interface EditorProjectVersion {
   id: number;
   projectId: number;
 
-  data: Project;
+  /** Gzipped JSON, except for the current version. */
+  data: Project | Blob;
   createdAt: Date;
   updatedAt?: Date;
   version?: number;

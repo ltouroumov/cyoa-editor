@@ -21,6 +21,7 @@ import {
   saveVersion,
   updateDetails,
 } from '~/lib/editor/library';
+import { compressData } from '~/lib/editor/versionData';
 import { ImportError } from '~/lib/import/ImportError';
 import { AppDb } from '~/lib/shared/db';
 import type { EditorProject } from '~/lib/shared/tables/editor_projects';
@@ -341,5 +342,38 @@ describe('editor library', () => {
     ['../??', 'project.json'],
   ])('names the export of %s', (name, fileName) => {
     expect(exportFileName(name)).toBe(fileName);
+  });
+
+  const compressCurrent = async (id: number) => {
+    const { version, data } = await openProject(db, id);
+    await db.editor_projects_versions.update(version.id, {
+      data: await compressData(rename(data, 'packed')),
+    });
+    return version;
+  };
+
+  it('opens, clones and exports a compressed current version', async () => {
+    const id = await createProject(db, 'A');
+    await compressCurrent(id);
+    const name = (data: Project) => data.content.objects['@default']!.name;
+
+    expect(name((await openProject(db, id)).data)).toBe('packed');
+    const copy = await openProject(db, await cloneProject(db, id));
+    expect(name(copy.data)).toBe('packed');
+    const file = JSON.parse((await exportProject(db, id)).content);
+    expect(file.content.objects['@default'].name).toBe('packed');
+  });
+
+  it('says when a compressed version is damaged', async () => {
+    const id = await createProject(db, 'A');
+    const version = await compressCurrent(id);
+    await db.editor_projects_versions.update(version.id, {
+      data: new Blob(['not gzip']),
+    });
+    for (const read of [openProject, cloneProject, exportProject]) {
+      await expect(read(db, id)).rejects.toThrow(
+        'The saved data of this project cannot be read.',
+      );
+    }
   });
 });

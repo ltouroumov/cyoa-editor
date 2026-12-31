@@ -2,6 +2,7 @@
 import { isNil } from 'ramda';
 
 import { DefaultProject } from '~/lib/editor/defaults';
+import { readVersionData } from '~/lib/editor/versionData';
 import { ImportError } from '~/lib/import/ImportError';
 import { importProject, toProjectFile } from '~/lib/import/project';
 import { upgradeProject } from '~/lib/import/upgrade';
@@ -118,11 +119,11 @@ export async function importProjectFile(
 }
 
 /** Stored data as a current project, or why it cannot be one. */
-function readData(stored: unknown): Project {
+async function readData(stored: unknown): Promise<Project> {
   const unreadable = 'The saved data of this project cannot be read.';
   let data: Project;
   try {
-    data = upgradeProject(stored);
+    data = upgradeProject(await readVersionData(stored));
   } catch (error) {
     if (error instanceof ImportError) throw error;
     throw new LibraryError(unreadable);
@@ -153,7 +154,7 @@ export async function openProject(
     version = await findVersion(db, project.currentVersionId);
   }
 
-  return { project, version, data: readData(version.data) };
+  return { project, version, data: await readData(version.data) };
 }
 
 async function updateVersion(
@@ -230,19 +231,21 @@ export function updateDetails(
   });
 }
 
-export function cloneProject(db: AppDb, projectId: number): Promise<number> {
-  return writing(db, async () => {
-    const source = await findProject(db, projectId);
-    const data = isNil(source.currentVersionId)
-      ? DefaultProject
-      : (await findVersion(db, source.currentVersionId)).data;
+export async function cloneProject(
+  db: AppDb,
+  projectId: number,
+): Promise<number> {
+  const source = await findProject(db, projectId);
+  // Read before writing: a transaction closes while a stream is awaited.
+  const data = isNil(source.currentVersionId)
+    ? DefaultProject
+    : await readData((await findVersion(db, source.currentVersionId)).data);
 
-    return addProject(
-      db,
-      newProject({ ...cleanDetails(source), name: `${source.name} (copy)` }),
-      data,
-    );
-  });
+  return addProject(
+    db,
+    newProject({ ...cleanDetails(source), name: `${source.name} (copy)` }),
+    data,
+  );
 }
 
 export async function deleteProject(
@@ -311,6 +314,6 @@ export async function exportProject(
     : (await findVersion(db, project.currentVersionId)).data;
   return {
     fileName: exportFileName(project.name),
-    content: toProjectFile(readData(data), project),
+    content: toProjectFile(await readData(data), project),
   };
 }
