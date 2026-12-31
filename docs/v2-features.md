@@ -71,7 +71,7 @@ later.
 | Save on close, and warn before losing changes | `[Done]` | |
 | Save status indicator | `[Done]` | |
 | Handle the same project open in two tabs | `[Missing]` | The last save wins and can silently overwrite the other tab's work |
-| Version history | `[Partial]` | Versions are stored, compressed and pruned; there is no screen to browse or restore them |
+| Version history | `[Done]` | Browse and restore from the library or the editor menu |
 | Prune old data | `[Done]` | Old versions are pruned and compressed. A deleted project keeps every version for 10 days, then the 10 latest, from 21 days the latest, and is removed after 30 |
 
 ## Project settings
