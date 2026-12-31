@@ -67,6 +67,13 @@
           Version History
         </MenuItem>
         <MenuItem
+          icon="iconify solar--file-send-line-duotone"
+          :disabled="editorStore.readOnly"
+          @click="showImport()"
+        >
+          Import File
+        </MenuItem>
+        <MenuItem
           :icon="
             editorStore.autoSaveInterval === 'off'
               ? 'iconify solar--stopwatch-pause-line-duotone'
@@ -119,6 +126,7 @@ import MenuBarItem from '~/components/editor/menu/MenuBarItem.vue';
 import MenuItem from '~/components/editor/menu/MenuItem.vue';
 import { useEditorAutoSave } from '~/composables/editor/useEditorAutoSave';
 import { useEditorStore } from '~/composables/editor/useEditorStore';
+import { useImportDialog } from '~/composables/editor/useImportDialog';
 import { useProjectDetailsDialog } from '~/composables/editor/useProjectDetailsDialog';
 import { useProjectSession } from '~/composables/editor/useProjectSession';
 import { useVersionHistoryDialog } from '~/composables/editor/useVersionHistoryDialog';
@@ -145,6 +153,12 @@ const { openHistory } = useVersionHistoryDialog();
 const showHistory = () => {
   toggleMenu(false);
   openHistory(editorStore.project!);
+};
+
+const { openImport } = useImportDialog();
+const showImport = () => {
+  toggleMenu(false);
+  openImport(editorStore.project!);
 };
 
 const TABS: MenuBarItemData[] = [

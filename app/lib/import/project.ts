@@ -12,14 +12,17 @@ import { upgradeProject } from '~/lib/import/upgrade';
 import { convertLegacyProject } from '~/lib/import/v1';
 import type { ImportWarning } from '~/lib/import/warnings';
 import { cleanDetails } from '~/lib/shared/projectDetails';
-import type {
-  EditorProject,
-  ProjectDetails,
-} from '~/lib/shared/tables/editor_projects';
+import type { ProjectDetails } from '~/lib/shared/tables/editor_projects';
 import type { Project } from '~/lib/types/v2';
 
-type ImportResult = {
-  project: Omit<EditorProject, 'id'>;
+/** Which revision of which project a file holds. */
+export type FileStamp = { uuid?: string; revision?: number; savedAt?: Date };
+
+export type ImportResult = {
+  details: ProjectDetails;
+  /** `false`: the file says nothing about itself; `details` is a fallback. */
+  hasHeader: boolean;
+  stamp: FileStamp;
   data: Project;
   /** What a V1 project could not carry over as it was. */
   warnings: ImportWarning[];
@@ -32,13 +35,28 @@ export async function importProject(inputData: any): Promise<ImportResult> {
   if (!v1.success) throw new ImportError('Invalid Schema');
 
   const name = v1.data.rows[0]?.title || 'Imported Project';
-  return { project: newProject(name), ...convertLegacyProject(v1.data) };
+  return {
+    details: cleanDetails({ name, tags: [] }),
+    hasHeader: false,
+    stamp: {},
+    ...convertLegacyProject(v1.data),
+  };
 }
 
 /** A project as a file that `importProject` reads back. */
-export function toProjectFile(data: Project, details: ProjectDetails): string {
+export function toProjectFile(
+  data: Project,
+  details: ProjectDetails,
+  { uuid, revision, savedAt }: FileStamp = {},
+): string {
   const { tags, ...header } = cleanDetails(details);
-  const $project = tags.length ? { ...header, tags } : header;
+  const $project = {
+    ...header,
+    ...(tags.length ? { tags } : {}),
+    id: uuid,
+    revision,
+    savedAt: savedAt?.toISOString(),
+  };
   return JSON.stringify({ $schema: V2SchemaId, $project, ...data });
 }
 
@@ -47,10 +65,11 @@ const isV2 = (input: any): boolean =>
   input?.$schema === V2SchemaId || (!!input?.content?.objects && !input.rows);
 
 function readV2File(inputData: any): ImportResult {
+  const hasHeader = inputData.$schema !== undefined;
   let header: z.infer<typeof V2FileSchema>['$project'] = {
     name: 'Imported Project',
   };
-  if (inputData.$schema !== undefined) {
+  if (hasHeader) {
     const file = V2FileSchema.safeParse(inputData);
     if (!file.success) throw new ImportError('Invalid Schema');
     // The parsed header: unknown keys are dropped.
@@ -62,16 +81,16 @@ function readV2File(inputData: any): ImportResult {
     throw new ImportError('Invalid Schema');
   }
 
-  const project = { ...newProject(header.name), ...header };
-  return { project, data, warnings: [] };
-}
-
-function newProject(name: string): Omit<EditorProject, 'id'> {
+  const { id, revision, savedAt } = header;
   return {
-    name,
-    tags: [],
-    createdAt: new Date(),
-    updatedAt: new Date(),
-    currentVersion: 1,
+    details: cleanDetails({ ...header, tags: header.tags ?? [] }),
+    hasHeader,
+    stamp: {
+      uuid: id,
+      revision,
+      savedAt: savedAt ? new Date(savedAt) : undefined,
+    },
+    data,
+    warnings: [],
   };
 }

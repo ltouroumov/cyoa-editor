@@ -1,13 +1,12 @@
 /** What the library screen does with stored projects. */
 import { format, isSameDay, subDays } from 'date-fns';
-import { isNil } from 'ramda';
+import { equals, isNil } from 'ramda';
 
 import { DefaultProject } from '~/lib/editor/defaults';
 import { countContent, readVersionData } from '~/lib/editor/versionData';
 import { ImportError } from '~/lib/import/ImportError';
-import { importProject, toProjectFile } from '~/lib/import/project';
+import { toProjectFile } from '~/lib/import/project';
 import { upgradeProject } from '~/lib/import/upgrade';
-import type { ImportWarning } from '~/lib/import/warnings';
 import { copyData } from '~/lib/shared/copy';
 import type { AppDb } from '~/lib/shared/db';
 import { cleanDetails } from '~/lib/shared/projectDetails';
@@ -17,6 +16,7 @@ import type {
   ProjectDetails,
   VersionCounts,
 } from '~/lib/shared/tables/editor_projects';
+import { createUuid } from '~/lib/shared/uuid';
 import type { Project } from '~/lib/types/v2';
 
 /** A library action that cannot be done, with a message for the user. */
@@ -32,9 +32,15 @@ export class StaleSaveError extends LibraryError {
 /** A save updates the current version while it is younger than this. */
 export const VERSION_WINDOW_SECS = 300;
 
-type NewProject = Omit<EditorProject, 'id'>;
+export type NewProject = Omit<EditorProject, 'id'>;
 
-const writing = <T>(db: AppDb, work: () => Promise<T>): Promise<T> =>
+/** A history entry about to be added. */
+type NewVersion = Omit<
+  EditorProjectVersion,
+  'id' | 'createdAt' | 'updatedAt' | 'version'
+>;
+
+export const writing = <T>(db: AppDb, work: () => Promise<T>): Promise<T> =>
   db.transaction(
     'rw',
     db.editor_projects,
@@ -42,45 +48,62 @@ const writing = <T>(db: AppDb, work: () => Promise<T>): Promise<T> =>
     work,
   ) as Promise<T>;
 
-const addVersion = async (
+/** `data` must be plain: IndexedDB cannot store reactive proxies. */
+export async function addVersion(
   db: AppDb,
-  projectId: number,
-  data: Project,
-): Promise<EditorProjectVersion> => {
-  const version = {
-    projectId,
-    data: copyData(data),
-    createdAt: new Date(),
-    version: 1,
-    counts: countContent(data),
-  };
+  entry: NewVersion,
+): Promise<EditorProjectVersion> {
+  const version = { ...entry, createdAt: new Date(), version: 1 };
   const id = (await db.editor_projects_versions.add(version))!;
   return { ...version, id };
-};
+}
 
-/** A project and its first version, or neither. */
-const addProject = (
+/** An entry for data that is saved now. */
+const savedNow = (
+  data: Project,
+  details: ProjectDetails,
+  revision: number,
+): Omit<NewVersion, 'projectId'> => ({
+  data,
+  counts: countContent(data),
+  details: cleanDetails(details),
+  revision,
+  savedAt: new Date(),
+});
+
+/** Every key, as Dexie removes a property that is set to `undefined`. */
+export const detailKeys = ({
+  name,
+  tags,
+  author,
+  version,
+  description,
+}: ProjectDetails) => ({ name, tags, author, version, description });
+
+/** A project and its first entry, or neither. */
+export const addProject = (
   db: AppDb,
   project: NewProject,
-  data: Project,
+  entry: Omit<NewVersion, 'projectId'>,
 ): Promise<number> =>
   writing(db, async () => {
     const projectId = (await db.editor_projects.add(project))!;
-    const version = await addVersion(db, projectId, data);
+    const version = await addVersion(db, { ...entry, projectId });
     await db.editor_projects.update(projectId, {
       currentVersionId: version.id,
     });
     return projectId;
   });
 
-const newProject = (details: ProjectDetails): NewProject => ({
+export const newProject = (details: ProjectDetails): NewProject => ({
   ...details,
+  uuid: createUuid(),
   currentVersion: 1,
   createdAt: new Date(),
   updatedAt: new Date(),
 });
 
-async function findProject(db: AppDb, projectId: number) {
+export async function findProject(db: AppDb, projectId: number) {
   const project = await db.editor_projects.get(projectId);
   if (!project || project.deleted) {
     throw new LibraryError('This project no longer exists.');
@@ -100,32 +123,12 @@ export async function createProject(db: AppDb, name: string): Promise<number> {
   const trimmed = name.trim();
   if (!trimmed) throw new LibraryError('A project needs a name.');
 
+  const details = { name: trimmed, tags: [] };
   return addProject(
     db,
-    newProject({ name: trimmed, tags: [] }),
-    DefaultProject,
+    newProject(details),
+    savedNow(copyData(DefaultProject), details, 1),
   );
-}
-
-export async function importProjectFile(
-  db: AppDb,
-  text: string,
-): Promise<{ projectId: number; warnings: ImportWarning[] }> {
-  let input: unknown;
-  try {
-    input = JSON.parse(text);
-  } catch {
-    throw new ImportError('Not a JSON file');
-  }
-  const { project, data, warnings } = await importProject(input);
-  const details = cleanDetails(project);
-  const name = details.name || 'Imported Project';
-  const projectId = await addProject(
-    db,
-    newProject({ ...details, name }),
-    data,
-  );
-  return { projectId, warnings };
 }
 
 /** Stored data as a current project, or why it cannot be one. */
@@ -189,7 +192,10 @@ export async function openProject(
         });
       }
     } else if (write) {
-      version = await addVersion(db, projectId, DefaultProject);
+      version = await addVersion(db, {
+        projectId,
+        ...savedNow(copyData(DefaultProject), project, project.currentVersion),
+      });
       await db.editor_projects.update(projectId, {
         currentVersionId: version.id,
       });
@@ -213,25 +219,27 @@ async function updateVersion(
 ): Promise<EditorProjectVersion> {
   const version = (current.version ?? 0) + 1;
   const counts = countContent(data);
+  const savedAt = now;
   // Dexie does not fail when there is nothing to update.
   const updated = await db.editor_projects_versions.update(current.id, {
     data,
     updatedAt: now,
+    savedAt,
     version,
     counts,
   });
   if (!updated) {
     throw new LibraryError('The saved data of this project is missing.');
   }
-  return { ...current, updatedAt: now, version, counts };
+  return { ...current, updatedAt: now, savedAt, version, counts };
 }
 
 /** Refuses to go on if `current` is no longer what is stored. */
-async function checkCurrent(
+export async function checkCurrent(
   db: AppDb,
   project: EditorProject,
   current: EditorProjectVersion,
-): Promise<void> {
+): Promise<EditorProjectVersion> {
   const stored = await findVersion(db, current.id);
   // Two writers can reach the same counter, so the time is compared too.
   if (
@@ -241,6 +249,7 @@ async function checkCurrent(
   ) {
     throw new StaleSaveError();
   }
+  return stored;
 }
 
 export function saveVersion(
@@ -258,44 +267,67 @@ export function saveVersion(
   return writing(db, async () => {
     const { projectId } = current;
     const project = await findProject(db, projectId);
-    await checkCurrent(db, project, current);
+    // Read here: another tab may have sealed the entry since it was opened.
+    const { sealed } = await checkCurrent(db, project, current);
+    const isAdded = isNew || sealed;
 
-    const saved = isNew
-      ? await addVersion(db, projectId, copy)
+    const revision = project.currentVersion + (isAdded ? 1 : 0);
+    const saved = isAdded
+      ? await addVersion(db, {
+          projectId,
+          ...savedNow(copy, project, revision),
+        })
       : await updateVersion(db, current, copy, now);
 
     await db.editor_projects.update(projectId, {
       updatedAt: now,
       currentVersionId: saved.id,
-      currentVersion: project.currentVersion + (isNew ? 1 : 0),
+      currentVersion: revision,
     });
     return saved;
   });
 }
 
-/** Stores edited details; the versioned project data is left alone. */
+/**
+ * Stores edited details as a new revision of the same data. `current` is the
+ * version this tab has open, if any. No `version`: nothing had changed.
+ */
 export function updateDetails(
   db: AppDb,
   projectId: number,
   details: ProjectDetails,
-): Promise<EditorProject> {
-  const { name, tags, author, version, description } = cleanDetails(details);
-  if (!name) {
+  current?: EditorProjectVersion,
+): Promise<{ project: EditorProject; version?: EditorProjectVersion }> {
+  const cleaned = cleanDetails(details);
+  if (!cleaned.name) {
     return Promise.reject(new LibraryError('A project needs a name.'));
   }
 
   return writing(db, async () => {
-    await findProject(db, projectId);
-    // Every key is passed: Dexie removes a property set to `undefined`.
-    await db.editor_projects.update(projectId, {
-      name,
-      tags,
-      author,
-      version,
-      description,
-      updatedAt: new Date(),
+    const project = await findProject(db, projectId);
+    if (current) await checkCurrent(db, project, current);
+    if (equals(cleanDetails(project), cleaned)) return { project };
+
+    // Copied as stored: the data is not changed, so it is not read.
+    const stored = isNil(project.currentVersionId)
+      ? savedNow(copyData(DefaultProject), cleaned, 1)
+      : await findVersion(db, project.currentVersionId);
+    const revision = project.currentVersion + 1;
+    const version = await addVersion(db, {
+      projectId,
+      data: stored.data,
+      counts: stored.counts,
+      details: cleaned,
+      revision,
+      savedAt: new Date(),
     });
-    return findProject(db, projectId);
+    await db.editor_projects.update(projectId, {
+      ...detailKeys(cleaned),
+      updatedAt: version.createdAt,
+      currentVersionId: version.id,
+      currentVersion: revision,
+    });
+    return { project: await findProject(db, projectId), version };
   });
 }
 
@@ -309,11 +341,11 @@ export async function cloneProject(
     ? DefaultProject
     : await readData((await findVersion(db, source.currentVersionId)).data);
 
-  return addProject(
-    db,
-    newProject({ ...cleanDetails(source), name: `${source.name} (copy)` }),
-    data,
-  );
+  const details = {
+    ...cleanDetails(source),
+    name: `${source.name} (copy)`,
+  };
+  return addProject(db, newProject(details), savedNow(data, details, 1));
 }
 
 export async function deleteProject(
@@ -362,33 +394,53 @@ export function matchProjects(
   );
 }
 
-export function exportFileName(name: string): string {
+export function exportFileName(
+  name: string,
+  revision: number,
+  savedAt: Date,
+): string {
   const base = name
     .replace(/[^\p{L}\p{N} _-]/gu, '')
     .trim()
     .replace(/ +/g, '-');
-  return `${base || 'project'}.json`;
+  const time = format(savedAt, 'yyyy-MM-dd_HHmm');
+  return `${base || 'project'}_r${revision}_${time}.json`;
 }
 
+/** Seals the exported entry, so that the file's revision keeps its content. */
 export async function exportProject(
   db: AppDb,
   projectId: number,
 ): Promise<{ fileName: string; content: string }> {
-  // Not `openProject`: a deleted project can be exported, and nothing is written.
-  const project = await db.editor_projects.get(projectId);
-  if (!project) throw new LibraryError('This project no longer exists.');
-  const data = isNil(project.currentVersionId)
-    ? DefaultProject
-    : (await findVersion(db, project.currentVersionId)).data;
+  // Not `openProject`: a deleted project can be exported too. One transaction,
+  // so that no save slips in between reading the data and sealing it.
+  const { project, entry } = await writing(db, async () => {
+    const project = await db.editor_projects.get(projectId);
+    if (!project) throw new LibraryError('This project no longer exists.');
+    if (isNil(project.currentVersionId)) return { project, entry: undefined };
+    const entry = await findVersion(db, project.currentVersionId);
+    await db.editor_projects_versions.update(entry.id, { sealed: true });
+    return { project, entry };
+  });
+
+  const data = await readData(entry ? entry.data : DefaultProject);
+  const details = entry?.details ?? project;
+  const revision = entry?.revision ?? project.currentVersion;
+  const savedAt = entry?.savedAt ?? entry?.updatedAt ?? project.updatedAt;
   return {
-    fileName: exportFileName(project.name),
-    content: toProjectFile(await readData(data), project),
+    fileName: exportFileName(details.name, revision, savedAt),
+    content: toProjectFile(data, details, {
+      uuid: project.uuid,
+      revision,
+      savedAt,
+    }),
   };
 }
 
 export type VersionEntry = {
   id: number;
   savedAt: Date;
+  revision?: number;
   counts?: VersionCounts;
   isCurrent: boolean;
 };
@@ -411,6 +463,7 @@ export async function listVersions(
     entries.push({
       id: version.id,
       savedAt: version.updatedAt ?? version.createdAt,
+      revision: version.revision,
       counts: version.counts,
       isCurrent: version.id === currentVersionId,
     });
@@ -445,11 +498,17 @@ export async function restoreVersion(
   return writing(db, async () => {
     const before = await findProject(db, projectId);
     if (current) await checkCurrent(db, before, current);
-    const version = await addVersion(db, projectId, data);
+    const details = source.details ?? cleanDetails(before);
+    const revision = before.currentVersion + 1;
+    const version = await addVersion(db, {
+      projectId,
+      ...savedNow(data, details, revision),
+    });
     await db.editor_projects.update(projectId, {
+      ...detailKeys(details),
       updatedAt: version.createdAt,
       currentVersionId: version.id,
-      currentVersion: before.currentVersion + 1,
+      currentVersion: revision,
     });
     const project = await findProject(db, projectId);
     return { project, version, data };

@@ -4,16 +4,19 @@ import { useProjectStore } from '~/composables/editor/useProjectStore';
 import { requestVersionMaintenance } from '~/composables/editor/useVersionMaintenance';
 import { useDexie } from '~/composables/shared/useDexie';
 import {
+  addImportedProject,
+  importIntoProject as importStoredFile,
+} from '~/lib/editor/fileImport';
+import {
   LibraryError,
   createProject,
-  importProjectFile,
   openProject,
   restoreVersion as restoreStoredVersion,
   saveVersion,
   updateDetails,
 } from '~/lib/editor/library';
 import { stackExists } from '~/lib/editor/screenStack';
-import type { ImportWarning } from '~/lib/import/warnings';
+import type { ImportResult } from '~/lib/import/project';
 import type { ProjectDetails } from '~/lib/shared/tables/editor_projects';
 
 export function useEditorLibrary() {
@@ -28,9 +31,9 @@ export function useEditorLibrary() {
     await createProject(dexie, name);
   }
 
-  async function importFile(text: string): Promise<ImportWarning[]> {
-    const { warnings } = await importProjectFile(dexie, text);
-    return warnings;
+  /** Adds a parsed file to the library. */
+  async function addFile(file: ImportResult, asCopy: boolean) {
+    await addImportedProject(dexie, file, { asCopy });
   }
 
   /**
@@ -147,45 +150,80 @@ export function useEditorLibrary() {
     });
   }
 
-  /** Call through `useEditorAutoSave`, which saves the open project first. */
-  async function restoreVersion(projectId: number, versionId: number) {
-    const isOpen = editorStore.project?.id === projectId;
-    const restored = await restoreStoredVersion(
-      dexie,
-      projectId,
-      versionId,
-      isOpen ? editorStore.version! : undefined,
-    );
+  /** The open version of a project, if it is the one open here. */
+  const openVersion = (projectId: number) =>
+    editorStore.project?.id === projectId ? editorStore.version! : undefined;
+
+  /** After a write that gave a project new content. */
+  async function showContent(
+    projectId: number,
+    changed: Awaited<ReturnType<typeof restoreStoredVersion>>,
+  ) {
     requestVersionMaintenance(projectId);
     if (editorStore.project?.id !== projectId) return;
 
     await editorStore.withLoadingState(async () => {
-      // The open screen may not exist in the restored data.
+      // The open screen may not exist in the new data.
       editorStore.clearStack('content');
       // Open forms unmount first, so that none writes into the new data.
       await nextTick();
-      projectStore.importData(restored.data);
-      editorStore.project = restored.project;
-      editorStore.version = restored.version;
+      projectStore.importData(changed.data);
+      editorStore.project = changed.project;
+      editorStore.version = changed.version;
     });
   }
 
+  /** Call through `useEditorAutoSave`, which saves the open project first. */
+  async function restoreVersion(projectId: number, versionId: number) {
+    const restored = await restoreStoredVersion(
+      dexie,
+      projectId,
+      versionId,
+      openVersion(projectId),
+    );
+    await showContent(projectId, restored);
+  }
+
+  /** Call through `useEditorAutoSave`, which saves the open project first. */
+  async function importIntoProject(
+    projectId: number,
+    file: ImportResult,
+    adoptUuid: boolean,
+  ) {
+    const imported = await importStoredFile(dexie, projectId, file, {
+      current: openVersion(projectId),
+      adoptUuid,
+    });
+    await showContent(projectId, imported);
+  }
+
+  /** Call through `useEditorAutoSave`, which saves the open project first. */
   async function saveDetails(projectId: number, details: ProjectDetails) {
     if (editorStore.project?.id === projectId && editorStore.readOnly) {
       throw new LibraryError('This project is being edited in another tab.');
     }
-    const project = await updateDetails(dexie, projectId, details);
-    if (editorStore.project?.id === projectId) editorStore.project = project;
+    const { project, version } = await updateDetails(
+      dexie,
+      projectId,
+      details,
+      openVersion(projectId),
+    );
+    if (version) requestVersionMaintenance(projectId);
+    if (editorStore.project?.id !== projectId) return;
+    // The content is the same, so it is not loaded again.
+    editorStore.project = project;
+    if (version) editorStore.version = version;
   }
 
   return {
     saveDetails,
     createEmptyProject,
-    importFile,
+    addFile,
     loadProject,
     refreshProject,
     unloadProject,
     saveProject,
     restoreVersion,
+    importIntoProject,
   };
 }

@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { reactive } from 'vue';
 
 import { DefaultProject } from '~/lib/editor/defaults';
+import { addImportedProject, parseProjectFile } from '~/lib/editor/fileImport';
 import {
   LibraryError,
   StaleSaveError,
@@ -15,7 +16,6 @@ import {
   exportFileName,
   exportProject,
   groupByDay,
-  importProjectFile,
   listProjects,
   listVersions,
   matchProjects,
@@ -40,6 +40,13 @@ afterEach(async () => {
   await db.delete();
 });
 
+/** Imports a file into the library as a project of its own. */
+const importProjectFile = async (database: AppDb, text: string) => {
+  const file = await parseProjectFile(text);
+  const projectId = await addImportedProject(database, file, { asCopy: true });
+  return { projectId, warnings: file.warnings };
+};
+
 const rename = (data: Project, name: string): Project => {
   const next = structuredClone(data);
   next.content.objects['@default']!.name = name;
@@ -50,6 +57,7 @@ describe('editor library', () => {
   it('opens for reading without writing anything', async () => {
     const id = (await db.editor_projects.add({
       name: 'Bare',
+      uuid: crypto.randomUUID(),
       tags: [],
       currentVersion: 1,
       createdAt: new Date(),
@@ -104,7 +112,7 @@ describe('editor library', () => {
   it('takes only the name from a file header', async () => {
     const first = await createProject(db, 'Kept');
     const file = JSON.parse((await exportProject(db, first)).content);
-    file.$project = { name: 'Other', id: first, deleted: true };
+    file.$project = { name: 'Other', currentVersionId: first, deleted: true };
     const { projectId } = await importProjectFile(db, JSON.stringify(file));
     expect(projectId).not.toBe(first);
     expect((await listProjects(db)).map((p) => p.name)).toEqual([
@@ -317,7 +325,13 @@ describe('editor library', () => {
     const cloneId = await cloneProject(db, projectId);
     expect((await openProject(db, cloneId)).project).toMatchObject(expected);
     const exported = JSON.parse((await exportProject(db, cloneId)).content);
-    expect(exported.$project).toEqual({ name: 'B (copy)', ...expected });
+    expect(exported.$project).toEqual({
+      name: 'B (copy)',
+      ...expected,
+      id: (await db.editor_projects.get(cloneId))!.uuid,
+      revision: 1,
+      savedAt: expect.any(String),
+    });
   });
 
   it('saves cleaned details, clears emptied ones, and marks the change', async () => {
@@ -327,7 +341,7 @@ describe('editor library', () => {
     await updateDetails(db, id, { name: 'A', author: 'Ann', tags: ['x'] });
 
     vi.setSystemTime(new Date('2026-01-02T10:00:00Z'));
-    const saved = await updateDetails(db, id, {
+    const { project: saved } = await updateDetails(db, id, {
       name: ' B ',
       author: ' ',
       version: ' 1.0 ',
@@ -338,14 +352,17 @@ describe('editor library', () => {
     expect(saved).toMatchObject({ name: 'B', version: '1.0', tags: [] });
     expect(saved).not.toHaveProperty('author');
     expect(saved.updatedAt).toEqual(new Date('2026-01-02T10:00:00Z'));
-    expect(saved.currentVersion).toBe(1);
+    expect(saved.currentVersion).toBe(3);
   });
 
   it('keeps details when the content is saved afterwards', async () => {
     const id = await createProject(db, 'A');
     const { version, data } = await openProject(db, id);
-    await updateDetails(db, id, { name: 'B', author: 'Ann', tags: [] });
-    await saveVersion(db, version, rename(data, 'edited'), { forceNew: true });
+    const details = { name: 'B', author: 'Ann', tags: [] };
+    const updated = await updateDetails(db, id, details, version);
+    await saveVersion(db, updated.version!, rename(data, 'edited'), {
+      forceNew: true,
+    });
     expect((await openProject(db, id)).project).toMatchObject({
       name: 'B',
       author: 'Ann',
@@ -414,7 +431,7 @@ describe('editor library', () => {
 
     const file = JSON.parse((await exportProject(db, id)).content);
     expect(file.content.objects['@default'].name).toBe('last');
-    expect(file.$project).toEqual({ name: 'A' });
+    expect(file.$project).toMatchObject({ name: 'A', revision: 2 });
     expect((await db.editor_projects.get(id))!.deleted).toBe(true);
   });
 
@@ -450,11 +467,36 @@ describe('editor library', () => {
   });
 
   it.each([
-    ["Lt Ouroumov's Worm CYOA V17", 'Lt-Ouroumovs-Worm-CYOA-V17.json'],
-    ['Приключение 2', 'Приключение-2.json'],
-    ['../??', 'project.json'],
-  ])('names the export of %s', (name, fileName) => {
-    expect(exportFileName(name)).toBe(fileName);
+    ["Lt Ouroumov's Worm CYOA V17", 'Lt-Ouroumovs-Worm-CYOA-V17'],
+    ['Приключение 2', 'Приключение-2'],
+    ['../??', 'project'],
+  ])('names the export of %s', (name, base) => {
+    const savedAt = new Date(2026, 11, 31, 14, 32);
+    expect(exportFileName(name, 13, savedAt)).toBe(
+      `${base}_r13_2026-12-31_1432.json`,
+    );
+  });
+
+  it('seals the exported entry, and says what is in the file', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 11, 31, 14, 32));
+    const id = await createProject(db, 'A');
+    const { project, version } = await openProject(db, id);
+
+    const file = await exportProject(db, id);
+
+    expect(file.fileName).toBe('A_r1_2026-12-31_1432.json');
+    expect(JSON.parse(file.content).$project).toEqual({
+      name: 'A',
+      id: project.uuid,
+      revision: 1,
+      savedAt: new Date(2026, 11, 31, 14, 32).toISOString(),
+    });
+    const entry = await db.editor_projects_versions.get(version.id);
+    expect(entry!.sealed).toBe(true);
+    // Sealing is not a write that a tab has to reload for.
+    const saved = await saveVersion(db, version, DefaultProject);
+    expect(saved.revision).toBe(2);
   });
 
   const compressCurrent = async (id: number) => {
@@ -517,10 +559,17 @@ describe('version history', () => {
       {
         id: currentId,
         savedAt: new Date(2026, 0, 2, 9),
+        revision: 2,
         counts,
         isCurrent: true,
       },
-      { id: oldId, savedAt: new Date(2026, 0, 1, 9), counts, isCurrent: false },
+      {
+        id: oldId,
+        savedAt: new Date(2026, 0, 1, 9),
+        revision: 1,
+        counts,
+        isCurrent: false,
+      },
     ]);
   });
 
@@ -536,8 +585,8 @@ describe('version history', () => {
     expect([oldId, currentId]).not.toContain(restored.version.id);
     expect(restored.data).toEqual(rename(DefaultProject, 'old'));
     expect(restored.project).toMatchObject({
-      name: 'Renamed',
-      tags: ['t'],
+      name: 'A',
+      tags: [],
       currentVersionId: restored.version.id,
       currentVersion: currentVersion + 1,
       updatedAt: new Date(2026, 0, 3, 9),
@@ -615,6 +664,120 @@ describe('version history', () => {
       ['Today', [4]],
       ['Yesterday', [3, 2]],
       ['2026-01-07', [1]],
+    ]);
+  });
+});
+
+describe('revisions and versioned details', () => {
+  const entries = async (id: number) =>
+    db.editor_projects_versions.where('projectId').equals(id).sortBy('id');
+  const stored = async (id: number) => (await db.editor_projects.get(id))!;
+
+  it('numbers each new entry and snapshots the details', async () => {
+    const id = await createProject(db, 'A');
+    const { version, data } = await openProject(db, id);
+    const saved = await saveVersion(db, version, data, { forceNew: true });
+    await updateDetails(db, id, { name: 'B', tags: [] }, saved);
+
+    expect(
+      (await entries(id)).map((e) => [e.revision, e.details!.name]),
+    ).toEqual([
+      [1, 'A'],
+      [2, 'A'],
+      [3, 'B'],
+    ]);
+    expect((await stored(id)).currentVersion).toBe(3);
+  });
+
+  it('keeps the revision when auto-save updates in place', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-01-01T10:00:00Z'));
+    const id = await createProject(db, 'A');
+    const { version, data } = await openProject(db, id);
+    vi.setSystemTime(new Date('2026-01-01T10:01:00Z'));
+    const saved = await saveVersion(db, version, rename(data, 'edited'));
+
+    expect(saved.id).toBe(version.id);
+    expect(await entries(id)).toMatchObject([
+      { revision: 1, savedAt: new Date('2026-01-01T10:01:00Z') },
+    ]);
+  });
+
+  it('starts a new revision after the entry is sealed', async () => {
+    const id = await createProject(db, 'A');
+    const { version, data } = await openProject(db, id);
+    // Sealed by another tab, after this one read the entry.
+    await db.editor_projects_versions.update(version.id, { sealed: true });
+    const saved = await saveVersion(db, version, rename(data, 'edited'));
+
+    expect(saved.id).not.toBe(version.id);
+    expect(saved.revision).toBe(2);
+    expect(saved).not.toHaveProperty('sealed');
+  });
+
+  it('restores the details with the data', async () => {
+    const id = await createProject(db, 'A');
+    const { version } = await openProject(db, id);
+    await updateDetails(db, id, { name: 'B', author: 'Ann', tags: ['x'] });
+    await updateDetails(db, id, { name: 'C', author: 'Ann', tags: [] });
+
+    const { project, version: restored } = await restoreVersion(
+      db,
+      id,
+      version.id,
+    );
+
+    expect(project).toMatchObject({ name: 'A', tags: [], currentVersion: 4 });
+    expect(project).not.toHaveProperty('author');
+    expect(restored).toMatchObject({
+      revision: 4,
+      details: { name: 'A', tags: [] },
+    });
+  });
+
+  it('keeps current details when restoring an entry without any', async () => {
+    const id = await createProject(db, 'A');
+    const { version } = await openProject(db, id);
+    await updateDetails(db, id, { name: 'B', author: 'Ann', tags: [] });
+    await db.editor_projects_versions.update(version.id, {
+      details: undefined,
+      revision: undefined,
+    });
+
+    const { project } = await restoreVersion(db, id, version.id);
+
+    expect(project).toMatchObject({
+      name: 'B',
+      author: 'Ann',
+      currentVersion: 3,
+    });
+  });
+
+  it('writes nothing when the details did not change', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-01-01T10:00:00Z'));
+    const id = await createProject(db, 'A');
+    const before = await stored(id);
+    vi.setSystemTime(new Date('2026-01-02T10:00:00Z'));
+    const result = await updateDetails(db, id, { name: ' A ', tags: [] });
+
+    expect(result.version).toBeUndefined();
+    expect(await stored(id)).toEqual(before);
+    expect(await entries(id)).toHaveLength(1);
+  });
+
+  it('starts a clone at revision 1 with its own uuid', async () => {
+    const id = await createProject(db, 'A');
+    const { version, data } = await openProject(db, id);
+    await saveVersion(db, version, data, { forceNew: true });
+
+    const copyId = await cloneProject(db, id);
+
+    const copy = await stored(copyId);
+    expect(copy.currentVersion).toBe(1);
+    expect(copy.uuid).not.toBe((await stored(id)).uuid);
+    expect(await entries(copyId)).toMatchObject([
+      { revision: 1, details: { name: 'A (copy)', tags: [] } },
     ]);
   });
 });

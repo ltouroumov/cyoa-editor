@@ -10,6 +10,8 @@ import {
   createSaveScheduler,
 } from '~/lib/editor/autoSave';
 import { StaleSaveError } from '~/lib/editor/library';
+import type { ImportResult } from '~/lib/import/project';
+import type { ProjectDetails } from '~/lib/shared/tables/editor_projects';
 
 export const useEditorAutoSave = defineStore('editor/auto-save', () => {
   const $editor = useEditorStore();
@@ -174,27 +176,50 @@ export const useEditorAutoSave = defineStore('editor/auto-save', () => {
     return closing;
   }
 
-  /** `false` means the open project could not be saved, and is unchanged. */
-  async function restoreVersion(
+  /**
+   * Runs a write that adds to a stored project. For the open one, unsaved work
+   * is saved first and no save runs alongside. `false`: `work` was not done,
+   * because that save failed or this tab may not write.
+   */
+  async function changeStored(
     projectId: number,
-    versionId: number,
+    work: () => Promise<void>,
+    options?: { keepsContent: boolean },
   ): Promise<boolean> {
-    const restore = () => $library.restoreVersion(projectId, versionId);
-    let isRestored = false;
     if ($editor.project?.id !== projectId) {
-      await restore();
+      await work();
       return true;
     }
+    let isDone = false;
     const isReplaced = await scheduler.replace(async () => {
       // The save before it can have cost this tab its role.
       if ($editor.readOnly) return;
       await unlessStale(async () => {
-        await restore();
-        isRestored = true;
+        await work();
+        isDone = true;
       });
-    });
-    return isReplaced && isRestored;
+    }, options);
+    return isReplaced && isDone;
   }
+
+  const restoreVersion = (projectId: number, versionId: number) =>
+    changeStored(projectId, () =>
+      $library.restoreVersion(projectId, versionId),
+    );
+
+  const saveDetails = (projectId: number, details: ProjectDetails) =>
+    changeStored(projectId, () => $library.saveDetails(projectId, details), {
+      keepsContent: true,
+    });
+
+  const importFile = (
+    projectId: number,
+    file: ImportResult,
+    adoptUuid: boolean,
+  ) =>
+    changeStored(projectId, () =>
+      $library.importIntoProject(projectId, file, adoptUuid),
+    );
 
   function hasUnsavedChanges(): boolean {
     pendingEdits.flush();
@@ -211,7 +236,10 @@ export const useEditorAutoSave = defineStore('editor/auto-save', () => {
     discard: scheduler.reset,
     onStale,
     closeProject,
+    changeStored,
     restoreVersion,
+    saveDetails,
+    importFile,
     hasUnsavedChanges,
   };
 });

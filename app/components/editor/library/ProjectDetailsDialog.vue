@@ -51,13 +51,13 @@
 </template>
 
 <script setup lang="ts">
-import { useEditorLibrary } from '~/composables/editor/useEditorLibrary';
+import { useEditorAutoSave } from '~/composables/editor/useEditorAutoSave';
 import { useLibraryChange } from '~/composables/editor/useLibraryChange';
 import { cleanDetails } from '~/lib/shared/projectDetails';
 import type { ProjectDetails } from '~/lib/shared/tables/editor_projects';
 
 const dialogRef = inject<any>('dialogRef');
-const { saveDetails } = useEditorLibrary();
+const { saveDetails } = useEditorAutoSave();
 const $toast = useToast();
 const { changeProject } = useLibraryChange();
 
@@ -78,9 +78,12 @@ const doSave = async () => {
   if (!draft.value.name.trim() || isSaving.value) return;
   isSaving.value = true;
   try {
-    const isSaved = await changeProject(project.id, () =>
-      saveDetails(project.id, draft.value),
-    );
+    let isDone = false;
+    const isAllowed = await changeProject(project.id, async () => {
+      isDone = await saveDetails(project.id, draft.value);
+    });
+    // A refusal or a failed save has its own message.
+    const isSaved = isAllowed && isDone;
     if (isSaved) dialogRef.value.close();
   } catch (error) {
     console.error(error);

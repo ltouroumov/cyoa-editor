@@ -10,6 +10,9 @@
         class="flex flex-row items-center gap-4 py-1 min-h-12"
       >
         <span class="tabular-nums">{{ format(version.savedAt, 'HH:mm') }}</span>
+        <span class="w-12 tabular-nums">
+          {{ version.revision ? `r${version.revision}` : '' }}
+        </span>
         <span class="grow text-muted-color">{{ describe(version) }}</span>
         <Tag v-if="version.isCurrent">Current</Tag>
         <Button
@@ -28,6 +31,7 @@
 <script setup lang="ts">
 import { format } from 'date-fns';
 
+import { useDialogLock } from '~/composables/editor/useDialogLock';
 import { useEditorAutoSave } from '~/composables/editor/useEditorAutoSave';
 import { useLibraryChange } from '~/composables/editor/useLibraryChange';
 import { requestVersionCounts } from '~/composables/editor/useVersionMaintenance';
@@ -48,7 +52,7 @@ const $toast = useToast();
 const { changeProject } = useLibraryChange();
 
 const { project } = dialogRef.value.data as { project: EditorProject };
-const isRestoring = ref(false);
+const { isLocked: isRestoring, lock: lockEditor } = useDialogLock(dialogRef);
 
 const showError = (summary: string, error: unknown) => {
   console.error(error);
@@ -78,18 +82,6 @@ const describe = ({ counts }: VersionEntry) =>
   counts
     ? `${plural(counts.pages, 'page')} · ${plural(counts.choices, 'choice')}`
     : '';
-
-// What is open is about to be replaced, so an edit made now would be lost.
-const lockEditor = (locked: boolean) => {
-  isRestoring.value = locked;
-  Object.assign(dialogRef.value.options.props, {
-    closable: !locked,
-    closeOnEscape: !locked,
-  });
-  // The dialogs are outside the app root. Without its close button this one
-  // has nothing to hold the focus, and Tab would reach the editor.
-  document.getElementById('__nuxt')!.inert = locked;
-};
 
 const doRestore = async (versionId: number) => {
   lockEditor(true);

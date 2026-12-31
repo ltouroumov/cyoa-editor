@@ -55,7 +55,7 @@ describe('importProject', () => {
 
     const again = await importProject(file);
 
-    expect(again.project.name).toBe('My CYOA');
+    expect(again.details.name).toBe('My CYOA');
     expect(again.data).toEqual(JSON.parse(JSON.stringify(data)));
   });
 
@@ -70,9 +70,7 @@ describe('importProject', () => {
   it('carries the project details', async () => {
     const { data } = await importProject(sample('words-test'));
     const file = toProjectFile(data, details);
-    expect((await importProject(JSON.parse(file))).project).toMatchObject(
-      details,
-    );
+    expect((await importProject(JSON.parse(file))).details).toEqual(details);
   });
 
   it('leaves empty details out of the file', async () => {
@@ -101,14 +99,55 @@ describe('importProject', () => {
 
     const again = await importProject(bare);
 
-    expect(again.project.name).toBe('Imported Project');
+    expect(again.details.name).toBe('Imported Project');
     expect(again.data).toEqual(bare);
   });
 
   it('imports a project without rows', async () => {
-    const { project } = await importProject({ rows: [] });
+    const { details } = await importProject({ rows: [] });
 
-    expect(project.name).toBe('Imported Project');
+    expect(details.name).toBe('Imported Project');
+  });
+
+  it('carries uuid, revision and time', async () => {
+    const { data } = await importProject(sample('words-test'));
+    const stamp = {
+      uuid: crypto.randomUUID(),
+      revision: 13,
+      savedAt: new Date('2026-12-31T14:32:05.123Z'),
+    };
+
+    const file = JSON.parse(toProjectFile(data, details, stamp));
+
+    expect(file.$project.id).toBe(stamp.uuid);
+    expect((await importProject(file)).stamp).toEqual(stamp);
+  });
+
+  it.each([
+    { id: 'x' },
+    { revision: 0 },
+    { revision: 1.5 },
+    { savedAt: 'yesterday' },
+  ])('refuses a header with %o', async (bad) => {
+    const { data } = await importProject(sample('words-test'));
+    const file = JSON.parse(toProjectFile(data, details));
+    Object.assign(file.$project, bad);
+    await expect(importProject(file)).rejects.toThrow('Invalid Schema');
+  });
+
+  it('says whether a file had a header', async () => {
+    const v1 = await importProject(sample('words-test'));
+    const bare = await importProject(JSON.parse(JSON.stringify(v1.data)));
+    const own = await importProject(
+      JSON.parse(toProjectFile(v1.data, details)),
+    );
+
+    expect([v1.hasHeader, bare.hasHeader, own.hasHeader]).toEqual([
+      false,
+      false,
+      true,
+    ]);
+    expect([v1.stamp, bare.stamp]).toEqual([{}, {}]);
   });
 
   it('refuses anything else', async () => {
