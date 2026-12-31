@@ -10,6 +10,9 @@
         class="flex flex-row items-center gap-4 py-1 min-h-12"
       >
         <span class="tabular-nums">{{ format(version.savedAt, 'HH:mm') }}</span>
+        <span class="w-12 tabular-nums">
+          {{ version.revision ? `r${version.revision}` : '' }}
+        </span>
         <span class="grow text-muted-color">{{ describe(version) }}</span>
         <Tag v-if="version.isCurrent">Current</Tag>
         <Button
