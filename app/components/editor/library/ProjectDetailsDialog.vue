@@ -52,12 +52,14 @@
 
 <script setup lang="ts">
 import { useEditorLibrary } from '~/composables/editor/useEditorLibrary';
+import { useLibraryChange } from '~/composables/editor/useLibraryChange';
 import { cleanDetails } from '~/lib/shared/projectDetails';
 import type { ProjectDetails } from '~/lib/shared/tables/editor_projects';
 
 const dialogRef = inject<any>('dialogRef');
 const { saveDetails } = useEditorLibrary();
 const $toast = useToast();
+const { changeProject } = useLibraryChange();
 
 const { project } = dialogRef.value.data;
 // A copy: nothing is written until Save.
@@ -76,8 +78,10 @@ const doSave = async () => {
   if (!draft.value.name.trim() || isSaving.value) return;
   isSaving.value = true;
   try {
-    await saveDetails(project.id, draft.value);
-    dialogRef.value.close();
+    const isSaved = await changeProject(project.id, () =>
+      saveDetails(project.id, draft.value),
+    );
+    if (isSaved) dialogRef.value.close();
   } catch (error) {
     console.error(error);
     $toast.add({

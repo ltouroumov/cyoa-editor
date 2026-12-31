@@ -6,6 +6,7 @@ import {
   type RoleReason,
   heldProjects,
   joinProject,
+  runUnlessHeld,
   withProjectLock,
 } from '~/lib/editor/projectRole';
 
@@ -165,6 +166,40 @@ describe('project roles', () => {
     await tab(id);
     expect(await withProjectLock(id, work)).toBe(false);
     expect(work).toHaveBeenCalledTimes(1);
+  });
+
+  it('tells how a library action went', async () => {
+    const id = ++nextId;
+    const work = vi.fn(async () => {});
+    expect(await runUnlessHeld(id, work)).toBe('done');
+    await expect(
+      runUnlessHeld(id, async () => {
+        throw new Error('broken');
+      }),
+    ).rejects.toThrow('broken');
+    await tab(id);
+    expect(await runUnlessHeld(id, work)).toBe('held');
+    expect(work).toHaveBeenCalledTimes(1);
+  });
+
+  it('finishes an action whose lock is taken away, and says so', async () => {
+    for (const fails of [false, true]) {
+      const id = ++nextId;
+      let finish!: () => void;
+      let isFinished = false;
+      const running = runUnlessHeld(id, async () => {
+        await new Promise<void>((resolve) => (finish = resolve));
+        if (fails) throw new Error('broken');
+        isFinished = true;
+      });
+      await until(() => expect(finish).toBeDefined());
+      const b = await tab(id);
+      await b.session.takeOver({ force: true });
+      finish();
+      if (fails) await expect(running).rejects.toThrow('broken');
+      else expect(await running).toBe('interrupted');
+      expect(isFinished).toBe(!fails);
+    }
   });
 
   it('waits in line behind the others after stepping down', async () => {
@@ -535,6 +570,7 @@ describe('project roles', () => {
       expect(await session.takeOver()).toBe('done');
       expect(await heldProjects()).toEqual(new Set());
       expect(await withProjectLock(nextId, async () => {})).toBe(true);
+      expect(await runUnlessHeld(nextId, async () => {})).toBe('done');
     } finally {
       vi.unstubAllGlobals();
     }

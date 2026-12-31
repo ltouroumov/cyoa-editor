@@ -379,3 +379,29 @@ export async function withProjectLock(
     },
   );
 }
+
+/**
+ * `withProjectLock`, telling what became of `work`. `held`: not run, another
+ * tab holds the project. `interrupted`: it succeeded, but another tab took the
+ * lock while it ran.
+ */
+export async function runUnlessHeld(
+  projectId: number,
+  work: () => Promise<unknown>,
+  locks = defaultLocks(),
+): Promise<'done' | 'held' | 'interrupted'> {
+  let running: Promise<unknown> | undefined;
+  try {
+    const ran = await withProjectLock(
+      projectId,
+      () => (running = work()),
+      locks,
+    );
+    return ran ? 'done' : 'held';
+  } catch (error) {
+    if (!running) throw error;
+    // The lock can be gone before `work` ends. Its own failure is thrown here.
+    await running;
+    return 'interrupted';
+  }
+}
