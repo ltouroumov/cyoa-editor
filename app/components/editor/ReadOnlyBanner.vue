@@ -55,6 +55,10 @@ async function takeOver() {
 
 function offerToForce() {
   isOffering = true;
+  // PrimeVue calls `onHide` only when neither button closed the dialog.
+  const settled = () => {
+    isOffering = false;
+  };
   $confirm.require({
     group: 'modal',
     icon: 'pi pi-exclamation-triangle',
@@ -69,11 +73,15 @@ function offerToForce() {
       label: 'Take over anyway',
       severity: 'danger',
     },
-    // A failure means that another tab writes now: it can be asked again.
-    accept: () => void session.takeOver(true),
-    onHide: () => {
-      isOffering = false;
+    // It opens on its own: a stray key press must not discard anything.
+    defaultFocus: 'reject',
+    accept: () => {
+      settled();
+      // A failure means that another tab writes now: it can be asked again.
+      void session.takeOver(true);
     },
+    reject: settled,
+    onHide: settled,
   });
 }
 </script>
