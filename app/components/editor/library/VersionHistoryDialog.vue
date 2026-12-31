@@ -77,8 +77,20 @@ const describe = ({ counts }: VersionEntry) =>
     ? `${plural(counts.pages, 'page')} · ${plural(counts.choices, 'choice')}`
     : '';
 
+// What is open is about to be replaced, so an edit made now would be lost.
+const lockEditor = (locked: boolean) => {
+  isRestoring.value = locked;
+  Object.assign(dialogRef.value.options.props, {
+    closable: !locked,
+    closeOnEscape: !locked,
+  });
+  // The dialogs are outside the app root. Without its close button this one
+  // has nothing to hold the focus, and Tab would reach the editor.
+  document.getElementById('__nuxt')!.inert = locked;
+};
+
 const doRestore = async (versionId: number) => {
-  isRestoring.value = true;
+  lockEditor(true);
   try {
     // A failed save has its own message.
     if (await restoreVersion(project.id, versionId)) {
@@ -92,7 +104,7 @@ const doRestore = async (versionId: number) => {
   } catch (error) {
     showError('Could not restore the version', error);
   } finally {
-    isRestoring.value = false;
+    lockEditor(false);
   }
 };
 
