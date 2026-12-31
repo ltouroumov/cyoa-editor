@@ -16,6 +16,7 @@ import type {
   ProjectDetails,
   VersionCounts,
 } from '~/lib/shared/tables/editor_projects';
+import { createUuid } from '~/lib/shared/uuid';
 import type { Project } from '~/lib/types/v2';
 
 /** A library action that cannot be done, with a message for the user. */
@@ -96,7 +97,7 @@ export const addProject = (
 
 export const newProject = (details: ProjectDetails): NewProject => ({
   ...details,
-  uuid: crypto.randomUUID(),
+  uuid: createUuid(),
   currentVersion: 1,
   createdAt: new Date(),
   updatedAt: new Date(),

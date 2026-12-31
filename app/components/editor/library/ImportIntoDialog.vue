@@ -57,7 +57,7 @@
       <Button
         severity="secondary"
         outlined
-        :disabled="isBusy"
+        :disabled="isLocked"
         @click="dialogRef.close()"
       >
         Cancel
@@ -84,6 +84,7 @@ import {
   checkImport,
   parseProjectFile,
 } from '~/lib/editor/fileImport';
+import { prepareImport } from '~/lib/editor/importFlow';
 import { restoreProject } from '~/lib/editor/library';
 import type { ImportResult } from '~/lib/import/project';
 import type { ImportWarning } from '~/lib/import/warnings';
@@ -109,6 +110,11 @@ const check = ref<ImportCheck>();
 const warnings = ref<ImportWarning[]>([]);
 const isReading = ref(false);
 const upload = ref();
+
+let isClosed = false;
+onUnmounted(() => {
+  isClosed = true;
+});
 
 const isBusy = computed(() => isReading.value || isLocked.value);
 const hasHeader = computed(() => file.value?.hasHeader ?? false);
@@ -154,22 +160,24 @@ const doImport = async () => {
 
 /** Imports at once when nothing needs the author's say. */
 const compare = async (source: ImportResult) => {
-  // Saved first, so that the numbers shown are those the file is added to.
-  if (editorStore.project?.id === project.id && !(await $autoSave.flush())) {
-    return;
-  }
-  const result = await checkImport(dexie, project.id, source);
+  const result = await prepareImport({
+    // Saved first, so that the numbers shown are those the file is added to.
+    save: async () =>
+      editorStore.project?.id !== project.id || (await $autoSave.flush()),
+    check: () => checkImport(dexie, project.id, source),
+    isAbandoned: () => isClosed,
+  });
+  if (!result) return;
   file.value = source;
   check.value = result;
   if (result.uuid === 'same' && !result.needsConfirm) await doImport();
 };
 
 const read = async (load: () => Promise<ImportResult>) => {
+  // Held until the comparison ends, so that no second file is picked.
   isReading.value = true;
   try {
-    const source = await load();
-    isReading.value = false;
-    await compare(source);
+    await compare(await load());
   } catch (error) {
     showError(error);
   } finally {

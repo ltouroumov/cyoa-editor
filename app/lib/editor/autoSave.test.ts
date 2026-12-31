@@ -286,6 +286,15 @@ describe('replacing the open project', () => {
     expect(scheduler.isDirty()).toBe(false);
   });
 
+  it('still saves an edit made while the content was kept', async () => {
+    const { scheduler, calls, edit } = setup();
+    await scheduler.replace(async () => edit(), { keepsContent: true });
+
+    expect(scheduler.isDirty()).toBe(true);
+    await advance(5000);
+    expect(calls).toEqual([{ manual: false }]);
+  });
+
   it('passes on a failure and keeps saving', async () => {
     const { scheduler, calls, edit } = setup();
     await expect(

@@ -184,6 +184,7 @@ export const useEditorAutoSave = defineStore('editor/auto-save', () => {
   async function changeStored(
     projectId: number,
     work: () => Promise<void>,
+    options?: { keepsContent: boolean },
   ): Promise<boolean> {
     if ($editor.project?.id !== projectId) {
       await work();
@@ -197,7 +198,7 @@ export const useEditorAutoSave = defineStore('editor/auto-save', () => {
         await work();
         isDone = true;
       });
-    });
+    }, options);
     return isReplaced && isDone;
   }
 
@@ -207,7 +208,9 @@ export const useEditorAutoSave = defineStore('editor/auto-save', () => {
     );
 
   const saveDetails = (projectId: number, details: ProjectDetails) =>
-    changeStored(projectId, () => $library.saveDetails(projectId, details));
+    changeStored(projectId, () => $library.saveDetails(projectId, details), {
+      keepsContent: true,
+    });
 
   const importFile = (
     projectId: number,

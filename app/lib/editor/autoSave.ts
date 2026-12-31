@@ -106,8 +106,12 @@ export function createSaveScheduler(options: {
   /**
    * Saves, then runs `work`, which replaces what is open. Saves asked for in
    * the meantime wait for it. `false`: not saved, and `work` not run.
+   * `keepsContent`: what is open stays, so edits made meanwhile are unsaved.
    */
-  async function replace(work: () => Promise<void>): Promise<boolean> {
+  async function replace(
+    work: () => Promise<void>,
+    { keepsContent = false } = {},
+  ): Promise<boolean> {
     // A queued save can start between `flush` returning and this resuming.
     // Nothing may be awaited from the check until `running` is taken.
     do {
@@ -115,12 +119,16 @@ export function createSaveScheduler(options: {
     } while (running || next);
 
     let failure: { error: unknown } | undefined;
+    // `flush` has just saved everything up to here.
+    const before = options.changeVersion();
     // Never rejects: a queued save follows it with `then`.
     running = work()
       .then(
         () => {
           // What was open is gone, and so are its changes.
-          savedVersion = options.changeVersion();
+          savedVersion = keepsContent
+            ? Math.max(savedVersion, before)
+            : options.changeVersion();
           hasFailed = false;
           return true;
         },
@@ -137,6 +145,7 @@ export function createSaveScheduler(options: {
     notify();
 
     const done = await running;
+    if (keepsContent) schedule();
     if (failure) throw failure.error;
     return done;
   }
