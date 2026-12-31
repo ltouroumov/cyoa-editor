@@ -1,5 +1,6 @@
 import 'fake-indexeddb/auto';
 
+import Dexie from 'dexie';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DefaultProject } from '~/lib/editor/defaults';
@@ -101,6 +102,50 @@ describe('version maintenance', () => {
     const kept = await versions(id);
     expect(kept).toHaveLength(2);
     expect(await readVersionData(kept[0]!.data)).toEqual(old);
+  });
+
+  it('keeps a second tab’s save that reuses the change counter', async () => {
+    at(9);
+    const id = await createProject(db, 'A');
+    const opened = (await openProject(db, id)).version;
+    const named = (name: string) => {
+      const data = structuredClone(DefaultProject);
+      data.content.objects['@default']!.name = name;
+      return data;
+    };
+    at(9, 1);
+    const mine = await saveVersion(db, opened, named('mine'));
+    at(9, 2);
+    const next = await saveVersion(db, mine, named('next'), { forceNew: true });
+
+    await maintainVersions(db, id, async (data) => {
+      const blob = await compressData(data);
+      // The other tab still has the first version open, and saves over it.
+      at(9, 3);
+      await saveVersion(db, opened, named('theirs'));
+      at(9, 4);
+      await saveVersion(db, next, named('next'));
+      return blob;
+    });
+
+    const [first] = await versions(id);
+    const kept: any = await readVersionData(first!.data);
+    expect(kept.content.objects['@default'].name).toBe('theirs');
+  });
+
+  it('does not hold the write lock while reading versions', async () => {
+    const id = await project();
+    await maintainVersions(db, id);
+    const modes: (string | undefined)[] = [];
+    db.editor_projects_versions.hook('reading', (version) => {
+      modes.push(Dexie.currentTransaction?.mode);
+      return version;
+    });
+
+    await maintainVersions(db, id);
+
+    expect(modes.length).toBeGreaterThan(0);
+    expect(modes).not.toContain('readwrite');
   });
 
   it('does nothing for a project that is gone', async () => {

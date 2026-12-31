@@ -7,23 +7,26 @@ import type { Project } from '~/lib/types/v2';
 const ofProject = (db: AppDb, projectId: number) =>
   db.editor_projects_versions.where('projectId').equals(projectId);
 
-function prune(db: AppDb, projectId: number): Promise<void> {
-  return db.transaction(
+async function prune(db: AppDb, projectId: number): Promise<void> {
+  // Read outside the write transaction, which would hold up saves, and one at
+  // a time: a backlog of large projects does not fit in memory.
+  const times: VersionTime[] = [];
+  for (const id of await ofProject(db, projectId).primaryKeys()) {
+    const version = await db.editor_projects_versions.get(id as number);
+    if (!version) continue;
+    times.push({
+      id: version.id,
+      time: version.updatedAt ?? version.createdAt,
+    });
+  }
+
+  await db.transaction(
     'rw',
     db.editor_projects,
     db.editor_projects_versions,
     async () => {
       const project = await db.editor_projects.get(projectId);
       if (!project) return;
-
-      // One at a time: a backlog of large projects does not fit in memory.
-      const times: VersionTime[] = [];
-      await ofProject(db, projectId).each((version) => {
-        times.push({
-          id: version.id,
-          time: version.updatedAt ?? version.createdAt,
-        });
-      });
       await db.editor_projects_versions.bulkDelete(
         versionsToDelete(times, project.currentVersionId),
       );
@@ -52,8 +55,10 @@ async function compressVersion(
     db.editor_projects_versions,
     async () => {
       const stored = await db.editor_projects_versions.get(versionId);
-      // Written by another tab in the meantime: that data is newer.
+      // Written by another tab in the meantime: that data is newer. Two tabs
+      // can write the same counter, so the time is compared too.
       if (!stored || stored.version !== read.version) return;
+      if (stored.updatedAt?.getTime() !== read.updatedAt?.getTime()) return;
       if (await isCurrent()) return;
       await db.editor_projects_versions.update(versionId, { data });
     },
