@@ -57,7 +57,8 @@ later.
 | Import a V1 project | `[Done]` | Converted to V2 |
 | List what a V1 import changed | `[Done]` | |
 | Import a V2 file | `[Done]` | Older V2 shapes are upgraded |
-| Download a V2 file | `[Done]` | |
+| Download a V2 file | `[Done]` | Says the project's UUID, revision and save time, which are also in the file name |
+| Import a file into a project | `[Done]` | Added as a new revision; asks when the file may be older or belongs to another project |
 | Check cross-references | `[Missing]` | `validateProject` exists but only tests call it |
 | Export to V1 *(planned)* | `[Missing]` | Best effort, with some loss |
 | Export a zip with images in a folder | `[Missing]` | |
@@ -75,7 +76,7 @@ later.
 | Say why a reader became the editor | `[Done]` | |
 | Label projects open in another tab | `[Done]` | |
 | Keep an unconfirmed image on takeover | `[Done]` | Still unsaved on screen; dropped if the image changes or the screen is left |
-| Version history | `[Done]` | Browse and restore from the library or the editor menu |
+| Version history | `[Done]` | Browse and restore from the library or the editor menu, by revision number |
 | Prune old data | `[Done]` | Old versions are pruned and compressed. A deleted project keeps every version for 10 days, then the 10 latest, from 21 days the latest, and is removed after 30 |
 
 ## Project settings
@@ -83,7 +84,7 @@ later.
 | Feature | Format | Editor | Notes |
 |---|---|---|---|
 | Project name | `[Done]` | `[Done]` | |
-| Other metadata (author, description, version) | `[Done]` | `[Done]` | Held in `$project` and the library, not versioned |
+| Other metadata (author, description, version) | `[Done]` | `[Done]` | Saved with each revision |
 | Main page and page tabs | `[Done]` | `[Missing]` | `config.pages` |
 | Backpack page and width | `[Done]` | `[Missing]` | `config.backpack` |
 | Default style per target | `[Done]` | `[Missing]` | Default styles are only highlighted in the list |

@@ -98,6 +98,14 @@
                         @click="openDetails(item)"
                       />
                       <IconButton
+                        v-if="!item.deleted"
+                        severity="secondary"
+                        icon="iconify solar--file-send-line-duotone"
+                        title="Import file"
+                        :disabled="held.has(item.id)"
+                        @click="openImport(item)"
+                      />
+                      <IconButton
                         v-if="item.currentVersionId"
                         severity="secondary"
                         icon="iconify solar--file-download-line-duotone"
@@ -154,6 +162,7 @@
 import { format } from 'date-fns';
 import type { MenuItem } from 'primevue/menuitem';
 
+import { useImportDialog } from '~/composables/editor/useImportDialog';
 import {
   HELD_TEXT,
   useLibraryChange,
@@ -177,6 +186,7 @@ import type { EditorProject } from '~/lib/shared/tables/editor_projects';
 
 const session = useProjectSession();
 const { openDetails } = useProjectDetailsDialog();
+const { openImport } = useImportDialog();
 const { openHistory } = useVersionHistoryDialog();
 const dexie = useDexie();
 const $confirm = useConfirm();

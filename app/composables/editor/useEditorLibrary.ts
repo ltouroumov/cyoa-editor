@@ -6,7 +6,6 @@ import { useDexie } from '~/composables/shared/useDexie';
 import {
   addImportedProject,
   importIntoProject as importStoredFile,
-  parseProjectFile,
 } from '~/lib/editor/fileImport';
 import {
   LibraryError,
@@ -18,7 +17,6 @@ import {
 } from '~/lib/editor/library';
 import { stackExists } from '~/lib/editor/screenStack';
 import type { ImportResult } from '~/lib/import/project';
-import type { ImportWarning } from '~/lib/import/warnings';
 import type { ProjectDetails } from '~/lib/shared/tables/editor_projects';
 
 export function useEditorLibrary() {
@@ -33,10 +31,9 @@ export function useEditorLibrary() {
     await createProject(dexie, name);
   }
 
-  async function importFile(text: string): Promise<ImportWarning[]> {
-    const file = await parseProjectFile(text);
-    await addImportedProject(dexie, file, { asCopy: true });
-    return file.warnings;
+  /** Adds a parsed file to the library. */
+  async function addFile(file: ImportResult, asCopy: boolean) {
+    await addImportedProject(dexie, file, { asCopy });
   }
 
   /**
@@ -221,7 +218,7 @@ export function useEditorLibrary() {
   return {
     saveDetails,
     createEmptyProject,
-    importFile,
+    addFile,
     loadProject,
     refreshProject,
     unloadProject,
