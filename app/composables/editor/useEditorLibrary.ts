@@ -3,10 +3,10 @@ import { useEditorStore } from '~/composables/editor/useEditorStore';
 import { useProjectStore } from '~/composables/editor/useProjectStore';
 import { requestVersionMaintenance } from '~/composables/editor/useVersionMaintenance';
 import { useDexie } from '~/composables/shared/useDexie';
+import { addImportedProject, parseProjectFile } from '~/lib/editor/fileImport';
 import {
   LibraryError,
   createProject,
-  importProjectFile,
   openProject,
   restoreVersion as restoreStoredVersion,
   saveVersion,
@@ -29,8 +29,9 @@ export function useEditorLibrary() {
   }
 
   async function importFile(text: string): Promise<ImportWarning[]> {
-    const { warnings } = await importProjectFile(dexie, text);
-    return warnings;
+    const file = await parseProjectFile(text);
+    await addImportedProject(dexie, file, { asCopy: true });
+    return file.warnings;
   }
 
   /**

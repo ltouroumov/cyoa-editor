@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { reactive } from 'vue';
 
 import { DefaultProject } from '~/lib/editor/defaults';
+import { addImportedProject, parseProjectFile } from '~/lib/editor/fileImport';
 import {
   LibraryError,
   StaleSaveError,
@@ -15,7 +16,6 @@ import {
   exportFileName,
   exportProject,
   groupByDay,
-  importProjectFile,
   listProjects,
   listVersions,
   matchProjects,
@@ -39,6 +39,13 @@ afterEach(async () => {
   vi.useRealTimers();
   await db.delete();
 });
+
+/** Imports a file into the library as a project of its own. */
+const importProjectFile = async (database: AppDb, text: string) => {
+  const file = await parseProjectFile(text);
+  const projectId = await addImportedProject(database, file, { asCopy: true });
+  return { projectId, warnings: file.warnings };
+};
 
 const rename = (data: Project, name: string): Project => {
   const next = structuredClone(data);

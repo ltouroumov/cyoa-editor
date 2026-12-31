@@ -5,9 +5,8 @@ import { equals, isNil } from 'ramda';
 import { DefaultProject } from '~/lib/editor/defaults';
 import { countContent, readVersionData } from '~/lib/editor/versionData';
 import { ImportError } from '~/lib/import/ImportError';
-import { importProject, toProjectFile } from '~/lib/import/project';
+import { toProjectFile } from '~/lib/import/project';
 import { upgradeProject } from '~/lib/import/upgrade';
-import type { ImportWarning } from '~/lib/import/warnings';
 import { copyData } from '~/lib/shared/copy';
 import type { AppDb } from '~/lib/shared/db';
 import { cleanDetails } from '~/lib/shared/projectDetails';
@@ -32,7 +31,7 @@ export class StaleSaveError extends LibraryError {
 /** A save updates the current version while it is younger than this. */
 export const VERSION_WINDOW_SECS = 300;
 
-type NewProject = Omit<EditorProject, 'id'>;
+export type NewProject = Omit<EditorProject, 'id'>;
 
 /** A history entry about to be added. */
 type NewVersion = Omit<
@@ -72,7 +71,7 @@ const savedNow = (
 });
 
 /** Every key, as Dexie removes a property that is set to `undefined`. */
-const detailKeys = ({
+export const detailKeys = ({
   name,
   tags,
   author,
@@ -129,26 +128,6 @@ export async function createProject(db: AppDb, name: string): Promise<number> {
     newProject(details),
     savedNow(copyData(DefaultProject), details, 1),
   );
-}
-
-export async function importProjectFile(
-  db: AppDb,
-  text: string,
-): Promise<{ projectId: number; warnings: ImportWarning[] }> {
-  let input: unknown;
-  try {
-    input = JSON.parse(text);
-  } catch {
-    throw new ImportError('Not a JSON file');
-  }
-  const { details, data, warnings } = await importProject(input);
-  const name = details.name || 'Imported Project';
-  const projectId = await addProject(
-    db,
-    newProject({ ...details, name }),
-    savedNow(data, { ...details, name }, 1),
-  );
-  return { projectId, warnings };
 }
 
 /** Stored data as a current project, or why it cannot be one. */
