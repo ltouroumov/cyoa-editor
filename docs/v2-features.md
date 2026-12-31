@@ -3,7 +3,7 @@
 What the [V2 format](formats/v2.md), the editor and a future V2 viewer can do,
 today and in the plan. It also replaces the old V1 feature parity tracker.
 
-Last reviewed: 2026-12-30. Statuses come from reading the code, not from trying
+Last reviewed: 2026-12-31. Statuses come from reading the code, not from trying
 each feature in the browser.
 
 ## Reading the tables
@@ -43,8 +43,8 @@ later.
 | Create a project | `[Done]` | |
 | Open a project | `[Done]` | |
 | Search projects by name | `[Done]` | |
-| Delete a project | `[Partial]` | Soft delete; no way to restore yet |
-| Recover deleted projects | `[Missing]` | |
+| Delete a project | `[Done]` | Soft delete |
+| Recover deleted projects | `[Done]` | Restore or export from the library |
 | Clone a project | `[Done]` | Copies the latest saved state, not the history |
 | Last modified date | `[Done]` | |
 | Tags | `[Done]` | Edited with the project details |
