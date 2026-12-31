@@ -70,7 +70,7 @@ later.
 | Auto-save, with a choice of interval | `[Done]` | |
 | Save on close, and warn before losing changes | `[Done]` | |
 | Save status indicator | `[Done]` | |
-| Handle the same project open in two tabs | `[Missing]` | The last save wins and can silently overwrite the other tab's work |
+| Handle the same project open in two tabs | `[Done]` | One tab edits, the others are read-only and can take over |
 | Version history | `[Done]` | Browse and restore from the library or the editor menu |
 | Prune old data | `[Done]` | Old versions are pruned and compressed. A deleted project keeps every version for 10 days, then the 10 latest, from 21 days the latest, and is removed after 30 |
 
