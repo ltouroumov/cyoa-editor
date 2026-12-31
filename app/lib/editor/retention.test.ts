@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { type VersionTime, versionsToDelete } from '~/lib/editor/retention';
+import {
+  type VersionTime,
+  deletedKeepCount,
+  versionsBeyondLatest,
+  versionsToDelete,
+} from '~/lib/editor/retention';
 
 const at = (day: number, hour = 12, minute = 0) =>
   new Date(2026, 0, day, hour, minute);
@@ -69,5 +74,34 @@ describe('version retention', () => {
     }
     const once = new Set(versionsToDelete(all));
     expect(kept).toEqual(all.filter((v) => !once.has(v.id)));
+  });
+});
+
+describe('deleted project retention', () => {
+  const DAY = 24 * 60 * 60 * 1000;
+
+  it.each([
+    [-1, Infinity],
+    [0, Infinity],
+    [10 * DAY - 1, Infinity],
+    [10 * DAY, 10],
+    [21 * DAY - 1, 10],
+    [21 * DAY, 1],
+    [30 * DAY - 1, 1],
+    [30 * DAY, 0],
+  ])('at an age of %i ms keeps %s versions', (age, count) => {
+    expect(deletedKeepCount(age)).toBe(count);
+  });
+
+  it('drops all but the latest versions, in any order', () => {
+    const versions = list(at(1), at(3), at(2), at(4));
+    expect(versionsBeyondLatest(versions, 2).sort()).toEqual([1, 3]);
+    expect(versionsBeyondLatest(versions, 10)).toEqual([]);
+  });
+
+  it('counts the current version among those kept', () => {
+    const versions = list(at(1), at(3), at(2));
+    expect(versionsBeyondLatest(versions, 1, 1).sort()).toEqual([2, 3]);
+    expect(versionsBeyondLatest(versions, 2, 1)).toEqual([3]);
   });
 });

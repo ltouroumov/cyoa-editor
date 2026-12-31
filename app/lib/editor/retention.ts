@@ -58,3 +58,27 @@ export function versionsToDelete(
   }
   return unwanted;
 }
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** How many versions a project deleted this long ago keeps; 0 removes it. */
+export function deletedKeepCount(ageMs: number): number {
+  if (ageMs < 10 * DAY_MS) return Infinity;
+  if (ageMs < 21 * DAY_MS) return 10;
+  if (ageMs < 30 * DAY_MS) return 1;
+  return 0;
+}
+
+/** All but the `count` latest versions, the current one counted among those. */
+export function versionsBeyondLatest(
+  versions: VersionTime[],
+  count: number,
+  currentId?: number,
+): number[] {
+  const rank = ({ id, time }: VersionTime) =>
+    id === currentId ? Infinity : time.getTime();
+  return [...versions]
+    .sort((a, b) => rank(b) - rank(a))
+    .slice(count)
+    .map((version) => version.id);
+}
