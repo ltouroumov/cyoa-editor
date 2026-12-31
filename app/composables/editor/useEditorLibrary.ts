@@ -7,6 +7,7 @@ import {
   createProject,
   importProjectFile,
   openProject,
+  restoreVersion as restoreStoredVersion,
   saveVersion,
   updateDetails,
 } from '~/lib/editor/library';
@@ -91,6 +92,23 @@ export function useEditorLibrary() {
     });
   }
 
+  /** Call through `useEditorAutoSave`, which saves the open project first. */
+  async function restoreVersion(projectId: number, versionId: number) {
+    const restored = await restoreStoredVersion(dexie, projectId, versionId);
+    requestVersionMaintenance(projectId);
+    if (editorStore.project?.id !== projectId) return;
+
+    await editorStore.withLoadingState(async () => {
+      // The open screen may not exist in the restored data.
+      editorStore.clearStack('content');
+      // Open forms unmount first, so that none writes into the new data.
+      await nextTick();
+      projectStore.importData(restored.data);
+      editorStore.project = restored.project;
+      editorStore.version = restored.version;
+    });
+  }
+
   async function saveDetails(projectId: number, details: ProjectDetails) {
     const project = await updateDetails(dexie, projectId, details);
     if (editorStore.project?.id === projectId) editorStore.project = project;
@@ -103,6 +121,7 @@ export function useEditorLibrary() {
     loadProject,
     unloadProject,
     saveProject,
+    restoreVersion,
     initializeFromHash,
   };
 }
