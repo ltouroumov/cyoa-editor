@@ -170,6 +170,20 @@ describe('save scheduler', () => {
     expect(scheduler.isDirty()).toBe(false);
   });
 
+  it('flushes a save that was queued behind the running one', async () => {
+    const { scheduler, calls, finish } = setup();
+    // Nothing is unsaved, so `flush` only waits for the running save.
+    void scheduler.save();
+    let result: boolean | undefined;
+    void scheduler.flush().then((saved) => (result = saved));
+    void scheduler.save();
+    await finish();
+    expect(calls).toHaveLength(2);
+    expect(result).toBeUndefined();
+    await finish();
+    expect(result).toBe(true);
+  });
+
   it('takes what forms hold into an automatic save', async () => {
     const { scheduler, edit, finish, form } = setup();
     edit();

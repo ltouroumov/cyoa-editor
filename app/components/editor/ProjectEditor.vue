@@ -17,7 +17,12 @@
         <div class="border-t border-surface-700"></div>
       </template>
       <template #content>
-        <component :is="screen.component" v-bind="screen.props ?? {}" />
+        <!-- Keyed, so that a form is closed with its edits, not reused. -->
+        <component
+          :is="screen.component"
+          :key="JSON.stringify(screen.props)"
+          v-bind="screen.props ?? {}"
+        />
       </template>
     </Card>
   </div>

@@ -157,29 +157,45 @@ const unstoredVersion = (
   counts: countContent(data),
 });
 
-/** With `write: false` nothing is stored, for a tab that only reads. */
+/**
+ * With `write: false` nothing is stored, for a tab that only reads. `claim` is
+ * for a tab that takes over: it marks the version in the transaction that
+ * reads it, so a save by the tab that wrote before is either in what is read,
+ * or refused.
+ */
 export async function openProject(
   db: AppDb,
   projectId: number,
-  { write } = { write: true },
+  { write, claim }: { write: boolean; claim?: boolean } = { write: true },
 ): Promise<{
   project: EditorProject;
   version: EditorProjectVersion;
   data: Project;
 }> {
-  const project = await findProject(db, projectId);
-
-  let version: EditorProjectVersion;
-  if (!isNil(project.currentVersionId)) {
-    version = await findVersion(db, project.currentVersionId);
-  } else if (write) {
-    version = await addVersion(db, projectId, DefaultProject);
-    await db.editor_projects.update(projectId, {
-      currentVersionId: version.id,
-    });
-  } else {
-    version = unstoredVersion(projectId, DefaultProject);
-  }
+  const readCurrent = async () => {
+    const project = await findProject(db, projectId);
+    let version: EditorProjectVersion;
+    if (!isNil(project.currentVersionId)) {
+      version = await findVersion(db, project.currentVersionId);
+      if (write && claim) {
+        version.version = (version.version ?? 0) + 1;
+        await db.editor_projects_versions.update(version.id, {
+          version: version.version,
+        });
+      }
+    } else if (write) {
+      version = await addVersion(db, projectId, DefaultProject);
+      await db.editor_projects.update(projectId, {
+        currentVersionId: version.id,
+      });
+    } else {
+      version = unstoredVersion(projectId, DefaultProject);
+    }
+    return { project, version };
+  };
+  const { project, version } = write
+    ? await writing(db, readCurrent)
+    : await readCurrent();
 
   return { project, version, data: await readData(version.data) };
 }
@@ -205,6 +221,23 @@ async function updateVersion(
   return { ...current, updatedAt: now, version, counts };
 }
 
+/** Refuses to go on if `current` is no longer what is stored. */
+async function checkCurrent(
+  db: AppDb,
+  project: EditorProject,
+  current: EditorProjectVersion,
+): Promise<void> {
+  const stored = await findVersion(db, current.id);
+  // Two writers can reach the same counter, so the time is compared too.
+  if (
+    project.currentVersionId !== current.id ||
+    stored.version !== current.version ||
+    stored.updatedAt?.getTime() !== current.updatedAt?.getTime()
+  ) {
+    throw new StaleSaveError();
+  }
+}
+
 export function saveVersion(
   db: AppDb,
   current: EditorProjectVersion,
@@ -220,15 +253,7 @@ export function saveVersion(
   return writing(db, async () => {
     const { projectId } = current;
     const project = await findProject(db, projectId);
-    const stored = await findVersion(db, current.id);
-    // Two writers can reach the same counter, so the time is compared too.
-    if (
-      project.currentVersionId !== current.id ||
-      stored.version !== current.version ||
-      stored.updatedAt?.getTime() !== current.updatedAt?.getTime()
-    ) {
-      throw new StaleSaveError();
-    }
+    await checkCurrent(db, project, current);
 
     const saved = isNew
       ? await addVersion(db, projectId, copy)
@@ -390,11 +415,15 @@ export async function listVersions(
   );
 }
 
-/** Adds a new current version holding an older one's data. */
+/**
+ * Adds a new current version holding an older one's data. `current` is the
+ * version this tab has open, if any; refused when it is no longer the latest.
+ */
 export async function restoreVersion(
   db: AppDb,
   projectId: number,
   versionId: number,
+  current?: EditorProjectVersion,
 ): Promise<{
   project: EditorProject;
   version: EditorProjectVersion;
@@ -409,12 +438,13 @@ export async function restoreVersion(
   const data = await readData(source.data);
 
   return writing(db, async () => {
-    const { currentVersion } = await findProject(db, projectId);
+    const before = await findProject(db, projectId);
+    if (current) await checkCurrent(db, before, current);
     const version = await addVersion(db, projectId, data);
     await db.editor_projects.update(projectId, {
       updatedAt: version.createdAt,
       currentVersionId: version.id,
-      currentVersion: currentVersion + 1,
+      currentVersion: before.currentVersion + 1,
     });
     const project = await findProject(db, projectId);
     return { project, version, data };

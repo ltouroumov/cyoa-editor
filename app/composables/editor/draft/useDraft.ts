@@ -30,10 +30,11 @@ export function useDraft<T>(
   let isHeld = false;
 
   const doFlush = (value: T): void => {
-    if ($editor.readOnly) {
-      isHeld = true;
-      return;
-    }
+    if ($editor.readOnly) isHeld = true;
+    else write(value);
+  };
+
+  const write = (value: T): void => {
     isWriting = true;
     setToStore(value);
     $project.markDirty();
@@ -79,6 +80,9 @@ export function useDraft<T>(
 
   onUnmounted(() => {
     debouncedFlush.flush();
+    // Nothing is left to hold the edit. The handover saves it if it still can;
+    // if it fails, the edit is there for the next save.
+    if (isHeld && $editor.handingOver) write(draft.value);
     removePending();
   });
 

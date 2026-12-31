@@ -68,19 +68,20 @@ export function createSaveScheduler(options: {
 
   /** `asked` means someone is waiting, so a failure is always reported. */
   function request(manual: boolean, asked: boolean): Promise<boolean> {
-    if (running) {
-      if (!next) {
-        const queued = { manual, asked, done: Promise.resolve(true) };
-        queued.done = running.then(() => {
-          next = null;
-          return request(queued.manual, queued.asked);
-        });
-        next = queued;
-      } else {
-        next.manual ||= manual;
-        next.asked ||= asked;
-      }
+    // Also when the running save has just ended and the queued one starts next.
+    if (next) {
+      next.manual ||= manual;
+      next.asked ||= asked;
       return next.done;
+    }
+    if (running) {
+      const queued = { manual, asked, done: Promise.resolve(true) };
+      queued.done = running.then(() => {
+        next = null;
+        return request(queued.manual, queued.asked);
+      });
+      next = queued;
+      return queued.done;
     }
 
     running = run(manual, asked).finally(() => {
@@ -91,13 +92,14 @@ export function createSaveScheduler(options: {
     return running;
   }
 
+  /** Saves until nothing is unsaved, running or queued. `false`: it failed. */
   async function flush(): Promise<boolean> {
     for (;;) {
       // Also after a save, as forms may have taken edits during it.
       options.beforeSave?.();
-      if (!running && !isDirty()) return true;
-      const saved = running && !isDirty() ? running : request(false, true);
-      if (!(await saved)) return false;
+      const saving = isDirty() ? request(false, true) : (next?.done ?? running);
+      if (!saving) return true;
+      if (!(await saving)) return false;
     }
   }
 

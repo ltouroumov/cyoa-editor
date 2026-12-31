@@ -56,11 +56,15 @@ export const useProjectSession = defineStore('editor/session', () => {
     $editor.toggleOmniBar(false);
   }
 
-  /** `write`: this tab writes, or is about to. */
-  function refresh(mine: Opened, write: boolean): Promise<void> {
+  /** `write`: this tab writes, or is about to. `claim`: it takes over. */
+  function refresh(
+    mine: Opened,
+    how: { write: boolean; claim?: boolean },
+  ): Promise<void> {
+    const isCurrent = () => current === mine;
     const done = mine.refreshed.then(async () => {
-      if (current !== mine) return;
-      if (!(await $library.refreshProject({ write }))) return;
+      if (!isCurrent()) return;
+      if (!(await $library.refreshProject({ ...how, isCurrent }))) return;
       $autoSave.discard();
       // Forms take in the new data before anything can be edited.
       await nextTick();
@@ -70,7 +74,7 @@ export const useProjectSession = defineStore('editor/session', () => {
   }
 
   function refreshReader(mine: Opened) {
-    refresh(mine, false).catch((error: unknown) =>
+    refresh(mine, { write: false }).catch((error: unknown) =>
       console.error('Could not reload the project', error),
     );
   }
@@ -127,7 +131,7 @@ export const useProjectSession = defineStore('editor/session', () => {
   const createHost = (mine: Opened): RoleHost => ({
     async prepareToWrite() {
       // Stores the first version if there is none, so that saves have one.
-      await refresh(mine, true);
+      await refresh(mine, { write: true, claim: true });
     },
     async handOver() {
       if (!(await mine.loaded.promise) || current !== mine) return false;
@@ -187,7 +191,10 @@ export const useProjectSession = defineStore('editor/session', () => {
     }
 
     const write = $editor.role === 'writer';
-    const isLoaded = await $library.loadProject(projectId, { write });
+    const isLoaded = await $library.loadProject(projectId, {
+      write,
+      isCurrent: () => current === mine,
+    });
     if (current !== mine) {
       // The editor was left meanwhile: nothing may stay open without a role.
       if (isLoaded && !current) await $library.unloadProject();
@@ -235,7 +242,7 @@ export const useProjectSession = defineStore('editor/session', () => {
     if (!mine) return;
     mine.session?.stepDown();
     // Without Web Locks the tab stays the writer.
-    await refresh(mine, $editor.role === 'writer');
+    await refresh(mine, { write: $editor.role === 'writer' });
   });
 
   // Sync, so that the next project never opens within this session.

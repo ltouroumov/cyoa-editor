@@ -192,6 +192,33 @@ describe('editor library', () => {
     expect(data.content.objects['@default']!.name).toBe('first');
   });
 
+  it('refuses what an older writer saves or restores after a claim', async () => {
+    const id = await createProject(db, 'A');
+    const old = await openProject(db, id);
+    const claimed = await openProject(db, id, { write: true, claim: true });
+
+    await expect(
+      saveVersion(db, old.version, rename(old.data, 'old')),
+    ).rejects.toThrow(StaleSaveError);
+    await expect(
+      restoreVersion(db, id, old.version.id, old.version),
+    ).rejects.toThrow(StaleSaveError);
+    await saveVersion(db, claimed.version, rename(claimed.data, 'new'));
+    const { data } = await openProject(db, id);
+    expect(data.content.objects['@default']!.name).toBe('new');
+  });
+
+  it('loads a save that comes just before the claim', async () => {
+    const id = await createProject(db, 'A');
+    const old = await openProject(db, id);
+    const [, claimed] = await Promise.all([
+      saveVersion(db, old.version, rename(old.data, 'last')),
+      openProject(db, id, { write: true, claim: true }),
+    ]);
+    expect(claimed.data.content.objects['@default']!.name).toBe('last');
+    await saveVersion(db, claimed.version, claimed.data);
+  });
+
   it('refuses a save from a tab left on an older version', async () => {
     const id = await createProject(db, 'A');
     const first = await openProject(db, id);
@@ -544,6 +571,22 @@ describe('version history', () => {
       currentVersion: before!.currentVersion,
     });
     expect(await db.editor_projects_versions.count()).toBe(count);
+  });
+
+  it('refuses to restore over a change made elsewhere', async () => {
+    const { id, oldId } = await twoVersions();
+    const mine = await openProject(db, id);
+    const other = await openProject(db, id);
+    await saveVersion(db, other.version, rename(other.data, 'theirs'));
+    const count = await db.editor_projects_versions.count();
+
+    await expect(restoreVersion(db, id, oldId, mine.version)).rejects.toThrow(
+      StaleSaveError,
+    );
+    expect(await db.editor_projects_versions.count()).toBe(count);
+    const now = await openProject(db, id);
+    expect(now.data.content.objects['@default']!.name).toBe('theirs');
+    await restoreVersion(db, id, oldId, now.version);
   });
 
   it('groups versions by local day', () => {
