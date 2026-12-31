@@ -255,17 +255,39 @@ export async function deleteProject(
   });
 }
 
-export function listProjects(db: AppDb): Promise<EditorProject[]> {
-  return db.editor_projects.filter((project) => !project.deleted).toArray();
+/** Removes the deletion mark; versions and details were never touched. */
+export function restoreProject(db: AppDb, projectId: number): Promise<void> {
+  return writing(db, async () => {
+    // `update` also returns 0 when there is nothing to change.
+    if (!(await db.editor_projects.get(projectId))) {
+      throw new LibraryError('This project no longer exists.');
+    }
+    await db.editor_projects.update(projectId, {
+      deleted: undefined,
+      deletedAt: undefined,
+    });
+  });
+}
+
+export function listProjects(
+  db: AppDb,
+  { includeDeleted = false } = {},
+): Promise<EditorProject[]> {
+  return db.editor_projects
+    .filter((project) => includeDeleted || !project.deleted)
+    .toArray();
 }
 
 export function matchProjects(
   projects: EditorProject[],
   search: string,
+  showDeleted = false,
 ): EditorProject[] {
   const needle = search.toLowerCase();
-  return projects.filter((project) =>
-    project.name.toLowerCase().includes(needle),
+  return projects.filter(
+    (project) =>
+      (showDeleted || !project.deleted) &&
+      project.name.toLowerCase().includes(needle),
   );
 }
 
@@ -281,9 +303,14 @@ export async function exportProject(
   db: AppDb,
   projectId: number,
 ): Promise<{ fileName: string; content: string }> {
-  const { project, data } = await openProject(db, projectId);
+  // Not `openProject`: a deleted project can be exported, and nothing is written.
+  const project = await db.editor_projects.get(projectId);
+  if (!project) throw new LibraryError('This project no longer exists.');
+  const data = isNil(project.currentVersionId)
+    ? DefaultProject
+    : (await findVersion(db, project.currentVersionId)).data;
   return {
     fileName: exportFileName(project.name),
-    content: toProjectFile(data, project),
+    content: toProjectFile(readData(data), project),
   };
 }

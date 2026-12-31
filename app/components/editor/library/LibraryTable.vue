@@ -1,12 +1,22 @@
 <template>
   <div class="row pt-2">
     <div class="col-12">
-      <InputGroup>
-        <InputGroupAddon>
-          <i class="iconify solar--magnifer-line-duotone"></i>
-        </InputGroupAddon>
-        <InputText v-model="search" placeholder="Search ..." />
-      </InputGroup>
+      <div class="flex flex-row gap-2">
+        <InputGroup class="grow">
+          <InputGroupAddon>
+            <i class="iconify solar--magnifer-line-duotone"></i>
+          </InputGroupAddon>
+          <InputText v-model="search" placeholder="Search ..." />
+        </InputGroup>
+        <Button
+          icon="iconify solar--filter-line-duotone"
+          title="Filter"
+          :severity="showDeleted ? undefined : 'secondary'"
+          :outlined="!showDeleted"
+          @click="filterMenu.toggle($event)"
+        />
+        <Menu ref="filterMenu" :popup="true" :model="filterOptions" />
+      </div>
       <DataView :value="visible" data-key="id">
         <template #list="{ items }">
           <div class="flex flex-col">
@@ -18,18 +28,30 @@
                     index !== 0,
                 }"
               >
-                <div>
+                <div :class="{ 'opacity-60': item.deleted }">
                   <Skeleton width="10rem" height="6rem" animation="none" />
                 </div>
                 <div class="flex flex-col grow gap-3 min-w-0">
                   <div class="flex flex-row items-start">
-                    <div class="flex flex-col grow gap-1 min-w-0">
-                      <h2
-                        class="text-amber-500 text-2xl bold wrap-anywhere hover:underline hover:cursor-pointer"
-                        @click="doLoad(item.id)"
-                      >
-                        {{ item.name }}
-                      </h2>
+                    <div
+                      class="flex flex-col grow gap-1 min-w-0"
+                      :class="{ 'opacity-60': item.deleted }"
+                    >
+                      <div class="flex flex-row flex-wrap items-center gap-2">
+                        <h2
+                          class="text-amber-500 text-2xl bold wrap-anywhere min-w-0"
+                          :class="{
+                            'hover:underline hover:cursor-pointer':
+                              !item.deleted,
+                          }"
+                          @click="item.deleted || doLoad(item.id)"
+                        >
+                          {{ item.name }}
+                        </h2>
+                        <Tag v-if="item.deleted" severity="secondary">
+                          {{ deletedLabel(item) }}
+                        </Tag>
+                      </div>
                       <span class="text-sm text-surface-500">
                         <span>
                           Last Modified:
@@ -65,6 +87,7 @@
                     </div>
                     <div class="flex flex-row gap-1">
                       <IconButton
+                        v-if="!item.deleted"
                         severity="secondary"
                         icon="iconify solar--pen-bold-duotone"
                         title="Project details"
@@ -74,19 +97,29 @@
                         v-if="item.currentVersionId"
                         severity="secondary"
                         icon="iconify solar--file-download-line-duotone"
+                        title="Export"
                         @click="doDownload(item.id)"
                       />
-                      <IconButton
+                      <Button
+                        v-if="item.deleted"
                         severity="secondary"
-                        icon="iconify solar--copy-bold-duotone"
-                        @click="doClone(item.id)"
+                        icon="iconify solar--restart-bold"
+                        label="Restore"
+                        @click="doRestore(item.id)"
                       />
-                      <div class="border-l border-surface-700 mx-1"></div>
-                      <IconButton
-                        severity="danger"
-                        icon="iconify solar--trash-bin-trash-linear"
-                        @click="doDelete(item)"
-                      />
+                      <template v-else>
+                        <IconButton
+                          severity="secondary"
+                          icon="iconify solar--copy-bold-duotone"
+                          @click="doClone(item.id)"
+                        />
+                        <div class="border-l border-surface-700 mx-1"></div>
+                        <IconButton
+                          severity="danger"
+                          icon="iconify solar--trash-bin-trash-linear"
+                          @click="doDelete(item)"
+                        />
+                      </template>
                     </div>
                   </div>
                 </div>
@@ -106,6 +139,7 @@
 
 <script setup lang="ts">
 import { format } from 'date-fns';
+import type { MenuItem } from 'primevue/menuitem';
 
 import { useEditorLibrary } from '~/composables/editor/useEditorLibrary';
 import { useProjectDetailsDialog } from '~/composables/editor/useProjectDetailsDialog';
@@ -117,6 +151,7 @@ import {
   exportProject,
   listProjects,
   matchProjects,
+  restoreProject,
 } from '~/lib/editor/library';
 import { downloadBlob } from '~/lib/shared/download';
 import type { EditorProject } from '~/lib/shared/tables/editor_projects';
@@ -128,11 +163,31 @@ const $confirm = useConfirm();
 const $toast = useToast();
 
 const search = ref<string>('');
-const projects = useLiveQuery<EditorProject[]>(() => listProjects(dexie));
-// The live query only follows the database, not the search box.
-const visible = computed(() =>
-  matchProjects(projects.value ?? [], search.value),
+// Off again each time the library is opened: the component is remounted.
+const showDeleted = ref(false);
+const filterMenu = ref();
+const filterOptions = computed((): MenuItem[] => [
+  {
+    label: 'Show deleted projects',
+    icon: showDeleted.value
+      ? 'iconify solar--check-circle-line-duotone'
+      : undefined,
+    command: () => {
+      showDeleted.value = !showDeleted.value;
+    },
+  },
+]);
+
+const projects = useLiveQuery<EditorProject[]>(() =>
+  listProjects(dexie, { includeDeleted: true }),
 );
+// The live query only follows the database, not the search box or the menu.
+const visible = computed(() =>
+  matchProjects(projects.value ?? [], search.value, showDeleted.value),
+);
+
+const deletedLabel = ({ deletedAt }: EditorProject) =>
+  deletedAt ? `Deleted ${format(deletedAt, 'yyyy-MM-dd')}` : 'Deleted';
 
 /** Runs a library action, and shows why when it fails. */
 const attempt = async (summary: string, action: () => Promise<unknown>) => {
@@ -161,6 +216,9 @@ const doDownload = (id: number) =>
 
 const doClone = (id: number) =>
   attempt('Could not clone the project', () => cloneProject(dexie, id));
+
+const doRestore = (id: number) =>
+  attempt('Could not restore the project', () => restoreProject(dexie, id));
 
 const doDelete = (project: EditorProject) => {
   $confirm.require({
