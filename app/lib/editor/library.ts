@@ -2,7 +2,7 @@
 import { isNil } from 'ramda';
 
 import { DefaultProject } from '~/lib/editor/defaults';
-import { readVersionData } from '~/lib/editor/versionData';
+import { countContent, readVersionData } from '~/lib/editor/versionData';
 import { ImportError } from '~/lib/import/ImportError';
 import { importProject, toProjectFile } from '~/lib/import/project';
 import { upgradeProject } from '~/lib/import/upgrade';
@@ -43,6 +43,7 @@ const addVersion = async (
     data: copyData(data),
     createdAt: new Date(),
     version: 1,
+    counts: countContent(data),
   };
   const id = (await db.editor_projects_versions.add(version))!;
   return { ...version, id };
@@ -164,16 +165,18 @@ async function updateVersion(
   now: Date,
 ): Promise<EditorProjectVersion> {
   const version = (current.version ?? 0) + 1;
+  const counts = countContent(data);
   // Dexie does not fail when there is nothing to update.
   const updated = await db.editor_projects_versions.update(current.id, {
     data,
     updatedAt: now,
     version,
+    counts,
   });
   if (!updated) {
     throw new LibraryError('The saved data of this project is missing.');
   }
-  return { ...current, version };
+  return { ...current, version, counts };
 }
 
 export function saveVersion(

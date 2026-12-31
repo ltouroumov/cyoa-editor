@@ -50,6 +50,26 @@ describe('editor library', () => {
     expect(data).toEqual(DefaultProject);
   });
 
+  it('stores counts with every write of a version', async () => {
+    const id = await createProject(db, 'A');
+    const { version } = await openProject(db, id);
+    const stored = async (versionId: number) =>
+      (await db.editor_projects_versions.get(versionId))!.counts;
+    expect(await stored(version.id)).toEqual({ pages: 1, choices: 0 });
+
+    const data = structuredClone(DefaultProject);
+    data.content.objects['p'] = { id: 'p', type: 'page', name: 'P' } as any;
+    data.content.children['@root']!.push({ id: 'p' });
+    const updated = await saveVersion(db, version, data);
+    expect(updated.id).toBe(version.id);
+    expect(await stored(version.id)).toEqual({ pages: 2, choices: 0 });
+
+    const added = await saveVersion(db, updated, DefaultProject, {
+      forceNew: true,
+    });
+    expect(await stored(added.id)).toEqual({ pages: 1, choices: 0 });
+  });
+
   it('rejects a blank name', async () => {
     await expect(createProject(db, '   ')).rejects.toThrow(LibraryError);
     expect(await db.editor_projects.count()).toBe(0);

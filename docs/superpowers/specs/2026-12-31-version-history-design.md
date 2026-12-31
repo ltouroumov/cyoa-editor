@@ -47,7 +47,8 @@ Yesterday
 
 - Newest first, grouped by local day. A version's time is when it was last
   written (`updatedAt`, else `createdAt`).
-- Counts are pages and choices; addons are not choices.
+- Counts are pages and choices still linked into the project; addons are not
+  choices, and the backpack page is not a page (my call).
 - The current version is marked and has no Restore button.
 - A version that has not been counted yet shows its time only.
 - Deleted projects, and projects with nothing saved, have no history button.

@@ -1,5 +1,30 @@
 /** The stored form of a version's data. Also used by the maintenance worker. */
+import type { VersionCounts } from '~/lib/shared/tables/editor_projects';
 import type { Project } from '~/lib/types/v2';
+import { ObjectType } from '~/lib/types/v2/objects/base';
+
+/**
+ * Counts what is linked into the project: deletions leave orphaned objects
+ * behind. The backpack page is not counted, but what it holds is.
+ */
+export function countContent({ content, config }: Project): VersionCounts {
+  const counts = { pages: 0, choices: 0 };
+  const seen = new Set<string>();
+  const queue = ['@root'];
+  for (const parentId of queue) {
+    for (const { id } of content.children[parentId] ?? []) {
+      if (seen.has(id)) continue;
+      seen.add(id);
+      queue.push(id);
+      const type = content.objects[id]?.type;
+      if (type === ObjectType.choice) counts.choices++;
+      if (type === ObjectType.page && id !== config.backpack.page) {
+        counts.pages++;
+      }
+    }
+  }
+  return counts;
+}
 
 export function compressData(data: Project): Promise<Blob> {
   const stream = new Blob([JSON.stringify(data)])
