@@ -242,6 +242,20 @@ describe('replacing the open project', () => {
     expect(calls).toEqual([{ manual: true }]);
   });
 
+  it('runs the work only after a save queued during the first', async () => {
+    const { scheduler, calls, edit, finish } = setup();
+    const work = vi.fn(async () => {});
+    edit();
+    const done = scheduler.replace(work);
+    void scheduler.save();
+    await finish();
+    expect(calls).toHaveLength(2);
+    expect(work).not.toHaveBeenCalled();
+    await finish();
+    expect(await done).toBe(true);
+    expect(work).toHaveBeenCalledOnce();
+  });
+
   it('counts an edit of the replaced project as saved', async () => {
     const { scheduler, edit } = setup();
     await scheduler.replace(async () => edit());

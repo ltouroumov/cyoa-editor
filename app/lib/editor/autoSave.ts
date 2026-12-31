@@ -105,7 +105,11 @@ export function createSaveScheduler(options: {
    * the meantime wait for it. `false`: not saved, and `work` not run.
    */
   async function replace(work: () => Promise<void>): Promise<boolean> {
-    if (!(await flush())) return false;
+    // A queued save can start between `flush` returning and this resuming.
+    // Nothing may be awaited from the check until `running` is taken.
+    do {
+      if (!(await flush())) return false;
+    } while (running || next);
 
     let failure: { error: unknown } | undefined;
     // Never rejects: a queued save follows it with `then`.
