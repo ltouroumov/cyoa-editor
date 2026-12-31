@@ -11,7 +11,14 @@
       <MenuBarItem v-for="(tab, idx) in TABS" :key="idx" :item="tab" />
     </ul>
     <div class="flex flex-row items-center gap-2">
-      <AutoSaveStatus />
+      <div
+        v-if="editorStore.role === 'writer' && session.readers > 0"
+        class="text-sm text-muted-color"
+      >
+        Editing · {{ session.readers }} other
+        {{ session.readers === 1 ? 'tab' : 'tabs' }}
+      </div>
+      <AutoSaveStatus v-if="editorStore.role !== 'reader'" />
       <Button
         :unstyled="true"
         class="flex flex-row items-center border border-surface-700 rounded ps-3 pe-2 py-1 relative cursor-pointer h-8"
@@ -47,12 +54,14 @@
         </div>
         <MenuItem
           icon="iconify solar--document-text-line-duotone"
+          :disabled="editorStore.readOnly"
           @click="showDetails()"
         >
           Project Details
         </MenuItem>
         <MenuItem
           icon="iconify solar--history-line-duotone"
+          :disabled="editorStore.readOnly"
           @click="showHistory()"
         >
           Version History
@@ -64,6 +73,7 @@
               : 'iconify solar--stopwatch-play-line-duotone'
           "
           icon-end="iconify solar--alt-arrow-right-line-duotone"
+          :disabled="editorStore.readOnly"
           @click="autoSaveMenu.toggle($event)"
         >
           <div class="flex flex-col">
@@ -84,6 +94,7 @@
         </MenuItem>
         <MenuItem
           icon="iconify solar--file-download-bold-duotone"
+          :disabled="editorStore.readOnly"
           @click="autoSaveUtils.saveNow()"
         >
           Save Project
@@ -109,11 +120,13 @@ import MenuItem from '~/components/editor/menu/MenuItem.vue';
 import { useEditorAutoSave } from '~/composables/editor/useEditorAutoSave';
 import { useEditorStore } from '~/composables/editor/useEditorStore';
 import { useProjectDetailsDialog } from '~/composables/editor/useProjectDetailsDialog';
+import { useProjectSession } from '~/composables/editor/useProjectSession';
 import { useVersionHistoryDialog } from '~/composables/editor/useVersionHistoryDialog';
 import type { MenuBarItemData } from '~/lib/types/editor/menu';
 
 const editorStore = useEditorStore();
 const autoSaveUtils = useEditorAutoSave();
+const session = useProjectSession();
 
 const autoSaveMenu = ref();
 

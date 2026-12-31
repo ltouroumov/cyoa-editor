@@ -1,6 +1,7 @@
 <template>
   <div class="flex flex-col p-2 gap-2 h-full w-full">
     <EditorMenuBar />
+    <ReadOnlyBanner v-if="editorStore.role === 'reader'" />
     <div v-if="preview">PREVIEW</div>
     <Card
       v-if="!preview"
@@ -31,6 +32,7 @@
 </template>
 
 <script setup lang="ts">
+import ReadOnlyBanner from '~/components/editor/ReadOnlyBanner.vue';
 import EditorBreadcrumbs from '~/components/editor/screens/EditorBreadcrumbs.vue';
 import { useEditorStore } from '~/composables/editor/useEditorStore';
 import { useScreenDispatch } from '~/composables/editor/useScreenDispatch';
