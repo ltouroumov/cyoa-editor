@@ -17,6 +17,7 @@ import {
   listProjects,
   matchProjects,
   openProject,
+  restoreProject,
   saveVersion,
   updateDetails,
 } from '~/lib/editor/library';
@@ -258,6 +259,57 @@ describe('editor library', () => {
     expect(await db.editor_projects_versions.count()).toBe(1);
     await expect(openProject(db, id)).rejects.toThrow(LibraryError);
     await expect(openProject(db, 999)).rejects.toThrow(LibraryError);
+  });
+
+  const deleted = async (name = 'A') => {
+    const id = await createProject(db, name);
+    await deleteProject(db, id);
+    return id;
+  };
+
+  it('lists deleted projects only when asked', async () => {
+    await deleted('Gone');
+    await createProject(db, 'Kept');
+    expect((await listProjects(db)).map((p) => p.name)).toEqual(['Kept']);
+
+    const all = await listProjects(db, { includeDeleted: true });
+    expect(all.map((p) => p.name)).toEqual(['Gone', 'Kept']);
+    expect(matchProjects(all, '').map((p) => p.name)).toEqual(['Kept']);
+    expect(matchProjects(all, 'go', true).map((p) => p.name)).toEqual(['Gone']);
+  });
+
+  it('restores a project as it was, also without a deletion date', async () => {
+    const id = await createProject(db, 'A');
+    await updateDetails(db, id, { name: 'A', author: 'Ann', tags: ['x'] });
+    const before = await db.editor_projects.get(id);
+    await db.editor_projects.update(id, { deleted: true });
+
+    await restoreProject(db, id);
+    await restoreProject(db, id);
+
+    expect(await db.editor_projects.get(id)).toEqual(before);
+    await expect(openProject(db, id)).resolves.toBeDefined();
+    await expect(restoreProject(db, 999)).rejects.toThrow(LibraryError);
+  });
+
+  it('exports a deleted project and leaves it deleted', async () => {
+    const id = await createProject(db, 'A');
+    const { version, data } = await openProject(db, id);
+    await saveVersion(db, version, rename(data, 'last'), { forceNew: true });
+    await deleteProject(db, id);
+
+    const file = JSON.parse((await exportProject(db, id)).content);
+    expect(file.content.objects['@default'].name).toBe('last');
+    expect(file.$project).toEqual({ name: 'A' });
+    expect((await db.editor_projects.get(id))!.deleted).toBe(true);
+  });
+
+  it('restores a project whose data cannot be exported', async () => {
+    const id = await deleted();
+    await db.editor_projects_versions.clear();
+    await expect(exportProject(db, id)).rejects.toThrow(LibraryError);
+    await restoreProject(db, id);
+    expect(await listProjects(db)).toHaveLength(1);
   });
 
   it('matches names ignoring case', () => {
