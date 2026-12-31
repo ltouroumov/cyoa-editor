@@ -1,13 +1,13 @@
 <template>
   <div class="flex flex-col gap-2">
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
+    <ReadOnlyArea class="grid grid-cols-1 md:grid-cols-3 gap-2">
       <div class="grid grid-cols-form gap-2 items-center">
         <label class="font-bold" for="pageName">Name</label>
         <InputText v-model="page.name" fluid />
       </div>
       <div>Layout</div>
       <div>Style</div>
-    </div>
+    </ReadOnlyArea>
     <DataView
       :value="children"
       data-key="id"
@@ -52,6 +52,7 @@
 <script setup lang="ts">
 import { filter, includes, isEmpty, toLower } from 'ramda';
 
+import ReadOnlyArea from '~/components/editor/utils/ReadOnlyArea.vue';
 import { useDraftObject } from '~/composables/editor/draft/useDraftObject';
 import { useProjectStore } from '~/composables/editor/useProjectStore';
 import { ObjectType } from '~/lib/types/v2/objects/base';

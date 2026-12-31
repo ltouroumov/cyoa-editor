@@ -1,11 +1,13 @@
 <template>
-  <IconButton
-    severity="secondary"
-    variant="outlined"
-    size="small"
-    icon="iconify solar--menu-dots-bold-duotone"
-    @click="openMenu($event)"
-  />
+  <ReadOnlyArea>
+    <IconButton
+      severity="secondary"
+      variant="outlined"
+      size="small"
+      icon="iconify solar--menu-dots-bold-duotone"
+      @click="openMenu($event)"
+    />
+  </ReadOnlyArea>
   <Menu ref="menu" :model="menuItems" :popup="true">
     <template #item="{ item }">
       <a
@@ -24,6 +26,7 @@ import type { MenuItem } from 'primevue/menuitem';
 import { filter } from 'ramda';
 import { match } from 'ts-pattern';
 
+import ReadOnlyArea from '~/components/editor/utils/ReadOnlyArea.vue';
 import { useProjectClipboard } from '~/composables/editor/useProjectClipboard';
 import { useProjectStore } from '~/composables/editor/useProjectStore';
 import { useProjectWriter } from '~/composables/editor/useProjectWriter';

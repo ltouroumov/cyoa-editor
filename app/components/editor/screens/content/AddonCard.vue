@@ -1,7 +1,9 @@
 <template>
   <div class="flex flex-col gap-2 rounded border border-surface-700 p-3">
     <div class="flex flex-row justify-between">
-      <AddonMove :addon-id="addonId" :index="index" />
+      <ReadOnlyArea>
+        <AddonMove :addon-id="addonId" :index="index" />
+      </ReadOnlyArea>
       <div class="flex flex-row gap-2">
         <CardMenu :object-id="addonId" :type="EntityType.Object" />
       </div>
@@ -44,6 +46,7 @@ import { isNil } from 'ramda';
 
 import AddonMove from '~/components/editor/screens/content/addon/AddonMove.vue';
 import ChoiceImage from '~/components/editor/screens/content/choice/ChoiceImage.vue';
+import ReadOnlyArea from '~/components/editor/utils/ReadOnlyArea.vue';
 import { useEditorStore } from '~/composables/editor/useEditorStore';
 import { useProjectStore } from '~/composables/editor/useProjectStore';
 import { EntityType } from '~/lib/types/v2/base';

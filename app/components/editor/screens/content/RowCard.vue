@@ -1,7 +1,9 @@
 <template>
   <div class="flex flex-col py-2 gap-2">
     <div class="flex flex-row gap-3 items-center">
-      <RowMove :row-id="rowId" :index="index" />
+      <ReadOnlyArea>
+        <RowMove :row-id="rowId" :index="index" />
+      </ReadOnlyArea>
       <div class="flex flex-col gap-2 grow justify-center">
         <div
           class="flex flex-row gap-2 items-center cursor-pointer group"
@@ -52,6 +54,7 @@ import { isNil } from 'ramda';
 
 import ChoiceImage from '~/components/editor/screens/content/choice/ChoiceImage.vue';
 import RowMove from '~/components/editor/screens/content/row/RowMove.vue';
+import ReadOnlyArea from '~/components/editor/utils/ReadOnlyArea.vue';
 import { useEditorStore } from '~/composables/editor/useEditorStore';
 import { useProjectClipboard } from '~/composables/editor/useProjectClipboard';
 import { useProjectStore } from '~/composables/editor/useProjectStore';

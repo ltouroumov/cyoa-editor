@@ -11,11 +11,11 @@
         <span class="font-bold">Clipboard</span>
       </div>
     </template>
-    <div class="flex flex-col gap-2">
+    <ReadOnlyArea class="flex flex-col gap-2">
       <template v-for="item in projectStore.clipboard" :key="item.id">
         <ClipboardEntry :entry="item" />
       </template>
-    </div>
+    </ReadOnlyArea>
     <template #footer>
       <div class="flex flex-col items-center gap-2">
         <Paginator
@@ -31,6 +31,7 @@
 
 <script setup lang="ts">
 import ClipboardEntry from '~/components/editor/panels/clipboard/ClipboardEntry.vue';
+import ReadOnlyArea from '~/components/editor/utils/ReadOnlyArea.vue';
 import { useEditorStore } from '~/composables/editor/useEditorStore';
 import { useProjectStore } from '~/composables/editor/useProjectStore';
 

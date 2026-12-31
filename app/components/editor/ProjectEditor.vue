@@ -42,6 +42,14 @@ const { screen } = useScreenDispatch();
 
 const preview = ref<boolean>(false);
 
+// Popups sit on the body, out of reach of `inert`: an outside click closes them.
+watch(
+  () => editorStore.readOnly,
+  (readOnly) => {
+    if (readOnly) document.body.click();
+  },
+);
+
 const { ctrl_k, esc } = useMagicKeys({
   passive: false,
   onEventFired(e: KeyboardEvent) {
