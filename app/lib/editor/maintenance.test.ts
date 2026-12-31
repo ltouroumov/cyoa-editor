@@ -4,8 +4,17 @@ import Dexie from 'dexie';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DefaultProject } from '~/lib/editor/defaults';
-import { createProject, openProject, saveVersion } from '~/lib/editor/library';
-import { maintainVersions } from '~/lib/editor/maintenance';
+import {
+  createProject,
+  deleteProject,
+  openProject,
+  restoreProject,
+  saveVersion,
+} from '~/lib/editor/library';
+import {
+  maintainVersions,
+  sweepDeletedProjects,
+} from '~/lib/editor/maintenance';
 import { compressData, readVersionData } from '~/lib/editor/versionData';
 import { AppDb } from '~/lib/shared/db';
 
@@ -150,5 +159,108 @@ describe('version maintenance', () => {
 
   it('does nothing for a project that is gone', async () => {
     await expect(maintainVersions(db, 999)).resolves.toBeUndefined();
+  });
+});
+
+describe('sweeping deleted projects', () => {
+  const NOW = new Date(2026, 2, 1);
+  const daysAgo = (days: number) =>
+    new Date(NOW.getTime() - days * 24 * 60 * 60 * 1000);
+
+  const deletedFor = async (days: number, extra = 0) => {
+    const id = await project();
+    let { version } = await openProject(db, id);
+    for (let i = 0; i < extra; i++) {
+      at(12, i);
+      version = await saveVersion(db, version, DefaultProject, {
+        forceNew: true,
+      });
+    }
+    await deleteProject(db, id);
+    await db.editor_projects.update(id, { deletedAt: daysAgo(days) });
+    return id;
+  };
+  const stored = (id: number) => db.editor_projects.get(id);
+
+  it.each([
+    [9, 12],
+    [10, 10],
+    [21, 1],
+  ])('after %i days keeps %i versions', async (days, count) => {
+    const id = await deletedFor(days, 9);
+    const newest = (await versions(id)).slice(-count);
+
+    await sweepDeletedProjects(db, NOW);
+
+    expect(await versions(id)).toEqual(newest);
+    expect((await stored(id))!.currentVersionId).toBe(newest.at(-1)!.id);
+  });
+
+  it('removes a project and its versions after 30 days', async () => {
+    const gone = await deletedFor(30);
+    const empty = await deletedFor(31);
+    await db.editor_projects_versions.where('projectId').equals(empty).delete();
+    const kept = await project();
+
+    await sweepDeletedProjects(db, NOW);
+
+    expect(await stored(gone)).toBeUndefined();
+    expect(await stored(empty)).toBeUndefined();
+    expect(await versions(gone)).toEqual([]);
+    expect(await versions(kept)).toHaveLength(3);
+    expect(await stored(kept)).toBeDefined();
+  });
+
+  it('starts the count for a deletion without a date', async () => {
+    const id = await deletedFor(40);
+    await db.editor_projects.update(id, { deletedAt: undefined });
+
+    await sweepDeletedProjects(db, NOW);
+
+    expect((await stored(id))!.deletedAt).toEqual(NOW);
+    expect(await versions(id)).toHaveLength(3);
+  });
+
+  it('leaves a project restored during the sweep alone', async () => {
+    const id = await deletedFor(21);
+    const table = db.editor_projects_versions;
+    const get = table.get.bind(table);
+    vi.spyOn(table, 'get').mockImplementationOnce((async (key: number) => {
+      await restoreProject(db, id);
+      return get(key);
+    }) as any);
+
+    await sweepDeletedProjects(db, NOW);
+
+    expect((await stored(id))!.deleted).toBeUndefined();
+    expect(await versions(id)).toHaveLength(3);
+  });
+
+  it('goes on after a project that fails', async () => {
+    const first = await deletedFor(21);
+    const second = await deletedFor(21);
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.spyOn(db.editor_projects_versions, 'get').mockImplementationOnce(() => {
+      throw new Error('broken');
+    });
+
+    await sweepDeletedProjects(db, NOW);
+
+    expect(await versions(first)).toHaveLength(3);
+    expect(await versions(second)).toHaveLength(1);
+    expect(log).toHaveBeenCalledTimes(1);
+  });
+
+  it('reads no version data when there is nothing to prune', async () => {
+    await deletedFor(5);
+    const id = await deletedFor(21);
+    await sweepDeletedProjects(db, NOW);
+    const read = vi.fn((version) => version);
+    db.editor_projects_versions.hook('reading', read);
+
+    await sweepDeletedProjects(db, NOW);
+
+    expect(read).not.toHaveBeenCalled();
+    expect(await versions(id)).toHaveLength(1);
   });
 });

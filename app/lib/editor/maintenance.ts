@@ -1,5 +1,10 @@
-/** Prunes and compresses one project's versions. Run in a worker. */
-import { type VersionTime, versionsToDelete } from '~/lib/editor/retention';
+/** Prunes and compresses project versions. Run in a worker. */
+import {
+  type VersionTime,
+  deletedKeepCount,
+  versionsBeyondLatest,
+  versionsToDelete,
+} from '~/lib/editor/retention';
 import { compressData } from '~/lib/editor/versionData';
 import type { AppDb } from '~/lib/shared/db';
 import type { Project } from '~/lib/types/v2';
@@ -7,9 +12,14 @@ import type { Project } from '~/lib/types/v2';
 const ofProject = (db: AppDb, projectId: number) =>
   db.editor_projects_versions.where('projectId').equals(projectId);
 
-async function prune(db: AppDb, projectId: number): Promise<void> {
-  // Read outside the write transaction, which would hold up saves, and one at
-  // a time: a backlog of large projects does not fit in memory.
+/**
+ * Read outside any write transaction, which would hold up saves, and one at a
+ * time: a backlog of large projects does not fit in memory.
+ */
+async function versionTimes(
+  db: AppDb,
+  projectId: number,
+): Promise<VersionTime[]> {
   const times: VersionTime[] = [];
   for (const id of await ofProject(db, projectId).primaryKeys()) {
     const version = await db.editor_projects_versions.get(id as number);
@@ -19,6 +29,11 @@ async function prune(db: AppDb, projectId: number): Promise<void> {
       time: version.updatedAt ?? version.createdAt,
     });
   }
+  return times;
+}
+
+async function prune(db: AppDb, projectId: number): Promise<void> {
+  const times = await versionTimes(db, projectId);
 
   await db.transaction(
     'rw',
@@ -74,5 +89,68 @@ export async function maintainVersions(
   const ids = await ofProject(db, projectId).primaryKeys();
   for (const id of ids) {
     await compressVersion(db, projectId, id as number, compress);
+  }
+}
+
+const ageOf = (deletedAt: Date, now: Date) =>
+  now.getTime() - deletedAt.getTime();
+
+async function sweepProject(
+  db: AppDb,
+  projectId: number,
+  now: Date,
+): Promise<void> {
+  // Times are only read when the age will need them.
+  let times: VersionTime[] = [];
+  const found = await db.editor_projects.get(projectId);
+  if (found?.deletedAt) {
+    const count = deletedKeepCount(ageOf(found.deletedAt, now));
+    if (count > 0 && (await ofProject(db, projectId).count()) > count) {
+      times = await versionTimes(db, projectId);
+    }
+  }
+
+  await db.transaction(
+    'rw',
+    db.editor_projects,
+    db.editor_projects_versions,
+    async () => {
+      // Read again: it may have been restored, perhaps in another tab.
+      const project = await db.editor_projects.get(projectId);
+      if (!project?.deleted) return;
+      if (!project.deletedAt) {
+        await db.editor_projects.update(projectId, { deletedAt: now });
+        return;
+      }
+
+      const count = deletedKeepCount(ageOf(project.deletedAt, now));
+      if (count === 0) {
+        await db.editor_projects_versions.bulkDelete(
+          await ofProject(db, projectId).primaryKeys(),
+        );
+        await db.editor_projects.delete(projectId);
+      } else {
+        await db.editor_projects_versions.bulkDelete(
+          versionsBeyondLatest(times, count, project.currentVersionId),
+        );
+      }
+    },
+  );
+}
+
+/** Prunes, and in the end removes, deleted projects, one at a time. */
+export async function sweepDeletedProjects(
+  db: AppDb,
+  now = new Date(),
+): Promise<void> {
+  const ids = await db.editor_projects
+    .filter((project) => project.deleted === true)
+    .primaryKeys();
+  for (const id of ids) {
+    try {
+      await sweepProject(db, id as number, now);
+    } catch (error) {
+      console.error(`Could not sweep project ${String(id)}`, error);
+    }
   }
 }
