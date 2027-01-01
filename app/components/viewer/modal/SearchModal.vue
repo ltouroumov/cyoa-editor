@@ -246,6 +246,7 @@ watch(isSearchVisible, (newValue) => {
   if (newValue === false) {
     searchText.value = '';
     searchResults.value = [];
+    searchResultCount.value = 0;
     searchView.value = null;
   }
 });
