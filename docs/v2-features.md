@@ -144,7 +144,7 @@ later.
 |---|---|---|---|---|
 | Rows | `[Done]` | `[Done]` | `[Missing]` | |
 | Choices | `[Done]` | `[Done]` | `[Missing]` | |
-| Addons with their own image | `[Done]` | `[Partial]` | `[Missing]` | Create, reorder and delete; opening one shows a placeholder screen |
+| Addons with their own image | `[Done]` | `[Partial]` | `[Missing]` | Edited on their own screen; components cannot be added, and the image cannot be set |
 | Buttons | `[Done]` | `[Partial]` | `[Missing]` | Listed, reordered and deleted; not created. Opening one shows a placeholder screen |
 | Sub-headers in rows *(planned)* | `[Missing]` | `[Missing]` | `[Missing]` | An object with an image, title and description that cannot be picked. Worm V17 fakes them with choices that have private styles and a hidden requirement |
 | Dividers in rows *(planned)* | `[Missing]` | `[Missing]` | `[Missing]` | A ruler or invisible barrier between choices, as wide as the grid. Worm V17 fakes them with tiny choices whose private styles hide the text |
@@ -185,6 +185,7 @@ later.
 | Limit that depends on conditions | `[Done]` | `[Partial]` | `[Missing]` | Shown, not editable |
 | Choice that raises or lowers a row's limit | `[Done]` | `[Missing]` | `[Missing]` | `adjust-limit` |
 | Player uploads a picture | `[Done]` | `[Missing]` | `[Missing]` | |
+| Addons chosen automatically or by the player | `[Done]` | `[Done]` | `[Missing]` | `selection-mode` |
 
 ## Effects
 
@@ -215,7 +216,7 @@ later.
 | Starting value that depends on conditions | `[Done]` | `[Partial]` | `[Missing]` | Shown, not editable |
 | Score shown only under a condition | `[Done]` | `[Done]` | `[Missing]` | |
 | Gain, cost and set lines on choices | `[Done]` | `[Partial]` | `[Missing]` | Only on choices that already have scores |
-| Scores on addons | `[Done]` | `[Missing]` | `[Missing]` | |
+| Scores on addons | `[Done]` | `[Partial]` | `[Missing]` | Only on addons that already have scores |
 | Conditional score lines | `[Done]` | `[Partial]` | `[Missing]` | One condition per score; several cases are shown, not edited |
 | Hidden score lines | `[Done]` | `[Missing]` | `[Missing]` | Shown, not editable |
 | Text before and after a value | `[Done]` | `[Missing]` | `[Missing]` | |
@@ -233,8 +234,8 @@ later.
 | Variable is set | `[Done]` | `[Partial]` | `[Missing]` | Shown and removable only |
 | NOT and IF | `[Done]` | `[Partial]` | `[Missing]` | Shown and removable only |
 | Requirement list shown to the player, with its texts | `[Done]` | `[Partial]` | `[Missing]` | New entries test picks only; only choices that already have the list |
-| Requirements on addons | `[Done]` | `[Missing]` | `[Missing]` | |
-| Choice or addon visibility | `[Done]` | `[Missing]` | `[Missing]` | |
+| Requirements on addons | `[Done]` | `[Partial]` | `[Missing]` | Only where imported or already present |
+| Choice or addon visibility | `[Done]` | `[Partial]` | `[Missing]` | Only where imported or already present |
 | Row display condition | `[Done]` | `[Done]` | `[Missing]` | Hides the row, keeps its picks |
 | Row choice condition | `[Done]` | `[Done]` | `[Missing]` | Deselects its choices when it fails |
 
@@ -258,7 +259,7 @@ later.
 |---|---|---|---|---|
 | Shared style rules | `[Done]` | `[Partial]` | `[Missing]` | Edit only; none can be created |
 | Attach styles to rows and choices | `[Done]` | `[Done]` | `[Missing]` | |
-| Attach styles to pages, addons, buttons, scores | `[Done]` | `[Missing]` | `[Missing]` | |
+| Attach styles to pages, addons, buttons, scores | `[Done]` | `[Partial]` | `[Missing]` | Addons only |
 | Simple styles: background, margins, border, text, content layout | `[Done]` | `[Partial]` | `[Missing]` | Which of these appear depends on the target |
 | Gradients, shadows, image styles, text alignment | `[Done]` | `[Missing]` | `[Missing]` | |
 | Selected and blocked looks and filters | `[Done]` | `[Missing]` | `[Missing]` | |

@@ -23,6 +23,9 @@ const RowScreen = defineAsyncComponent(
 const ChoiceScreen = defineAsyncComponent(
   () => import('~/components/editor/screens/content/ChoiceScreen.vue'),
 );
+const AddonScreen = defineAsyncComponent(
+  () => import('~/components/editor/screens/content/AddonScreen.vue'),
+);
 const MediaScreen = defineAsyncComponent(
   () => import('~/components/editor/screens/media/MediaScreen.vue'),
 );
@@ -72,10 +75,7 @@ export function useScreenDispatch() {
       case 'edit-choice':
         return { component: ChoiceScreen, props: { choiceId: top.choiceId } };
       case 'edit-addon':
-        return objectStub(
-          projectStore.get(top.addonId, ObjectType.addon)!,
-          "The addon's header, image, scores and requirements.",
-        );
+        return { component: AddonScreen, props: { addonId: top.addonId } };
       case 'edit-button':
         return objectStub(
           projectStore.get(top.buttonId, ObjectType.button)!,
