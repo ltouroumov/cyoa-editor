@@ -159,6 +159,42 @@ describe('convertAddon', () => {
     expect(ctx.data.media.images[addon.header.image!]).toBeDefined();
     expect(addon.components.visibility?.condition).toEqual({ isSelected: 'b' });
   });
+
+  it('is automatic, and needs what it shows on', () => {
+    const { ctx, warnings, v1 } = setup({
+      addons: [
+        {
+          title: 'Extra',
+          requireds: [{ ...condition('b'), beforeText: 'Only with' }],
+        },
+      ],
+    });
+
+    const { components } = convertAddon(ctx, v1.addons[0]!);
+
+    expect(components['selection-mode']?.mode).toBe('auto');
+    expect(components.visibility?.condition).toEqual({ isSelected: 'b' });
+    expect(components.requirements?.mode).toBe('all');
+    expect(components.requirements?.requirements).toEqual([
+      expect.objectContaining({
+        type: 'required',
+        terms: [{ isSelected: 'b' }],
+        beforeText: 'Only with',
+        hidden: false,
+      }),
+    ]);
+    expect(warnings).toEqual([]);
+  });
+
+  it('gets no condition from an empty requirement', () => {
+    const { ctx, v1 } = setup({
+      addons: [{ title: 'Extra', requireds: [condition('')] }],
+    });
+
+    expect(Object.keys(convertAddon(ctx, v1.addons[0]!).components)).toEqual([
+      'selection-mode',
+    ]);
+  });
 });
 
 describe('choicePlacement', () => {
@@ -179,23 +215,6 @@ describe('choicePlacement', () => {
 });
 
 describe('what the import cannot keep', () => {
-  it('warns about requirement text on an addon', () => {
-    const { ctx, warnings, v1 } = setup({
-      addons: [
-        {
-          title: 'Extra',
-          requireds: [
-            { ...condition('b'), beforeText: 'Only with', afterText: '' },
-          ],
-        },
-      ],
-    });
-
-    convertAddon(ctx, v1.addons[0]!);
-
-    expect(warnings.map((w) => w.code)).toEqual(['addon-labels']);
-  });
-
   it('reads a blank point threshold as zero, as the viewer does', () => {
     const c = choiceOf({
       requireds: [
