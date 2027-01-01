@@ -33,7 +33,10 @@ import type {
   WorkerSearchResult,
 } from '~/lib/types/viewer/search';
 import { extractReqIds } from '~/lib/viewer/conditions';
-import { foldDiacritics, sanitizeString } from '~/lib/viewer/search/norm';
+import {
+  normalizeProjectText,
+  normalizeSearchText,
+} from '~/lib/viewer/search/norm';
 
 let project: Project | null = null;
 let objects: Record<string, ProjectObj> = {};
@@ -88,12 +91,8 @@ self.addEventListener(
   },
 );
 
-function normalizeSearchQuery(query: string) {
-  return foldDiacritics(sanitizeString(query.trim().toLowerCase()));
-}
-
 function doSearch(query: string) {
-  const searchTextLC = normalizeSearchQuery(query);
+  const searchTextLC = normalizeSearchText(query);
   if (isEmpty(searchTextLC)) {
     return [];
   }
@@ -216,12 +215,12 @@ function createSearchFunction(searchText: string) {
   };
 
   const matchesOne = (args: string[], text: string): boolean => {
-    const textLC = foldDiacritics(text.toLowerCase());
+    const textLC = normalizeProjectText(text);
     return any((term) => matchTerm(term, textLC), args);
   };
 
   const matchesAll = (args: string[], text: string): boolean => {
-    const textLC = foldDiacritics(text.toLowerCase());
+    const textLC = normalizeProjectText(text);
     return all((term) => matchTerm(term, textLC), args);
   };
 
