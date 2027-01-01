@@ -123,7 +123,7 @@ later.
 | Clone | `[Stub]` | |
 | Cut | `[Stub]` | |
 | Move to another parent | `[Stub]` | |
-| Change all IDs to titles | `[Missing]` | |
+| Change all IDs to titles | `[Deferred]` | The editor manages IDs automatically, so this is not needed |
 
 ## Authoring helpers
 
@@ -146,6 +146,9 @@ later.
 | Choices | `[Done]` | `[Done]` | `[Missing]` | |
 | Addons with their own image | `[Done]` | `[Partial]` | `[Missing]` | Create, reorder and delete; opening one shows a placeholder screen |
 | Buttons | `[Done]` | `[Partial]` | `[Missing]` | Listed, reordered and deleted; not created. Opening one shows a placeholder screen |
+| Sub-headers in rows *(planned)* | `[Missing]` | `[Missing]` | `[Missing]` | An object with an image, title and description that cannot be picked. Worm V17 fakes them with choices that have private styles and a hidden requirement |
+| Dividers in rows *(planned)* | `[Missing]` | `[Missing]` | `[Missing]` | A ruler or invisible barrier between choices, as wide as the grid. Worm V17 fakes them with tiny choices whose private styles hide the text |
+| Rows cloned from another row *(planned)* | `[Missing]` | `[Missing]` | `[Missing]` | Advanced: a row is defined as another row's choices plus changes, e.g. "OC Character" is "OC Companions" with scores in CP instead of SP. The viewer computes its contents when the project loads, so edits to the source carry over |
 | Several pages | `[Done]` | `[Partial]` | `[Missing]` | Create, type and place in the navbar; the page's layout and style are placeholders |
 | Screens for showing several pages *(planned)* | `[Done]` | `[Missing]` | `[Missing]` | For multi-stage CYOAs |
 | Sub-choices *(planned)* | `[Missing]` | `[Missing]` | `[Missing]` | See [Sub-choices](formats/v2.md#planned-features) |
@@ -158,6 +161,7 @@ later.
 | Words (`{{id}}` replaced by a phrase) | `[Done]` | `[Missing]` | `[Missing]` | |
 | Live score totals in text | `[Done]` | `[Partial]` | `[Missing]` | `{{id}}` can be typed by hand |
 | Words changed by conditions | `[Done]` | `[Missing]` | `[Missing]` | A switch on the word |
+| Object-local words *(planned)* | `[Missing]` | `[Missing]` | `[Missing]` | Words defined on one object, each a `Switch<string>`. E.g. "gain 10 charges" reads "20 charges" when `hasNegentropy` holds |
 
 ## Groups and backpack
 
