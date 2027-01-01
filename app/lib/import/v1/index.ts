@@ -40,6 +40,7 @@ export function convertLegacyProject(legacy: V1Project): {
     type: ObjectType.page,
     name: 'Default',
     pageType: 'main',
+    requirements: {},
   };
   children['@root'] = [{ id: '@default' }, { id: BACKPACK_PAGE_ID }];
   children['@default'] = legacy.rows.map((row) => {

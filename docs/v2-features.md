@@ -144,7 +144,7 @@ later.
 |---|---|---|---|---|
 | Rows | `[Done]` | `[Done]` | `[Missing]` | |
 | Choices | `[Done]` | `[Done]` | `[Missing]` | |
-| Addons with their own image | `[Done]` | `[Partial]` | `[Missing]` | Edited on their own screen; components cannot be added, and the image cannot be set |
+| Addons with their own image | `[Done]` | `[Partial]` | `[Missing]` | Edited on their own screen; the image cannot be set |
 | Buttons | `[Done]` | `[Partial]` | `[Missing]` | Listed, reordered and deleted; not created. Opening one shows a placeholder screen |
 | Sub-headers in rows *(planned)* | `[Missing]` | `[Missing]` | `[Missing]` | An object with an image, title and description that cannot be picked. Worm V17 fakes them with choices that have private styles and a hidden requirement |
 | Dividers in rows *(planned)* | `[Missing]` | `[Missing]` | `[Missing]` | A ruler or invisible barrier between choices, as wide as the grid. Worm V17 fakes them with tiny choices whose private styles hide the text |
@@ -168,7 +168,7 @@ later.
 | Feature | Format | Editor | Viewer | Notes |
 |---|---|---|---|---|
 | Groups | `[Done]` | `[Missing]` | `[Missing]` | |
-| Group membership of choices and rows | `[Done]` | `[Missing]` | `[Missing]` | `groups` component |
+| Group membership of choices and rows | `[Done]` | `[Missing]` | `[Missing]` | `groups` can be attached; no form yet |
 | Backpack view rows, filtered by group | `[Done]` | `[Partial]` | `[Missing]` | The row edits like any other; the view's own settings do not |
 | Result rows (the same view on any page) | `[Done]` | `[Missing]` | `[Missing]` | |
 | Score subtotals in a view | `[Done]` | `[Missing]` | `[Missing]` | |
@@ -178,23 +178,23 @@ later.
 | Feature | Format | Editor | Viewer | Notes |
 |---|---|---|---|---|
 | Pick one or more choices | `[Done]` | `[Done]` | `[Missing]` | |
-| Display-only choices and info rows | `[Done]` | `[Partial]` | `[Missing]` | Rows: allowed choices "None". Choices: no control |
-| Multi-select with minimum and maximum | `[Done]` | `[Missing]` | `[Missing]` | |
-| Multi-select counted in a score | `[Done]` | `[Missing]` | `[Missing]` | `counterScoreId` |
+| Display-only choices and info rows | `[Done]` | `[Done]` | `[Missing]` | Rows: allowed choices "None". Choices: `display-only` component |
+| Multi-select with minimum and maximum | `[Done]` | `[Partial]` | `[Missing]` | `multi-select` can be attached; no form for the limits yet |
+| Multi-select counted in a score | `[Done]` | `[Missing]` | `[Missing]` | `counterScoreId`. Component can be attached; no form yet |
 | Limit of choices per row | `[Done]` | `[Done]` | `[Missing]` | |
 | Limit that depends on conditions | `[Done]` | `[Partial]` | `[Missing]` | Shown, not editable |
-| Choice that raises or lowers a row's limit | `[Done]` | `[Missing]` | `[Missing]` | `adjust-limit` |
-| Player uploads a picture | `[Done]` | `[Missing]` | `[Missing]` | |
+| Choice that raises or lowers a row's limit | `[Done]` | `[Missing]` | `[Missing]` | `adjust-limit` can be attached; no form yet |
+| Player uploads a picture | `[Done]` | `[Done]` | `[Missing]` | `image-upload` component |
 | Addons chosen automatically or by the player | `[Done]` | `[Done]` | `[Missing]` | `selection-mode` |
 
 ## Effects
 
 | Feature | Format | Editor | Viewer | Notes |
 |---|---|---|---|---|
-| Grant other choices | `[Done]` | `[Missing]` | `[Missing]` | |
-| Granted by a condition | `[Done]` | `[Missing]` | `[Missing]` | |
-| Exclude choices, rows or groups | `[Done]` | `[Missing]` | `[Missing]` | |
-| Multiply or divide a score | `[Done]` | `[Missing]` | `[Missing]` | |
+| Grant other choices | `[Done]` | `[Missing]` | `[Missing]` | Component can be attached; no form yet |
+| Granted by a condition | `[Done]` | `[Missing]` | `[Missing]` | Component can be attached; no form yet |
+| Exclude choices, rows or groups | `[Done]` | `[Missing]` | `[Missing]` | Component can be attached; no form yet |
+| Multiply or divide a score | `[Done]` | `[Missing]` | `[Missing]` | Component can be attached; no form yet |
 | Reset all picks when a choice is picked | `[Deferred]` | `[Deferred]` | `[Deferred]` | Effects only hold while their source is active; a `reset` button covers the need |
 
 ## Buttons
@@ -233,11 +233,13 @@ later.
 | Comparing scores, pick counts and numbers | `[Done]` | `[Partial]` | `[Missing]` | Shown and removable only |
 | Variable is set | `[Done]` | `[Partial]` | `[Missing]` | Shown and removable only |
 | NOT and IF | `[Done]` | `[Partial]` | `[Missing]` | Shown and removable only |
-| Requirement list shown to the player, with its texts | `[Done]` | `[Partial]` | `[Missing]` | New entries test picks only; only choices that already have the list |
-| Requirements on addons | `[Done]` | `[Partial]` | `[Missing]` | Only where imported or already present |
-| Choice or addon visibility | `[Done]` | `[Partial]` | `[Missing]` | Only where imported or already present |
+| Requirement list shown to the player, with its texts | `[Done]` | `[Partial]` | `[Missing]` | New entries test picks only |
+| Requirements on addons | `[Done]` | `[Partial]` | `[Missing]` | |
+| Choice or addon visibility | `[Done]` | `[Partial]` | `[Missing]` | |
 | Row display condition | `[Done]` | `[Done]` | `[Missing]` | Hides the row, keeps its picks |
 | Row choice condition | `[Done]` | `[Done]` | `[Missing]` | Deselects its choices when it fails |
+| Page display condition | `[Done]` | `[Done]` | `[Missing]` | Hides the page, keeps its picks |
+| Page choice condition | `[Done]` | `[Done]` | `[Missing]` | Deselects its choices when it fails |
 
 ## Layout
 

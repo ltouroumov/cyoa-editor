@@ -78,7 +78,11 @@ export function validateProject(project: Project): ProjectIssue[] {
 
   const checkObject = (key: string, object: AnyObject) => {
     for (const style of object.styles ?? []) needStyle(key, style);
-    if (object.type === ObjectType.page) return;
+    if (object.type === ObjectType.page) {
+      condition(key, object.requirements.display);
+      condition(key, object.requirements.choices);
+      return;
+    }
     if (object.header?.image) needImage(key, object.header.image);
 
     if (object.type === ObjectType.row) {

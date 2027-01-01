@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { validateProject } from './validate';
 
 import { DefaultProject } from '~/lib/editor/defaults';
+import { V2ProjectSchema } from '~/lib/import/schema/v2-format';
 
 type Draft = any;
 
@@ -31,6 +32,7 @@ const page = (id: string, pageType: string) => ({
   type: 'page',
   name: id,
   pageType,
+  requirements: {},
 });
 
 describe('validateProject', () => {
@@ -206,6 +208,27 @@ describe('validateProject', () => {
       };
     });
     expect(found).toMatchObject([{ severity: 'error', id: 'p' }]);
+  });
+
+  it.each(['display', 'choices'])(
+    'warns about an unknown id in the %s condition of a page',
+    (key) => {
+      const found = issues((project) => {
+        project.content.objects['@default'].requirements = {
+          [key]: { isSelected: 'nope' },
+        };
+      });
+
+      expect(found).toMatchObject([{ severity: 'warning', id: '@default' }]);
+    },
+  );
+
+  it('rejects a page without requirements', () => {
+    const project: Draft = clone(DefaultProject);
+    expect(V2ProjectSchema.safeParse(project).success).toBe(true);
+    delete project.content.objects['@default'].requirements;
+
+    expect(V2ProjectSchema.safeParse(project).success).toBe(false);
   });
 
   it('only warns about an unknown id in a condition', () => {

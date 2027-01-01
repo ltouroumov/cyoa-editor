@@ -14,9 +14,13 @@ describe('DefaultProject', () => {
       },
       backpack: { tabs: [{ page: '@backpack' }] },
     });
-    expect(content.objects['@default']).toMatchObject({ pageType: 'main' });
+    expect(content.objects['@default']).toMatchObject({
+      pageType: 'main',
+      requirements: {},
+    });
     expect(content.objects['@backpack']).toMatchObject({
       pageType: 'backpack',
+      requirements: {},
     });
     expect(content.children).toEqual({
       '@root': [{ id: '@default' }, { id: '@backpack' }],

@@ -1,7 +1,7 @@
 <template>
-  <div ref="box" class="col-span-2 border border-surface-700 rounded p-2">
+  <div ref="box" class="col-span-2">
     <EditCondition
-      title="Visible When"
+      headless
       :condition="condition"
       :compact="true"
       @update="onUpdate($event)"
@@ -23,7 +23,7 @@ const $emit = defineEmits<{
 const $confirm = useConfirm();
 const box = ref<HTMLElement>();
 
-// Removing the condition removes the component, which cannot be added back.
+// Removing the condition removes the component.
 function onUpdate(condition: ConditionTerm | undefined) {
   if (condition !== undefined) {
     $emit('update', condition);
@@ -34,7 +34,7 @@ function onUpdate(condition: ConditionTerm | undefined) {
     target: box.value,
     icon: 'pi pi-exclamation-triangle',
     header: 'Remove Visibility Condition',
-    message: 'Remove this condition? It cannot be added back here.',
+    message: 'Remove this condition? This removes the visibility component.',
     rejectProps: {
       label: 'Cancel',
       severity: 'secondary',

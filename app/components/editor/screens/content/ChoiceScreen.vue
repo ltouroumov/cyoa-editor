@@ -7,6 +7,9 @@
     <template #header>
       <ChoiceHeaderForm v-model="choice" />
     </template>
+    <template #components-actions>
+      <AddComponentButton v-model="choice" />
+    </template>
     <template #components>
       <ChoiceComponentsForm v-model="choice" />
     </template>
@@ -56,6 +59,7 @@ import { filter, includes, isEmpty, toLower } from 'ramda';
 import ChoiceComponentsForm from '~/components/editor/screens/content/choice/ChoiceComponentsForm.vue';
 import ChoiceHeaderForm from '~/components/editor/screens/content/choice/ChoiceHeaderForm.vue';
 import ChoiceStyleForm from '~/components/editor/screens/content/choice/ChoiceStyleForm.vue';
+import AddComponentButton from '~/components/editor/screens/content/object/AddComponentButton.vue';
 import ObjectEditLayout from '~/components/editor/screens/content/object/ObjectEditLayout.vue';
 import { useDraftObject } from '~/composables/editor/draft/useDraftObject';
 import { useProjectStore } from '~/composables/editor/useProjectStore';
