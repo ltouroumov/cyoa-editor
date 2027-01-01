@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia';
-import { clone, isNil, reverse, unfold } from 'ramda';
+import { clone, isNil } from 'ramda';
 
 import {
   DefaultProject,
@@ -136,16 +136,18 @@ export const useProjectStore = defineStore('project-v2', () => {
   function getParent(id: string): string | undefined {
     return parents.value.get(id);
   }
+  /**
+   * The objects from the page down to this one. None if one of them is gone:
+   * deleting an object keeps what was inside it.
+   */
   function getParents(objectId: string): string[] {
-    return reverse(
-      unfold((childId: string) => {
-        if (childId === '@root') return false;
-        else {
-          const parentId = parents.value.get(childId)!;
-          return [childId, parentId];
-        }
-      }, objectId),
-    );
+    const chain: string[] = [];
+    for (let id: string | undefined = objectId; id !== '@root';) {
+      if (id === undefined || !objects.value.has(id)) return [];
+      chain.push(id);
+      id = parents.value.get(id);
+    }
+    return chain.reverse();
   }
 
   return {
