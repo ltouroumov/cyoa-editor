@@ -18,6 +18,7 @@ export default withNuxt(
         'eslint.config.mjs',
         'tailwind.config.mjs',
         'docs/reference/**',
+        'vitest.config.ts',
       ],
     },
     eslint.configs.recommended,
