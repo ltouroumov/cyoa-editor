@@ -2,8 +2,10 @@ import type { MenuItem } from 'primevue/menuitem';
 import { isEmpty, last } from 'ramda';
 
 import BlankScreen from '~/components/editor/screens/BlankScreen.vue';
+import StubScreen from '~/components/editor/screens/StubScreen.vue';
 import { useEditorStore } from '~/composables/editor/useEditorStore';
 import { useProjectStore } from '~/composables/editor/useProjectStore';
+import { SECTIONS } from '~/lib/editor/sections';
 import { mapWithIndex } from '~/lib/shared/mapWithIndex';
 import { ObjectType } from '~/lib/types/v2/objects/base';
 
@@ -77,6 +79,14 @@ export function useScreenDispatch() {
   }
 
   const screen = computed((): ScreenComponent => {
+    const { label, stub } = SECTIONS[editorStore.root];
+    if (stub) {
+      return {
+        component: StubScreen,
+        props: { title: label, description: stub },
+      };
+    }
+
     switch (editorStore.root) {
       case 'content':
         if (isEmpty(editorStore.stack)) {
@@ -107,43 +117,13 @@ export function useScreenDispatch() {
   });
 
   const bcHome = computed((): MenuItem => {
-    switch (editorStore.root) {
-      case 'content':
-        return {
-          root: true,
-          label: 'Pages',
-          icon: 'iconify solar--documents-line-duotone',
-          command: () => editorStore.clearStack(),
-        };
-      case 'scores':
-        return {
-          root: true,
-          label: 'Scores',
-          icon: 'iconify solar--card-2-line-duotone',
-          command: () => editorStore.clearStack(),
-        };
-      case 'media':
-        return {
-          root: true,
-          label: 'Media',
-          icon: 'iconify solar--gallery-wide-line-duotone',
-          command: () => editorStore.clearStack(),
-        };
-      case 'styles':
-        return {
-          root: true,
-          label: 'Styles',
-          icon: 'iconify solar--pallete-2-line-duotone',
-          command: () => editorStore.clearStack(),
-        };
-      default:
-        return {
-          root: true,
-          label: 'Unknown',
-          icon: 'iconify solar--question-circle-line-duotone',
-          command: () => editorStore.clearStack(),
-        };
-    }
+    const { label, icon } = SECTIONS[editorStore.root];
+    return {
+      root: true,
+      label,
+      icon,
+      command: () => editorStore.clearStack(),
+    };
   });
 
   const bcStack = computed<MenuItem[]>(() => {

@@ -16,6 +16,7 @@ import {
   updateDetails,
 } from '~/lib/editor/library';
 import { stackExists } from '~/lib/editor/screenStack';
+import { toEditorRoot } from '~/lib/editor/sections';
 import type { ImportResult } from '~/lib/import/project';
 import type { ProjectDetails } from '~/lib/shared/tables/editor_projects';
 
@@ -63,9 +64,7 @@ export function useEditorLibrary() {
         // Restore navigation state from hash if enabled
         if (restoreNavigation) {
           const hashState = restoreFromHash();
-          if (hashState.root) {
-            editorStore.root = hashState.root as any;
-          }
+          editorStore.root = toEditorRoot(hashState.root);
           restoreStack(hashState);
         }
         return true;
