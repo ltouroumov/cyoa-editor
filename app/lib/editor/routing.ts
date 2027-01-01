@@ -50,6 +50,8 @@ export function serializeScreen(screen: any): string {
       return `object:${screen.choiceId}`;
     case 'edit-addon':
       return `object:${screen.addonId}`;
+    case 'edit-button':
+      return `object:${screen.buttonId}`;
     case 'edit-style':
       return `style:${screen.styleId}`;
     case 'edit-image':

@@ -47,6 +47,22 @@ export function useScreenDispatch() {
   const editorStore = useEditorStore();
   const projectStore = useProjectStore();
 
+  /** For an object with no screen of its own yet. */
+  function objectStub(
+    object: { id: string; name: string },
+    description: string,
+  ): ScreenComponent {
+    return {
+      component: StubScreen,
+      // The ID keeps two objects of one name apart.
+      props: {
+        title: object.name || object.id,
+        description,
+        'data-id': object.id,
+      },
+    };
+  }
+
   function dispatchContentScreen(top: any): ScreenComponent {
     switch (top.type) {
       case 'edit-page':
@@ -55,6 +71,16 @@ export function useScreenDispatch() {
         return { component: RowScreen, props: { rowId: top.rowId } };
       case 'edit-choice':
         return { component: ChoiceScreen, props: { choiceId: top.choiceId } };
+      case 'edit-addon':
+        return objectStub(
+          projectStore.get(top.addonId, ObjectType.addon)!,
+          "The addon's header, image, scores and requirements.",
+        );
+      case 'edit-button':
+        return objectStub(
+          projectStore.get(top.buttonId, ObjectType.button)!,
+          "The button's header, action and conditions.",
+        );
       default:
         return { component: BlankScreen, props: {} };
     }
@@ -150,6 +176,22 @@ export function useScreenDispatch() {
           return {
             label: choice.name,
             icon: 'iconify solar--box-minimalistic-line-duotone',
+            command: () => editorStore.popStack(index),
+          };
+        }
+        case 'edit-addon': {
+          const addon = projectStore.get(item.addonId, ObjectType.addon)!;
+          return {
+            label: addon.name || addon.id,
+            icon: 'iconify solar--add-square-line-duotone',
+            command: () => editorStore.popStack(index),
+          };
+        }
+        case 'edit-button': {
+          const button = projectStore.get(item.buttonId, ObjectType.button)!;
+          return {
+            label: button.name || button.id,
+            icon: 'iconify solar--cursor-square-line-duotone',
             command: () => editorStore.popStack(index),
           };
         }

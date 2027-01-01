@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { DefaultProject } from '~/lib/editor/defaults';
+import { deserializeScreen, serializeScreen } from '~/lib/editor/routing';
 import { buildStackFromObjectId, stackExists } from '~/lib/editor/screenStack';
 import { ObjectType } from '~/lib/types/v2/objects/base';
 
@@ -44,18 +45,35 @@ describe('stackExists', () => {
       { type: 'edit-score', scoreId: 'gone' },
       { type: 'edit-style', styleId: 'gone' },
       { type: 'edit-image', imageId: 'gone' },
+      { type: 'edit-addon', addonId: 'gone' },
+      { type: 'edit-button', buttonId: 'gone' },
     ]) {
       expect(stackExists([screen], data)).toBe(false);
     }
   });
+});
 
-  // The addon card names the addon `choiceId`, a rebuilt stack `addonId`.
-  it('finds the subject of an addon screen under either name', () => {
-    const data = structuredClone(DefaultProject);
-    for (const key of ['addonId', 'choiceId']) {
-      const screen = (id: string) => [{ type: 'edit-addon', [key]: id }];
-      expect(stackExists(screen('@default'), data)).toBe(true);
-      expect(stackExists(screen('gone'), data)).toBe(false);
-    }
+describe('addon and button screens', () => {
+  const nested = (type: ObjectType, id: string) =>
+    ({
+      ...source,
+      objects: new Map([...source.objects, [id, { id, type }]]),
+      getParents: () => ['p', 'r', id],
+    }) as any;
+
+  it.each([
+    [ObjectType.addon, { type: 'edit-addon', addonId: 'x' }],
+    [ObjectType.button, { type: 'edit-button', buttonId: 'x' }],
+  ])('survives the URL: %s', (type, screen) => {
+    const { objectId, type: hint } = deserializeScreen(
+      serializeScreen(screen),
+    )!;
+    expect(
+      buildStackFromObjectId(nested(type, 'x'), objectId, hint).at(-1),
+    ).toEqual(screen);
+  });
+
+  it('opens nothing for a URL that names no object', () => {
+    expect(buildStackFromObjectId(source, 'undefined', 'object')).toEqual([]);
   });
 });

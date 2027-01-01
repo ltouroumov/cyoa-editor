@@ -67,7 +67,7 @@ export const useEditorStore = defineStore('editor', () => {
   function popStack(index?: number) {
     const _stack = stack.value;
     console.log(`popStack(${index})`, _stack.length);
-    if (index) {
+    if (index !== undefined) {
       if (_stack.length === index + 1) {
         return;
       } else {
