@@ -21,6 +21,25 @@
       </div>
       <div>Layout</div>
       <div>Style</div>
+      <Fluid class="md:col-span-3">
+        <div class="border-b border-surface-700 pb-1 mb-2">
+          <div class="text-xl font-bold text-primary">Requirements</div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+          <ObjectConditionField
+            v-model="page.requirements.display"
+            label="Display Condition"
+            empty-text="Always Visible"
+            :dialog-title="`Edit Requirements for ${page.name}`"
+          />
+          <ObjectConditionField
+            v-model="page.requirements.choices"
+            label="Choice Condition"
+            empty-text="Always Enabled"
+            :dialog-title="`Edit Requirements for ${page.name}`"
+          />
+        </div>
+      </Fluid>
     </ReadOnlyArea>
     <DataView
       :value="children"
@@ -66,6 +85,7 @@
 <script setup lang="ts">
 import { filter, includes, isEmpty, toLower } from 'ramda';
 
+import ObjectConditionField from '~/components/editor/screens/content/object/ObjectConditionField.vue';
 import ReadOnlyArea from '~/components/editor/utils/ReadOnlyArea.vue';
 import { useDraftObject } from '~/composables/editor/draft/useDraftObject';
 import { useProjectStore } from '~/composables/editor/useProjectStore';

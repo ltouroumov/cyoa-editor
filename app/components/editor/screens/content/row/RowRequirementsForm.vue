@@ -22,83 +22,31 @@
         <label>Limit</label>
       </IftaLabel>
     </template>
-    <IftaLabel>
-      <label>Display Condition</label>
-      <div
-        v-if="row.requirements.display"
-        class="p-component p-inputtext flex flex-row gap-1 items-center"
-      >
-        <ConditionDisplayShort :term="row.requirements.display" />
-        <IconButton
-          severity="secondary"
-          icon="iconify solar--pen-line-duotone"
-          class="shrink-0"
-          size="small"
-          @click="doEditDisplayRequirements()"
-        />
-      </div>
-      <div
-        v-else
-        class="p-component p-inputtext flex flex-row gap-1 items-center"
-      >
-        <div class="text-secondary grow">Always Visible</div>
-        <IconButton
-          severity="secondary"
-          icon="iconify solar--add-circle-line-duotone"
-          class="shrink-0"
-          @click="doEditDisplayRequirements()"
-        />
-      </div>
-    </IftaLabel>
-    <IftaLabel>
-      <label>Choice Condition</label>
-      <div
-        v-if="row.requirements.choices"
-        class="p-component p-inputtext flex flex-row gap-1 items-center"
-      >
-        <ConditionDisplayShort :term="row.requirements.choices" />
-        <IconButton
-          severity="secondary"
-          icon="iconify solar--pen-line-duotone"
-          class="shrink-0"
-          size="small"
-          @click="doEditChoiceRequirements()"
-        />
-      </div>
-      <div
-        v-else
-        class="p-component p-inputtext flex flex-row gap-1 items-center"
-      >
-        <div class="text-muted-color grow">Always Enabled</div>
-        <IconButton
-          severity="secondary"
-          icon="iconify solar--add-circle-line-duotone"
-          class="shrink-0"
-          @click="doEditChoiceRequirements()"
-        />
-      </div>
-    </IftaLabel>
+    <ObjectConditionField
+      v-model="row.requirements.display"
+      label="Display Condition"
+      empty-text="Always Visible"
+      :dialog-title="`Edit Requirements for ${row.name}`"
+    />
+    <ObjectConditionField
+      v-model="row.requirements.choices"
+      label="Choice Condition"
+      empty-text="Always Enabled"
+      :dialog-title="`Edit Requirements for ${row.name}`"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
-import type { DynamicDialogCloseOptions } from 'primevue/dynamicdialogoptions';
-import { P, match } from 'ts-pattern';
-
+import ObjectConditionField from '~/components/editor/screens/content/object/ObjectConditionField.vue';
 import {
   type LimitMode,
   getLimitMode,
   limitForMode,
   limitText,
 } from '~/lib/editor/rowLimit';
-import type { ConditionTerm } from '~/lib/types/v2/condition';
 import type { RowObject } from '~/lib/types/v2/objects';
 import { isSwitch } from '~/lib/types/v2/switch';
-
-const LazyEditConditionModal = defineAsyncComponent(
-  () => import('~/components/editor/modals/EditConditionModal.vue'),
-);
-const $dialog = useDialog();
 
 const row = defineModel<RowObject>({ required: true });
 
@@ -123,64 +71,6 @@ const limit = computed({
     row.value.requirements.allowedChoices = value ?? 1;
   },
 });
-
-const doEditDisplayRequirements = () => {
-  $dialog.open(LazyEditConditionModal, {
-    data: {
-      term: row.value.requirements.display,
-    },
-    onClose: (
-      options: DynamicDialogCloseOptions<
-        { update: ConditionTerm } | { remove: true }
-      >,
-    ) => {
-      match(options.data)
-        .with({ update: P.select() }, (term: ConditionTerm) => {
-          row.value.requirements.display = term;
-        })
-        .with({ remove: true }, () => {
-          row.value.requirements.display = undefined;
-        })
-        .otherwise(() => {});
-    },
-    props: {
-      header: `Edit Requirements for ${row.value.name}`,
-      modal: true,
-      draggable: false,
-      position: 'top',
-      style: { width: '60vw' },
-    },
-  });
-};
-
-const doEditChoiceRequirements = () => {
-  $dialog.open(LazyEditConditionModal, {
-    data: {
-      term: row.value.requirements.choices,
-    },
-    onClose: (
-      options: DynamicDialogCloseOptions<
-        { update: ConditionTerm } | { remove: true }
-      >,
-    ) => {
-      match(options.data)
-        .with({ update: P.select() }, (term: ConditionTerm) => {
-          row.value.requirements.choices = term;
-        })
-        .with({ remove: true }, () => {
-          row.value.requirements.choices = undefined;
-        })
-        .otherwise(() => {});
-    },
-    props: {
-      header: `Edit Requirements for ${row.value.name}`,
-      modal: true,
-      draggable: false,
-      position: 'top',
-      style: { width: '60vw' },
-    },
-  });
-};
 </script>
 
 <style scoped lang="scss"></style>

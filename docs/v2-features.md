@@ -238,8 +238,8 @@ later.
 | Choice or addon visibility | `[Done]` | `[Partial]` | `[Missing]` | |
 | Row display condition | `[Done]` | `[Done]` | `[Missing]` | Hides the row, keeps its picks |
 | Row choice condition | `[Done]` | `[Done]` | `[Missing]` | Deselects its choices when it fails |
-| Page display condition | `[Done]` | `[Missing]` | `[Missing]` | Hides the page, keeps its picks |
-| Page choice condition | `[Done]` | `[Missing]` | `[Missing]` | Deselects its choices when it fails |
+| Page display condition | `[Done]` | `[Done]` | `[Missing]` | Hides the page, keeps its picks |
+| Page choice condition | `[Done]` | `[Done]` | `[Missing]` | Deselects its choices when it fails |
 
 ## Layout
 
