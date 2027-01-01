@@ -1,4 +1,5 @@
 /** Converts a V1 project to V2. */
+import { BACKPACK_PAGE_ID } from '~/lib/editor/defaults';
 import { convertBackpack } from '~/lib/import/v1/backpack';
 import { convertButton } from '~/lib/import/v1/button';
 import {
@@ -38,11 +39,9 @@ export function convertLegacyProject(legacy: V1Project): {
     id: '@default',
     type: ObjectType.page,
     name: 'Default',
+    pageType: 'main',
   };
-  children['@root'] = [
-    { id: '@default' },
-    { id: ctx.data.config.backpack.page },
-  ];
+  children['@root'] = [{ id: '@default' }, { id: BACKPACK_PAGE_ID }];
   children['@default'] = legacy.rows.map((row) => {
     addRow(ctx, row);
     return rowPlacement(ctx, row);

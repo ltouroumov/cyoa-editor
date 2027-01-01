@@ -57,7 +57,7 @@ describe('validateProject', () => {
       'a missing config page',
       'gone',
       (p) => {
-        p.config.pages.main = 'gone';
+        p.config.pages.start = 'gone';
       },
     ],
     [

@@ -15,11 +15,17 @@ export const BACKPACK_VIEW_ID = '@backpack.view';
 
 export const DefaultProjectContent: ProjectContent = {
   objects: {
-    '@default': { id: '@default', type: ObjectType.page, name: 'Default' },
+    '@default': {
+      id: '@default',
+      type: ObjectType.page,
+      name: 'Default',
+      pageType: 'main',
+    },
     [BACKPACK_PAGE_ID]: {
       id: BACKPACK_PAGE_ID,
       type: ObjectType.page,
       name: 'Backpack',
+      pageType: 'backpack',
     },
     [BACKPACK_VIEW_ID]: {
       id: BACKPACK_VIEW_ID,
@@ -50,10 +56,11 @@ export const DefaultProjectContent: ProjectContent = {
 
 export const DefaultProjectConfig: ProjectConfig = {
   pages: {
-    main: '@default',
+    start: '@default',
+    navigation: [{ id: '@default.entry', page: '@default' }],
   },
   backpack: {
-    page: BACKPACK_PAGE_ID,
+    tabs: [{ page: BACKPACK_PAGE_ID }],
   },
 };
 

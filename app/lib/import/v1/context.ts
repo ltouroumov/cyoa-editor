@@ -1,7 +1,7 @@
 /** What every V1 converter shares. */
 import { clone } from 'ramda';
 
-import { BACKPACK_PAGE_ID, DefaultProject } from '~/lib/editor/defaults';
+import { DefaultProject } from '~/lib/editor/defaults';
 import { type IdMap, buildIds, isScoreWord } from '~/lib/import/v1/ids';
 import type { V1Refs } from '~/lib/import/v1/refs';
 import { createTokenizer } from '~/lib/import/v1/words';
@@ -37,10 +37,7 @@ const emptyProject = (): Project => ({
     variables: {},
     words: {},
   },
-  config: clone({
-    pages: { main: '@default' },
-    backpack: { page: BACKPACK_PAGE_ID },
-  }),
+  config: clone(DefaultProject.config),
   styles: { rules: {}, defaults: {} },
   media: { images: {} },
   clipboard: [],

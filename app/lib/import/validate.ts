@@ -1,6 +1,7 @@
 /** The cross-references a schema cannot check. */
 import { P, match } from 'ts-pattern';
 
+import { navigationPageIds } from '~/lib/editor/pages';
 import type { Project } from '~/lib/types/v2';
 import type { ConditionTerm, ValueRef } from '~/lib/types/v2/condition';
 import type { AnyObject } from '~/lib/types/v2/objects';
@@ -176,9 +177,9 @@ export function validateProject(project: Project): ProjectIssue[] {
     }
   }
   const pages = [
-    config.pages.main,
-    ...(config.pages.tabs ?? []),
-    config.backpack.page,
+    config.pages.start,
+    ...navigationPageIds(config.pages.navigation),
+    ...config.backpack.tabs.map((tab) => tab.page),
   ];
   for (const id of pages) need(id, id in content.objects, 'page', id);
 

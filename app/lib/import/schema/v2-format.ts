@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import type { Project } from '~/lib/types/v2';
+import type { NavigationEntry, Project } from '~/lib/types/v2';
 import { EntityType } from '~/lib/types/v2/base';
 import type { CompareOp, ConditionTerm } from '~/lib/types/v2/condition';
 import { ObjectType } from '~/lib/types/v2/objects/base';
@@ -78,6 +78,17 @@ const switchOf = <T extends z.ZodType>(value: T) =>
     }),
     value,
   ]);
+
+// --- Navigation ---
+
+const NavigationEntrySchema: z.ZodType<NavigationEntry> = z.lazy(() =>
+  z.object({
+    id: z.string(),
+    label: z.string().optional(),
+    page: z.string().optional(),
+    children: z.array(NavigationEntrySchema).optional(),
+  }),
+);
 
 // --- Scores ---
 
@@ -240,7 +251,11 @@ const withComponents = <T extends ObjectType>(type: T) =>
   });
 
 const ObjectSchema = z.discriminatedUnion('type', [
-  z.object({ ...objectShape, type: z.literal(ObjectType.page) }),
+  z.object({
+    ...objectShape,
+    type: z.literal(ObjectType.page),
+    pageType: z.enum(['main', 'special', 'backpack']),
+  }),
   z.object({
     ...objectShape,
     type: z.literal(ObjectType.row),
@@ -345,11 +360,13 @@ const ProjectSchema = z.object({
   }),
   config: z.object({
     pages: z.object({
-      main: z.string(),
-      tabs: stringList.optional(),
+      start: z.string(),
+      navigation: z.array(NavigationEntrySchema),
     }),
     backpack: z.object({
-      page: z.string(),
+      tabs: z.array(
+        z.object({ page: z.string(), label: z.string().optional() }),
+      ),
       width: z.number().optional(),
     }),
   }),

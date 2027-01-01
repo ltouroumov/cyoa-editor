@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { DefaultProjectConfig } from '~/lib/editor/defaults';
 import {
   canDelete,
   createObject,
@@ -18,6 +19,7 @@ describe('object tree', () => {
       id: 'p1',
       type: ObjectType.page,
       name: 'New Page',
+      pageType: 'main',
     });
   });
 
@@ -66,11 +68,10 @@ describe('object tree', () => {
 });
 
 describe('canDelete', () => {
-  const config = { backpack: { page: '@backpack' } };
-
-  it('keeps the backpack page, which nothing could bring back', () => {
-    expect(canDelete('@backpack', config)).toBe(false);
-    expect(canDelete('@default', config)).toBe(true);
+  it('keeps the pages in use', () => {
+    expect(canDelete('@default', DefaultProjectConfig)).toBe(false);
+    expect(canDelete('@backpack', DefaultProjectConfig)).toBe(false);
+    expect(canDelete('r', DefaultProjectConfig)).toBe(true);
   });
 
   it('sets and clears the width of one child without touching the others', () => {

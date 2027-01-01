@@ -8,8 +8,15 @@ describe('DefaultProject', () => {
 
     expect(formatVersion).toBe(2);
     expect(config).toEqual({
-      pages: { main: '@default' },
-      backpack: { page: '@backpack' },
+      pages: {
+        start: '@default',
+        navigation: [{ id: '@default.entry', page: '@default' }],
+      },
+      backpack: { tabs: [{ page: '@backpack' }] },
+    });
+    expect(content.objects['@default']).toMatchObject({ pageType: 'main' });
+    expect(content.objects['@backpack']).toMatchObject({
+      pageType: 'backpack',
     });
     expect(content.children).toEqual({
       '@root': [{ id: '@default' }, { id: '@backpack' }],
