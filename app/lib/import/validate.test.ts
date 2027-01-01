@@ -26,6 +26,13 @@ const withChoice = (components: Draft) =>
     p.content.objects.c = choice(components);
   });
 
+const page = (id: string, pageType: string) => ({
+  id,
+  type: 'page',
+  name: id,
+  pageType,
+});
+
 describe('validateProject', () => {
   it('accepts a new project', () => {
     expect(validateProject(DefaultProject)).toEqual([]);
@@ -58,6 +65,50 @@ describe('validateProject', () => {
       'gone',
       (p) => {
         p.config.pages.start = 'gone';
+      },
+    ],
+    [
+      'a special page in the navigation',
+      's',
+      (p) => {
+        p.content.objects.s = page('s', 'special');
+        p.config.pages.navigation.push({ id: 'e', page: 's' });
+      },
+    ],
+    [
+      'a page twice in the navigation',
+      '@default',
+      (p) => {
+        p.config.pages.navigation.push({ id: 'e', page: '@default' });
+      },
+    ],
+    [
+      'a main page as a backpack tab',
+      '@default',
+      (p) => {
+        p.config.backpack.tabs.push({ page: '@default' });
+      },
+    ],
+    [
+      'a page in two tabs',
+      '@backpack',
+      (p) => {
+        p.config.backpack.tabs.push({ page: '@backpack' });
+      },
+    ],
+    [
+      'a backpack without tabs',
+      'backpack',
+      (p) => {
+        p.config.backpack.tabs = [];
+      },
+    ],
+    [
+      'a start page that is not a main page',
+      's',
+      (p) => {
+        p.content.objects.s = page('s', 'special');
+        p.config.pages.start = 's';
       },
     ],
     [
@@ -109,6 +160,13 @@ describe('validateProject', () => {
 
   it.each(components)('reports an unknown %s in a component', (_, value) => {
     expect(withChoice(value)).toMatchObject([{ severity: 'error', id: 'c' }]);
+  });
+
+  it('accepts a heading that has nothing under it yet', () => {
+    const found = issues((p) => {
+      p.config.pages.navigation.push({ id: 'h', label: 'Empty' });
+    });
+    expect(found).toEqual([]);
   });
 
   it('accepts groups and rows as exclusion targets', () => {
