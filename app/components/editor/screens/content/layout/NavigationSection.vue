@@ -60,7 +60,7 @@
             </span>
           </div>
           <ReadOnlyArea>
-            <Button
+            <IconButton
               icon="iconify solar--menu-dots-bold-duotone"
               severity="secondary"
               variant="outlined"
