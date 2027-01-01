@@ -70,7 +70,8 @@ An object has at most one component of each type.
   have one.
 - Adding attaches the component with its starting value. Starting values are
   the neutral ones: empty lists and references, documented defaults (draw weight
-  100), and `always` for conditions.
+  100), and an empty "all of" for conditions, which always holds and, unlike
+  `always`, can be edited in the condition editor.
 - Removing asks for confirmation. The visibility message no longer says the
   condition cannot be added back.
 - Selection mode stays as it is on addons: always shown, with no remove button
