@@ -5,6 +5,8 @@ import { describe, expect, it } from 'vitest';
 import { importProject, toProjectFile } from '~/lib/import/project';
 import { V2ProjectSchema, V2SchemaId } from '~/lib/import/schema/v2-format';
 import { validateProject } from '~/lib/import/validate';
+import type { AddonObject } from '~/lib/types/v2/objects';
+import { ComponentType } from '~/lib/types/v2/objects/components/choice';
 
 const sample = (name: string) =>
   JSON.parse(readFileSync(`docs/samples/${name}.json`, 'utf8'));
@@ -35,6 +37,30 @@ describe('importProject', () => {
       type: 'button',
       components: { draw: { count: 1 } },
     });
+  });
+
+  it("keeps an addon's selection mode through a download", async () => {
+    const { data, details } = await importProject({
+      rows: [
+        {
+          id: 'r',
+          objects: [{ id: 'a', addons: [{ id: 'x', title: 'Extra' }] }],
+        },
+      ],
+    });
+    const addon = data.content.objects.x as AddonObject;
+    addon.components['selection-mode'] = {
+      type: ComponentType.SelectionMode,
+      mode: 'manual',
+    };
+
+    const read = await importProject(
+      JSON.parse(toProjectFile(data, details)),
+    );
+
+    expect(
+      (read.data.content.objects.x as AddonObject).components['selection-mode'],
+    ).toEqual({ type: 'selection-mode', mode: 'manual' });
   });
 
   it('reads back a V2 file unchanged', async () => {

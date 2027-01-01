@@ -220,6 +220,9 @@ const ComponentMapSchema = z
       variableId: z.string(),
     }),
     [ComponentType.Reset]: component(ComponentType.Reset, {}),
+    [ComponentType.SelectionMode]: component(ComponentType.SelectionMode, {
+      mode: z.enum(['auto', 'manual']),
+    }),
   })
   .partial();
 
