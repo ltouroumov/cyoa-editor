@@ -20,6 +20,7 @@ describe('object tree', () => {
       type: ObjectType.page,
       name: 'New Page',
       pageType: 'main',
+      requirements: {},
     });
   });
 

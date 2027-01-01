@@ -15,6 +15,7 @@ export function convertBackpack(ctx: ImportContext): void {
     type: ObjectType.page,
     name: 'Backpack',
     pageType: 'backpack',
+    requirements: {},
   };
   const children = legacy.backpack.map((row) => ({ id: addRow(ctx, row) }));
   data.content.children[BACKPACK_PAGE_ID] = children;

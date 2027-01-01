@@ -258,6 +258,10 @@ const ObjectSchema = z.discriminatedUnion('type', [
     ...objectShape,
     type: z.literal(ObjectType.page),
     pageType: z.enum(['main', 'special', 'backpack']),
+    requirements: z.object({
+      display: ConditionTermSchema.optional(),
+      choices: ConditionTermSchema.optional(),
+    }),
   }),
   z.object({
     ...objectShape,

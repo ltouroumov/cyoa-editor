@@ -19,7 +19,14 @@ export const createObject = (type: ObjectType, id: string): AnyObject =>
   match(type)
     .with(
       ObjectType.page,
-      () => ({ id, type, name: 'New Page', pageType: 'main' }) as PageObject,
+      () =>
+        ({
+          id,
+          type,
+          name: 'New Page',
+          pageType: 'main',
+          requirements: {},
+        }) as PageObject,
     )
     .with(
       ObjectType.row,

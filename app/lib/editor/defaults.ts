@@ -20,12 +20,14 @@ export const DefaultProjectContent: ProjectContent = {
       type: ObjectType.page,
       name: 'Default',
       pageType: 'main',
+      requirements: {},
     },
     [BACKPACK_PAGE_ID]: {
       id: BACKPACK_PAGE_ID,
       type: ObjectType.page,
       name: 'Backpack',
       pageType: 'backpack',
+      requirements: {},
     },
     [BACKPACK_VIEW_ID]: {
       id: BACKPACK_VIEW_ID,
