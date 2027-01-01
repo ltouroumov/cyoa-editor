@@ -93,22 +93,14 @@ interface ProjectConfig {
 `validateProject` reports breaks of these rules as errors. An entry with neither
 page nor children is allowed, as a heading still being filled.
 
-### Upgrading
+### No upgrade
 
-Applied wherever old data is read (files, stored versions, the clipboard), and
-safe to apply twice. `upgradeProject` returns early today when `formatVersion`
-is set, so these steps must recognise the old shape instead.
+The editor has no users, so projects saved in the old shape are not converted:
+delete test projects and import them again from V1 JSON. Earlier V2 downloads
+no longer import. `upgradeProject` gets no new steps.
 
-| Old | New |
-|---|---|
-| The page in `backpack.page` | `pageType: 'backpack'`, and the only tab |
-| Every other page | `pageType: 'main'` |
-| `pages.main` | `pages.start` |
-| `pages.tabs`, if set | One entry each, in order |
-| Main pages not in `tabs` | One entry each, appended in `@root` order |
-
-New projects and V1 imports produce the same shape: the Default page is the
-start page and the only entry.
+New projects and V1 imports produce the new shape: the Default page is the
+start page and the only entry, and the backpack page is the only tab.
 
 ## Pages screen
 
@@ -168,19 +160,15 @@ Changing a type changes nothing else: the page's rows stay as they are.
 
 - The V17 structure above can be built on the screen, and survives a reload,
   download and import.
-- An older project and a V1 import open with the shape described in Upgrading.
-- Tests cover the upgrade, the validation rules and the navigation edits;
+- A new project and a V1 import have the shape described above.
+- Tests cover the V1 import, the validation rules and the navigation edits;
   `yarn test`, `yarn lint` and `yarn check` add no failures.
 - `docs/formats/v2.md` and `docs/v2-features.md` match the result.
 
 ## Decided by Claude, check these
 
-- `formatVersion` stays `2`, as the format is not final. The catch: an older
-  copy of the editor rejects a newer file as "Invalid Schema" instead of asking
-  you to update.
 - The renames `main` → `start` (so it does not read as the Main type) and the
   field name `pageType`.
-- Every existing main page goes into the navigation on upgrade.
 - A page in use cannot be deleted.
 - A new backpack tab starts with a view row.
 - Removing an entry keeps its children, one level up.
