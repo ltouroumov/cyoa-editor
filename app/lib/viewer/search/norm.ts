@@ -65,9 +65,11 @@ export const normalizeSearchText = (value: string): string =>
     sanitizeString(value).replace(/\s+/g, ' ').trim().toLowerCase(),
   );
 
-// Comments come first, so that the tags inside them go with them.
+// Comments come first, so that the tags inside them go with them. As in a
+// browser, a quote only opens a value after `=`. The lookahead ends the tag name,
+// which keeps unclosed tags from backtracking badly.
 const HTML_TAG =
-  /<!--[\s\S]*?-->|<![^>]*>|<\/?([a-zA-Z][^\s/>]*)(?:"[^"]*"|'[^']*'|[^'">])*>/g;
+  /<!--[\s\S]*?-->|<![^>]*>|<\/?([a-zA-Z][^\s/>]*)(?=[\s/>])(?:=\s*"[^"]*"|=\s*'[^']*'|=(?!\s*["'])|[^>=])*>/g;
 const BLOCK_TAG = /^(br|p|div|li|ul|ol|h[1-6]|table|tr|td|th)$/i;
 
 const stripTags = (html: string): string =>

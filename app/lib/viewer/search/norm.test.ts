@@ -106,3 +106,19 @@ describe('normalizeProjectText', () => {
     expect(normalizeProjectText(42)).toBe('42');
   });
 });
+
+describe('normalizeProjectText with malformed tags', () => {
+  it.each([
+    ['<p class="x"">Fire 5" tall</p>', 'fire 5" tall'],
+    ["<i don't>hello</i> it's <b>x</b>", "hello it's x"],
+    ['<p style="color:red"">Fire magic</p>', 'fire magic'],
+  ])('reads %s as a browser does', (html, text) => {
+    expect(normalizeProjectText(html)).toBe(text);
+  });
+
+  it('stays fast on a long run of unclosed tags', () => {
+    const start = performance.now();
+    normalizeProjectText('<a'.repeat(1500));
+    expect(performance.now() - start).toBeLessThan(1000);
+  });
+});

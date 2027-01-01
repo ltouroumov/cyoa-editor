@@ -89,13 +89,16 @@ export function useSearch() {
   }
 
   async function runSearchAsync() {
+    const query = searchText.value;
     const { results, count } = await publishAsync<{
       results: WorkerSearchResult[];
       count: number;
     }>({
       type: 'search',
-      query: searchText.value,
+      query,
     });
+    // The query changed or search was closed while the worker was busy.
+    if (query !== searchText.value) return;
 
     searchResultCount.value = count;
     searchResults.value = toSearchResults(results, {
