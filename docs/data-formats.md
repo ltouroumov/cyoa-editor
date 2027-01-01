@@ -55,8 +55,9 @@ entities is renamed on one of them, its references updated.
 
 ### Backpack
 
-1. Create the page `@backpack` under `@root` and point `config.backpack.page` to
-   it. `backPackWidth` becomes `config.backpack.width`.
+1. Create the page `@backpack` under `@root`, with `pageType: 'backpack'`, as the
+   only tab in `config.backpack.tabs`. `backPackWidth` becomes
+   `config.backpack.width`.
 2. Convert each `backpack[]` row with the ordinary row converter (header, image,
    layout, private styles) and add it to the page, in order.
 3. Create a group for every `resultGroupId` that `groups[]` does not declare.
