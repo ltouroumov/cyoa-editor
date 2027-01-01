@@ -3,6 +3,7 @@ import { append, dropLast, isNotNil, last, take } from 'ramda';
 
 import type { AutoSaveInterval } from '~/lib/editor/autoSave';
 import type { Role } from '~/lib/editor/projectRole';
+import type { EditorRoot } from '~/lib/editor/sections';
 import type {
   EditorProject,
   EditorProjectVersion,
@@ -10,7 +11,6 @@ import type {
 
 type EditorStatus = 'empty' | 'loading' | 'ready';
 
-type EditorStackRoot = 'content' | 'media' | 'styles' | 'scores';
 export type { AutoSaveInterval };
 
 export const useEditorStore = defineStore('editor', () => {
@@ -27,7 +27,7 @@ export const useEditorStore = defineStore('editor', () => {
   const dialogEpoch = ref(0);
 
   const mode = ref<'library' | 'editor'>('library');
-  const root = ref<EditorStackRoot>('content');
+  const root = ref<EditorRoot>('content');
   const stack = ref<any[]>([]);
 
   const showOmniBar = ref<boolean>(false);
@@ -57,7 +57,7 @@ export const useEditorStore = defineStore('editor', () => {
     }
   }
 
-  function clearStack(setRoot?: EditorStackRoot) {
+  function clearStack(setRoot?: EditorRoot) {
     stack.value = [];
     if (setRoot) {
       root.value = setRoot;
@@ -67,7 +67,7 @@ export const useEditorStore = defineStore('editor', () => {
   function popStack(index?: number) {
     const _stack = stack.value;
     console.log(`popStack(${index})`, _stack.length);
-    if (index) {
+    if (index !== undefined) {
       if (_stack.length === index + 1) {
         return;
       } else {

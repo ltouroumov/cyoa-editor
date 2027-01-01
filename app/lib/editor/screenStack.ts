@@ -44,8 +44,11 @@ export function buildStackFromObjectId(
             choiceId: object.id,
           });
           break;
-        // A button has no screen yet.
         case ObjectType.button:
+          stack.push({
+            type: 'edit-button',
+            buttonId: object.id,
+          });
           break;
         case ObjectType.addon:
           stack.push({
@@ -93,8 +96,9 @@ export function stackExists(stack: any[], data: Project): boolean {
       case 'edit-choice':
         return has(screen.choiceId, objects);
       case 'edit-addon':
-        // The addon card names it `choiceId`, a rebuilt stack `addonId`.
-        return has(screen.addonId ?? screen.choiceId, objects);
+        return has(screen.addonId, objects);
+      case 'edit-button':
+        return has(screen.buttonId, objects);
       case 'edit-score':
         return has(screen.scoreId, scores);
       case 'edit-style':

@@ -68,7 +68,7 @@ const addon = computed((): AddonObject => {
 function editAddon() {
   editorStore.pushScreen({
     type: 'edit-addon',
-    choiceId: addon.value.id,
+    addonId: addon.value.id,
   });
 }
 </script>

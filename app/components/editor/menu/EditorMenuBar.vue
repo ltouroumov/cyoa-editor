@@ -8,7 +8,7 @@
     </div>
     <div class="h-[50%] my-2 border-l border-surface-700"></div>
     <ul class="flex flex-row items-center gap-2 grow">
-      <MenuBarItem v-for="(tab, idx) in TABS" :key="idx" :item="tab" />
+      <MenuBarItem v-for="tab in tabs" :key="tab.label" :item="tab" />
     </ul>
     <div class="flex flex-row items-center gap-2">
       <div
@@ -130,6 +130,11 @@ import { useImportDialog } from '~/composables/editor/useImportDialog';
 import { useProjectDetailsDialog } from '~/composables/editor/useProjectDetailsDialog';
 import { useProjectSession } from '~/composables/editor/useProjectSession';
 import { useVersionHistoryDialog } from '~/composables/editor/useVersionHistoryDialog';
+import {
+  type EditorRoot,
+  SECTIONS,
+  SECTION_MENUS,
+} from '~/lib/editor/sections';
 import type { MenuBarItemData } from '~/lib/types/editor/menu';
 
 const editorStore = useEditorStore();
@@ -161,42 +166,24 @@ const showImport = () => {
   openImport(editorStore.project!);
 };
 
-const TABS: MenuBarItemData[] = [
-  {
-    label: 'Content',
-    icon: 'iconify solar--documents-minimalistic-line-duotone',
-    command: () => {
-      editorStore.clearStack('content');
-    },
-    menu: [
-      {
-        label: 'Scores',
-        icon: 'iconify solar--card-2-line-duotone',
-        command: () => {
-          editorStore.clearStack('scores');
-        },
-      },
-      {
-        label: 'Variables',
-        icon: 'iconify solar--card-line-duotone',
-      },
-    ],
-  },
-  {
-    label: 'Media',
-    icon: 'iconify solar--gallery-line-duotone',
-    command: () => {
-      editorStore.clearStack('media');
-    },
-  },
-  {
-    label: 'Styles',
-    icon: 'iconify solar--pallete-2-line-duotone',
-    command: () => {
-      editorStore.clearStack('styles');
-    },
-  },
-];
+const openSection = (root: EditorRoot): MenuBarItemData => ({
+  ...SECTIONS[root],
+  command: () => editorStore.clearStack(root),
+});
+
+const tabs = computed((): MenuBarItemData[] =>
+  SECTION_MENUS.map(({ label, icon, roots }) => {
+    const active = roots.includes(editorStore.root);
+    if (roots.length === 1) {
+      return { ...openSection(roots[0]!), label, icon, active };
+    }
+    const menu = roots.map((root) => ({
+      ...openSection(root),
+      class: root === editorStore.root ? 'section-active' : undefined,
+    }));
+    return { label, icon, active, menu };
+  }),
+);
 
 const humanizeSaveInterval = (intervalMs: number): string => {
   if (intervalMs < 1000) {

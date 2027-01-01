@@ -95,10 +95,10 @@ later.
 
 | Feature | Editor | Notes |
 |---|---|---|
-| Sections: content, scores, media, styles | `[Done]` | |
-| Variables section | `[Stub]` | Menu item with no action |
-| Breadcrumbs and Back | `[Partial]` | Addons show as `???` |
-| Restore the open screen from the URL | `[Partial]` | **Bug:** an addon opened from its card puts `object:undefined` in the URL |
+| Sections: content, scores, styles, images | `[Done]` | Grouped into the Content, Logic and Design menus |
+| Variables, groups and words sections | `[Stub]` | Placeholder screens |
+| Breadcrumbs and Back | `[Done]` | |
+| Restore the open screen from the URL | `[Done]` | |
 | Close a project | `[Done]` | |
 
 ## Search
@@ -144,8 +144,8 @@ later.
 |---|---|---|---|---|
 | Rows | `[Done]` | `[Done]` | `[Missing]` | |
 | Choices | `[Done]` | `[Done]` | `[Missing]` | |
-| Addons with their own image | `[Done]` | `[Partial]` | `[Missing]` | Create, reorder and delete; opening one shows a blank screen |
-| Buttons | `[Done]` | `[Partial]` | `[Missing]` | Listed, reordered and deleted; not created or opened |
+| Addons with their own image | `[Done]` | `[Partial]` | `[Missing]` | Create, reorder and delete; opening one shows a placeholder screen |
+| Buttons | `[Done]` | `[Partial]` | `[Missing]` | Listed, reordered and deleted; not created. Opening one shows a placeholder screen |
 | Several pages | `[Done]` | `[Partial]` | `[Missing]` | Create and rename; the page's layout and style are placeholders |
 | Screens for showing several pages *(planned)* | `[Done]` | `[Missing]` | `[Missing]` | For multi-stage CYOAs |
 | Sub-choices *(planned)* | `[Missing]` | `[Missing]` | `[Missing]` | See [Sub-choices](formats/v2.md#planned-features) |

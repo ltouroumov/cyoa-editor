@@ -2,8 +2,10 @@ import type { MenuItem } from 'primevue/menuitem';
 import { isEmpty, last } from 'ramda';
 
 import BlankScreen from '~/components/editor/screens/BlankScreen.vue';
+import StubScreen from '~/components/editor/screens/StubScreen.vue';
 import { useEditorStore } from '~/composables/editor/useEditorStore';
 import { useProjectStore } from '~/composables/editor/useProjectStore';
+import { SECTIONS } from '~/lib/editor/sections';
 import { mapWithIndex } from '~/lib/shared/mapWithIndex';
 import { ObjectType } from '~/lib/types/v2/objects/base';
 
@@ -45,6 +47,22 @@ export function useScreenDispatch() {
   const editorStore = useEditorStore();
   const projectStore = useProjectStore();
 
+  /** For an object with no screen of its own yet. */
+  function objectStub(
+    object: { id: string; name: string },
+    description: string,
+  ): ScreenComponent {
+    return {
+      component: StubScreen,
+      // The ID keeps two objects of one name apart.
+      props: {
+        title: object.name || object.id,
+        description,
+        'data-id': object.id,
+      },
+    };
+  }
+
   function dispatchContentScreen(top: any): ScreenComponent {
     switch (top.type) {
       case 'edit-page':
@@ -53,6 +71,16 @@ export function useScreenDispatch() {
         return { component: RowScreen, props: { rowId: top.rowId } };
       case 'edit-choice':
         return { component: ChoiceScreen, props: { choiceId: top.choiceId } };
+      case 'edit-addon':
+        return objectStub(
+          projectStore.get(top.addonId, ObjectType.addon)!,
+          "The addon's header, image, scores and requirements.",
+        );
+      case 'edit-button':
+        return objectStub(
+          projectStore.get(top.buttonId, ObjectType.button)!,
+          "The button's header, action and conditions.",
+        );
       default:
         return { component: BlankScreen, props: {} };
     }
@@ -77,6 +105,14 @@ export function useScreenDispatch() {
   }
 
   const screen = computed((): ScreenComponent => {
+    const { label, stub } = SECTIONS[editorStore.root];
+    if (stub) {
+      return {
+        component: StubScreen,
+        props: { title: label, description: stub },
+      };
+    }
+
     switch (editorStore.root) {
       case 'content':
         if (isEmpty(editorStore.stack)) {
@@ -107,43 +143,13 @@ export function useScreenDispatch() {
   });
 
   const bcHome = computed((): MenuItem => {
-    switch (editorStore.root) {
-      case 'content':
-        return {
-          root: true,
-          label: 'Pages',
-          icon: 'iconify solar--documents-line-duotone',
-          command: () => editorStore.clearStack(),
-        };
-      case 'scores':
-        return {
-          root: true,
-          label: 'Scores',
-          icon: 'iconify solar--card-2-line-duotone',
-          command: () => editorStore.clearStack(),
-        };
-      case 'media':
-        return {
-          root: true,
-          label: 'Media',
-          icon: 'iconify solar--gallery-wide-line-duotone',
-          command: () => editorStore.clearStack(),
-        };
-      case 'styles':
-        return {
-          root: true,
-          label: 'Styles',
-          icon: 'iconify solar--pallete-2-line-duotone',
-          command: () => editorStore.clearStack(),
-        };
-      default:
-        return {
-          root: true,
-          label: 'Unknown',
-          icon: 'iconify solar--question-circle-line-duotone',
-          command: () => editorStore.clearStack(),
-        };
-    }
+    const { label, icon } = SECTIONS[editorStore.root];
+    return {
+      root: true,
+      label,
+      icon,
+      command: () => editorStore.clearStack(),
+    };
   });
 
   const bcStack = computed<MenuItem[]>(() => {
@@ -170,6 +176,22 @@ export function useScreenDispatch() {
           return {
             label: choice.name,
             icon: 'iconify solar--box-minimalistic-line-duotone',
+            command: () => editorStore.popStack(index),
+          };
+        }
+        case 'edit-addon': {
+          const addon = projectStore.get(item.addonId, ObjectType.addon)!;
+          return {
+            label: addon.name || addon.id,
+            icon: 'iconify solar--add-square-line-duotone',
+            command: () => editorStore.popStack(index),
+          };
+        }
+        case 'edit-button': {
+          const button = projectStore.get(item.buttonId, ObjectType.button)!;
+          return {
+            label: button.name || button.id,
+            icon: 'iconify solar--cursor-square-line-duotone',
             command: () => editorStore.popStack(index),
           };
         }
