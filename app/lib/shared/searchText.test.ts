@@ -5,7 +5,8 @@ import {
   normalizeProjectText,
   normalizeSearchText,
   sanitizeString,
-} from './norm';
+  visibleText,
+} from './searchText';
 
 describe('foldDiacritics', () => {
   it('strips macron from ō', () => {
@@ -120,5 +121,14 @@ describe('normalizeProjectText with malformed tags', () => {
     const start = performance.now();
     normalizeProjectText('<a'.repeat(1500));
     expect(performance.now() - start).toBeLessThan(1000);
+  });
+});
+
+describe('visibleText', () => {
+  it('strips tags and keeps case and accents', () => {
+    expect(
+      visibleText('<p>Mangekyō</p><p>Eye</p>').trim().split(/\s+/),
+    ).toEqual(['Mangekyō', 'Eye']);
+    expect(visibleText(undefined)).toBe('');
   });
 });
