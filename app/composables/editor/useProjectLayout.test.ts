@@ -92,6 +92,12 @@ describe('useProjectLayout', () => {
     ]);
   });
 
+  it('has nothing to save when the width field is only left', () => {
+    const { store, layout } = env;
+    layout.setBackpackWidth(null);
+    expect(store.changeVersion).toBe(0);
+  });
+
   it('leaves the shared defaults alone', () => {
     const { layout } = env;
     layout.addHeading('Powers');

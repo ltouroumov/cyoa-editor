@@ -5,13 +5,13 @@
       <ReadOnlyArea class="flex flex-row items-center gap-2">
         <label for="backpackWidth" class="text-muted-color">Width</label>
         <InputNumber
+          :key="widthRevision"
           input-id="backpackWidth"
           :model-value="backpack.width ?? null"
-          :min="1"
           :use-grouping="false"
           placeholder="Default"
           size="small"
-          @update:model-value="layout.setBackpackWidth($event)"
+          @update:model-value="setWidth($event)"
         />
         <Button
           label="Tab"
@@ -45,9 +45,7 @@
             @click="open(node.data.page)"
           >
             <span class="text-primary">
-              {{
-                node.data.label ?? pageName(node.data.page) ?? node.data.page
-              }}
+              {{ entryTitle(node.data, pageName(node.data.page)) }}
             </span>
             <span v-if="node.data.label" class="text-sm text-muted-color">
               {{ pageName(node.data.page) }}
@@ -101,7 +99,7 @@ import ReadOnlyArea from '~/components/editor/utils/ReadOnlyArea.vue';
 import { useEditorStore } from '~/composables/editor/useEditorStore';
 import { useProjectLayout } from '~/composables/editor/useProjectLayout';
 import { useProjectStore } from '~/composables/editor/useProjectStore';
-import { pagesOfType } from '~/lib/editor/pages';
+import { entryTitle, pagesOfType } from '~/lib/editor/pages';
 import type { BackpackTab } from '~/lib/types/v2';
 import { ObjectType } from '~/lib/types/v2/objects/base';
 
@@ -110,6 +108,14 @@ const projectStore = useProjectStore();
 const layout = useProjectLayout();
 
 const backpack = computed(() => projectStore.config.backpack);
+// A refused width leaves the stored one as it was, so the field is made again
+// to show it.
+const widthRevision = ref(0);
+const setWidth = (width: number | null) => {
+  layout.setBackpackWidth(width);
+  if (width !== null && width <= 0) widthRevision.value++;
+};
+
 const nodes = computed(() =>
   backpack.value.tabs.map((tab) => ({ key: tab.page, data: tab })),
 );

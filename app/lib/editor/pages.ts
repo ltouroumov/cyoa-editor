@@ -50,10 +50,12 @@ export function pagesOfType(
   });
 }
 
+/** What a navigation entry or backpack tab is shown as; never blank. */
 export const entryTitle = (
-  entry: NavigationEntry,
+  entry: { id?: string; label?: string; page?: string },
   pageName: string | undefined,
-): string => entry.label ?? pageName ?? entry.page ?? '';
+): string =>
+  entry.label?.trim() || pageName?.trim() || entry.page || 'Untitled';
 
 export function findEntry(
   navigation: NavigationEntry[],
@@ -136,8 +138,8 @@ export function clearEntryPage(
   id: string,
   pageName: string,
 ): NavigationEntry[] {
-  return replaceEntry(navigation, id, ({ page: _, ...entry }) => [
-    { ...entry, label: entry.label ?? pageName },
+  return replaceEntry(navigation, id, ({ page, ...entry }) => [
+    { ...entry, label: entryTitle({ ...entry, page }, pageName) },
   ]);
 }
 
@@ -205,6 +207,9 @@ export function withBackpackWidth(
   backpack: ProjectBackpack,
   width: number | null | undefined,
 ): ProjectBackpack {
+  const next = width && width > 0 ? width : undefined;
+  if (next === backpack.width) return backpack;
+
   const { width: _, ...rest } = backpack;
-  return width && width > 0 ? { ...rest, width } : rest;
+  return next === undefined ? rest : { ...rest, width: next };
 }

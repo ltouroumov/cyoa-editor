@@ -60,6 +60,22 @@ describe('navigation edits', () => {
     expect(entryTitle({ id: 'e', page: 'gone' }, undefined)).toBe('gone');
   });
 
+  it('passes over blank titles, so that no row is empty', () => {
+    expect(entryTitle({ page: 'p' }, '')).toBe('p');
+    expect(entryTitle({ page: 'p', label: ' ' }, '  ')).toBe('p');
+    expect(entryTitle({ label: '' }, undefined)).toBe('Untitled');
+  });
+
+  it.each(['', '  '])(
+    'names a heading by page ID, the name being %j',
+    (name) => {
+      expect(findEntry(clearEntryPage(nav, 'e1', name), 'e1')).toEqual({
+        id: 'e1',
+        label: 'home',
+      });
+    },
+  );
+
   it('appends an entry, with its label trimmed', () => {
     expect(addEntry(nav, { id: 'x', label: ' New ' }).at(-1)).toEqual({
       id: 'x',
@@ -187,6 +203,14 @@ describe('backpack edits', () => {
       tabs: [],
       width: 900,
     });
+  });
+
+  it('gives back the backpack when the width does not change', () => {
+    const plain = { tabs: [] };
+    const wide = { tabs: [], width: 900 };
+    expect(withBackpackWidth(plain, null)).toBe(plain);
+    expect(withBackpackWidth(plain, 0)).toBe(plain);
+    expect(withBackpackWidth(wide, 900)).toBe(wide);
   });
 
   it.each([null, undefined, 0, -5])('drops a width of %s', (width) => {

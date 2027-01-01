@@ -105,7 +105,7 @@ export function useProjectLayout() {
         const pageId = findEntry(entries, id)?.page;
         if (pageId === undefined) return entries;
         const name = projectStore.get(pageId, ObjectType.page)?.name;
-        return clearEntryPage(entries, id, name || pageId);
+        return clearEntryPage(entries, id, name ?? '');
       }),
     removeEntry: (id: string) =>
       navigation((entries) => removeEntry(entries, id)),
@@ -140,9 +140,9 @@ export function useProjectLayout() {
     setTabLabel: (pageId: string, label: string) =>
       tabs((current) => setTabLabel(current, pageId, label)),
     setBackpackWidth: (width: number | null | undefined) =>
-      write((config) => ({
-        ...config,
-        backpack: withBackpackWidth(config.backpack, width),
-      })),
+      write((config) => {
+        const backpack = withBackpackWidth(config.backpack, width);
+        return backpack === config.backpack ? config : { ...config, backpack };
+      }),
   };
 }
