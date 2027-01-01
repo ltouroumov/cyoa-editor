@@ -13,8 +13,7 @@ ICC Neo works with two data formats. This document describes their structure and
 
 When a file is imported in the editor:
 
-1. A file whose `$schema` names V2 is validated as V2, after upgrading an older
-   `formatVersion`.
+1. A file whose `$schema` names V2 is validated as V2.
 2. Otherwise it is validated as V1 and converted.
 3. Anything else is refused with an `ImportError`.
 

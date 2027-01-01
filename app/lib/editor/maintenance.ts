@@ -10,7 +10,6 @@ import {
   countContent,
   readVersionData,
 } from '~/lib/editor/versionData';
-import { upgradeProject } from '~/lib/import/upgrade';
 import type { AppDb } from '~/lib/shared/db';
 import type { Project } from '~/lib/types/v2';
 
@@ -93,7 +92,7 @@ async function countVersion(
   const read = await db.editor_projects_versions.get(versionId);
   if (!read || read.counts) return;
 
-  const counts = count(upgradeProject(await readVersionData(read.data)));
+  const counts = count((await readVersionData(read.data)) as Project);
 
   await db.transaction('rw', db.editor_projects_versions, async () => {
     const stored = await db.editor_projects_versions.get(versionId);
