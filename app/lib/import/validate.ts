@@ -1,6 +1,7 @@
 /** The cross-references a schema cannot check. */
 import { P, match } from 'ts-pattern';
 
+import { navigationPageIds } from '~/lib/editor/pages';
 import type { Project } from '~/lib/types/v2';
 import type { ConditionTerm, ValueRef } from '~/lib/types/v2/condition';
 import type { AnyObject } from '~/lib/types/v2/objects';
@@ -9,6 +10,7 @@ import {
   BUTTON_ACTIONS,
   ComponentType,
 } from '~/lib/types/v2/objects/components/choice';
+import type { PageType } from '~/lib/types/v2/objects/page';
 import { type Switch, isSwitch } from '~/lib/types/v2/switch';
 
 export type ProjectIssue = {
@@ -175,12 +177,36 @@ export function validateProject(project: Project): ProjectIssue[] {
       need(parent, id in content.objects, 'child', id);
     }
   }
-  const pages = [
-    config.pages.main,
-    ...(config.pages.tabs ?? []),
-    config.backpack.page,
-  ];
-  for (const id of pages) need(id, id in content.objects, 'page', id);
+  // Each page must exist, have the type of its place, and be placed only once.
+  const place = (ids: string[], pageType: PageType, where: string) => {
+    const placed = new Set<string>();
+    for (const id of ids) {
+      const object = content.objects[id];
+      if (!object) {
+        need(id, false, 'page', id);
+        continue;
+      }
+      if (object.type !== ObjectType.page || object.pageType !== pageType) {
+        error(id, `Only a ${pageType} page can be ${where}.`);
+      }
+      if (placed.has(id)) error(id, `The page "${id}" is ${where} twice.`);
+      placed.add(id);
+    }
+  };
+  place([config.pages.start], 'main', 'the start page');
+  place(
+    navigationPageIds(config.pages.navigation),
+    'main',
+    'in the navigation',
+  );
+  place(
+    config.backpack.tabs.map((tab) => tab.page),
+    'backpack',
+    'in the backpack',
+  );
+  if (config.backpack.tabs.length === 0) {
+    error('backpack', 'The backpack needs at least one tab.');
+  }
 
   for (const [target, id] of Object.entries(styles.defaults)) {
     if (!id.startsWith('@default.')) needStyle(target, id);

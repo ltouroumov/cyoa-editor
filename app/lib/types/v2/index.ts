@@ -21,17 +21,31 @@ export interface ProjectContent {
   words: Record<string, ProjectWord>;
 }
 
-export interface ProjectBackpack {
-  // The page holding the backpack, never shown as a tab
+export interface NavigationEntry {
+  id: string;
+  // Absent: the page's name
+  label?: string;
+  // Absent: a heading, which only opens its menu
+  page?: string;
+  // Absent rather than empty
+  children?: NavigationEntry[];
+}
+
+export interface BackpackTab {
   page: string;
+  label?: string;
+}
+
+export interface ProjectBackpack {
+  // Never empty
+  tabs: BackpackTab[];
   width?: number;
 }
 
 export interface ProjectPages {
   // Which page the CYOA starts on
-  main: string;
-  // Which pages are display as tabs
-  tabs?: string[];
+  start: string;
+  navigation: NavigationEntry[];
 }
 
 export interface ProjectConfig {

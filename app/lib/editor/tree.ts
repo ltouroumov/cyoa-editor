@@ -2,6 +2,8 @@
 import { findIndex, propEq } from 'ramda';
 import { match } from 'ts-pattern';
 
+import { pageUses } from '~/lib/editor/pages';
+import type { ProjectConfig } from '~/lib/types/v2';
 import type {
   AddonObject,
   AnyObject,
@@ -15,7 +17,10 @@ import { ObjectType } from '~/lib/types/v2/objects/base';
 
 export const createObject = (type: ObjectType, id: string): AnyObject =>
   match(type)
-    .with(ObjectType.page, () => ({ id, type, name: 'New Page' }) as PageObject)
+    .with(
+      ObjectType.page,
+      () => ({ id, type, name: 'New Page', pageType: 'main' }) as PageObject,
+    )
     .with(
       ObjectType.row,
       () =>
@@ -124,8 +129,6 @@ export function setChildWidth(
   });
 }
 
-/** The backpack page cannot be made again, so it stays. */
-export const canDelete = (
-  objectId: string,
-  config: { backpack: { page: string } },
-): boolean => objectId !== config.backpack.page;
+/** A page in use would leave the navigation or backpack pointing at nothing. */
+export const canDelete = (objectId: string, config: ProjectConfig): boolean =>
+  pageUses(config, objectId).length === 0;

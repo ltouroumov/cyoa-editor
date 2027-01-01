@@ -454,18 +454,6 @@ describe('editor library', () => {
     expect(matchProjects(projects, '')).toHaveLength(2);
   });
 
-  it('exports a file that imports again, upgraded from an old shape', async () => {
-    const id = await createProject(db, 'A');
-    const { version } = await openProject(db, id);
-    const old: any = structuredClone(DefaultProject);
-    delete old.formatVersion;
-    await db.editor_projects_versions.update(version.id, { data: old });
-
-    const file = await exportProject(db, id);
-    expect(JSON.parse(file.content).formatVersion).toBe(2);
-    await expect(importProjectFile(db, file.content)).resolves.toBeDefined();
-  });
-
   it.each([
     ["Lt Ouroumov's Worm CYOA V17", 'Lt-Ouroumovs-Worm-CYOA-V17'],
     ['Приключение 2', 'Приключение-2'],
@@ -592,17 +580,6 @@ describe('version history', () => {
       updatedAt: new Date(2026, 0, 3, 9),
     });
     expect((await openProject(db, id)).data).toEqual(restored.data);
-  });
-
-  it('restores compressed data in an older shape', async () => {
-    const { id, oldId } = await twoVersions();
-    const old: any = structuredClone(DefaultProject);
-    delete old.formatVersion;
-    await db.editor_projects_versions.update(oldId, {
-      data: await compressData(old),
-    });
-    const { data } = await restoreVersion(db, id, oldId);
-    expect(data.formatVersion).toBe(2);
   });
 
   it('changes nothing when a version cannot be restored', async () => {

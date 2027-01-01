@@ -45,6 +45,8 @@ const clipboardUtils = useProjectClipboard();
 const props = defineProps<{
   objectId: string;
   type: EntityType;
+  /** Listed before the menu's own. */
+  extraItems?: MenuItem[];
 }>();
 
 const entity = computed(() => {
@@ -78,6 +80,7 @@ const menuItems: ComputedRef<MenuItem[]> = computed((): MenuItem[] => {
   return filter(
     (item) => !item.disabled,
     [
+      ...(props.extraItems ?? []),
       {
         label: 'Clone',
         icon: 'iconify solar--copy-line-duotone',

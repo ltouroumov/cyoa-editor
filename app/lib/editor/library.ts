@@ -4,9 +4,9 @@ import { equals, isNil } from 'ramda';
 
 import { DefaultProject } from '~/lib/editor/defaults';
 import { countContent, readVersionData } from '~/lib/editor/versionData';
+import { assertSupportedVersion } from '~/lib/import/formatVersion';
 import { ImportError } from '~/lib/import/ImportError';
 import { toProjectFile } from '~/lib/import/project';
-import { upgradeProject } from '~/lib/import/upgrade';
 import { copyData } from '~/lib/shared/copy';
 import type { AppDb } from '~/lib/shared/db';
 import { cleanDetails } from '~/lib/shared/projectDetails';
@@ -136,7 +136,8 @@ async function readData(stored: unknown): Promise<Project> {
   const unreadable = 'The saved data of this project cannot be read.';
   let data: Project;
   try {
-    data = upgradeProject(await readVersionData(stored));
+    data = (await readVersionData(stored)) as Project;
+    assertSupportedVersion(data);
   } catch (error) {
     if (error instanceof ImportError) throw error;
     throw new LibraryError(unreadable);

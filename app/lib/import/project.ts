@@ -1,6 +1,7 @@
 import { omit } from 'ramda';
 import type { z } from 'zod';
 
+import { assertSupportedVersion } from '~/lib/import/formatVersion';
 import { ImportError } from '~/lib/import/ImportError';
 import { V1ProjectSchema } from '~/lib/import/schema/v1-format';
 import {
@@ -8,7 +9,6 @@ import {
   V2ProjectSchema,
   V2SchemaId,
 } from '~/lib/import/schema/v2-format';
-import { upgradeProject } from '~/lib/import/upgrade';
 import { convertLegacyProject } from '~/lib/import/v1';
 import type { ImportWarning } from '~/lib/import/warnings';
 import { cleanDetails } from '~/lib/shared/projectDetails';
@@ -76,7 +76,9 @@ function readV2File(inputData: any): ImportResult {
     header = file.data.$project;
   }
 
-  const data = upgradeProject(omit(['$schema', '$project'], inputData));
+  const content: unknown = omit(['$schema', '$project'], inputData);
+  assertSupportedVersion(content);
+  const data = content as Project;
   if (!V2ProjectSchema.safeParse(data).success) {
     throw new ImportError('Invalid Schema');
   }

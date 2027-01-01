@@ -7,7 +7,7 @@ import { ObjectType } from '~/lib/types/v2/objects/base';
  * Counts what is linked into the project: deletions leave orphaned objects
  * behind. The backpack page is not counted, but what it holds is.
  */
-export function countContent({ content, config }: Project): VersionCounts {
+export function countContent({ content }: Project): VersionCounts {
   const counts = { pages: 0, choices: 0 };
   const seen = new Set<string>();
   const queue = ['@root'];
@@ -16,9 +16,10 @@ export function countContent({ content, config }: Project): VersionCounts {
       if (seen.has(id)) continue;
       seen.add(id);
       queue.push(id);
-      const type = content.objects[id]?.type;
+      const object = content.objects[id];
+      const type = object?.type;
       if (type === ObjectType.choice) counts.choices++;
-      if (type === ObjectType.page && id !== config.backpack.page) {
+      if (object?.type === ObjectType.page && object.pageType !== 'backpack') {
         counts.pages++;
       }
     }

@@ -5,6 +5,8 @@ import { createContext } from './context';
 import { convertGroups, convertVariables } from './groups';
 import { obj, project, row } from './testing';
 
+import { convertLegacyProject } from './index';
+
 const convert = (over: Record<string, unknown>) => {
   const { ctx, warnings } = createContext(project(over));
   convertBackpack(ctx);
@@ -19,10 +21,24 @@ const view = (data: ReturnType<typeof convert>['data'], id: string) =>
   (data.content.objects[id] as any).components['backpack-view'];
 
 describe('convertBackpack', () => {
+  it('lays out an imported project like a new one', () => {
+    const { data } = convertLegacyProject(project({}));
+    expect(data.config.pages).toEqual({
+      start: '@default',
+      navigation: [{ id: '@default.entry', page: '@default' }],
+    });
+    expect(data.content.objects['@default']).toMatchObject({
+      pageType: 'main',
+    });
+  });
+
   it('creates an empty page for a project without backpack rows', () => {
     const { data } = convert({});
-    expect(data.config.backpack).toEqual({ page: '@backpack' });
-    expect(data.content.objects['@backpack']).toMatchObject({ type: 'page' });
+    expect(data.config.backpack).toEqual({ tabs: [{ page: '@backpack' }] });
+    expect(data.content.objects['@backpack']).toMatchObject({
+      type: 'page',
+      pageType: 'backpack',
+    });
     expect(data.content.children['@backpack']).toEqual([]);
   });
 

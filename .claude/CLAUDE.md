@@ -166,6 +166,12 @@ Supports remote project lists via the `remote` field for fetching additional pro
 
 Import logic handles format detection in `app/lib/import/project.ts`; the V1 → V2 converters are in `app/lib/import/v1/`, one file per entity. When working on the viewer, use V1 format exclusively.
 
+## Format changes before release
+
+The editor and its V2 format have no users yet. When the format changes, change it in place: write no upgrade or migration code for it, and leave `formatVersion` at `2`. Old test projects are deleted and imported again from V1 JSON.
+
+This covers the V2 project format only, not the viewer's V1 files or saved builds, nor the IndexedDB schema.
+
 ## Code layout rules
 
 - Logic goes in `app/lib`; composables and stores only wrap it.

@@ -13,8 +13,7 @@ ICC Neo works with two data formats. This document describes their structure and
 
 When a file is imported in the editor:
 
-1. A file whose `$schema` names V2 is validated as V2, after upgrading an older
-   `formatVersion`.
+1. A file whose `$schema` names V2 is validated as V2.
 2. Otherwise it is validated as V1 and converted.
 3. Anything else is refused with an `ImportError`.
 
@@ -56,8 +55,9 @@ entities is renamed on one of them, its references updated.
 
 ### Backpack
 
-1. Create the page `@backpack` under `@root` and point `config.backpack.page` to
-   it. `backPackWidth` becomes `config.backpack.width`.
+1. Create the page `@backpack` under `@root`, with `pageType: 'backpack'`, as the
+   only tab in `config.backpack.tabs`. `backPackWidth` becomes
+   `config.backpack.width`.
 2. Convert each `backpack[]` row with the ordinary row converter (header, image,
    layout, private styles) and add it to the page, in order.
 3. Create a group for every `resultGroupId` that `groups[]` does not declare.

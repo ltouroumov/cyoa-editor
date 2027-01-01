@@ -56,7 +56,7 @@ later.
 |---|---|---|
 | Import a V1 project | `[Done]` | Converted to V2 |
 | List what a V1 import changed | `[Done]` | |
-| Import a V2 file | `[Done]` | Older V2 shapes are upgraded |
+| Import a V2 file | `[Done]` | Only the current shape; nothing is upgraded before release |
 | Download a V2 file | `[Done]` | Says the project's UUID, revision and save time, which are also in the file name |
 | Import a file into a project | `[Done]` | Added as a new revision; asks when the file may be older or belongs to another project |
 | Check cross-references | `[Missing]` | `validateProject` exists but only tests call it |
@@ -85,8 +85,8 @@ later.
 |---|---|---|---|
 | Project name | `[Done]` | `[Done]` | |
 | Other metadata (author, description, version) | `[Done]` | `[Done]` | Saved with each revision |
-| Main page and page tabs | `[Done]` | `[Missing]` | `config.pages` |
-| Backpack page and width | `[Done]` | `[Missing]` | `config.backpack` |
+| Start page and navigation | `[Done]` | `[Done]` | `config.pages` |
+| Backpack tabs and width | `[Done]` | `[Done]` | `config.backpack` |
 | Default style per target | `[Done]` | `[Missing]` | Default styles are only highlighted in the list |
 | Default texts for new objects | `[N/A]` | `[Missing]` | |
 | Project statistics | `[N/A]` | `[Missing]` | |
@@ -146,7 +146,7 @@ later.
 | Choices | `[Done]` | `[Done]` | `[Missing]` | |
 | Addons with their own image | `[Done]` | `[Partial]` | `[Missing]` | Create, reorder and delete; opening one shows a placeholder screen |
 | Buttons | `[Done]` | `[Partial]` | `[Missing]` | Listed, reordered and deleted; not created. Opening one shows a placeholder screen |
-| Several pages | `[Done]` | `[Partial]` | `[Missing]` | Create and rename; the page's layout and style are placeholders |
+| Several pages | `[Done]` | `[Partial]` | `[Missing]` | Create, type and place in the navbar; the page's layout and style are placeholders |
 | Screens for showing several pages *(planned)* | `[Done]` | `[Missing]` | `[Missing]` | For multi-stage CYOAs |
 | Sub-choices *(planned)* | `[Missing]` | `[Missing]` | `[Missing]` | See [Sub-choices](formats/v2.md#planned-features) |
 

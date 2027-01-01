@@ -1,29 +1,13 @@
 <template>
-  <DataView :value="pages" data-key="id">
-    <template #list="{ items }">
-      <div class="grid grid-cols-3 gap-2">
-        <div
-          v-for="item in items"
-          :key="item.id"
-          class="col-span-3 md:col-span-1"
-        >
-          <PageCard :page-id="item.id" />
-        </div>
-      </div>
-    </template>
-  </DataView>
+  <div class="flex flex-col gap-6">
+    <NavigationSection />
+    <SpecialPagesSection />
+    <BackpackSection />
+  </div>
 </template>
 
 <script setup lang="ts">
-import { useEditorStore } from '~/composables/editor/useEditorStore';
-import { useProjectStore } from '~/composables/editor/useProjectStore';
-
-const editorStore = useEditorStore();
-const projectStore = useProjectStore();
-
-const pages = computed(() => {
-  return projectStore.getChildren('@root');
-});
+import BackpackSection from '~/components/editor/screens/content/layout/BackpackSection.vue';
+import NavigationSection from '~/components/editor/screens/content/layout/NavigationSection.vue';
+import SpecialPagesSection from '~/components/editor/screens/content/layout/SpecialPagesSection.vue';
 </script>
-
-<style scoped lang="scss"></style>
