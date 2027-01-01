@@ -91,6 +91,16 @@ Addon styles  [ ... ]
 - The choice screen gains the visibility box too, for choices that have the
   component, because the forms are shared.
 
+## Code structure
+
+Code and layout are shared through components, and each object type keeps its
+own. For example, `ChoiceHeaderForm.vue` and `AddonHeaderForm.vue` both import
+and use one shared header component. This keeps the layout consistent while each
+screen stays explicit about what it shows.
+
+The editor is a work in progress: this is one piece of it, and does not need to
+leave addons fully editable.
+
 ## Docs
 
 Update `docs/formats/v2.md` (component table, meaning of the modes) and
@@ -98,5 +108,5 @@ Update `docs/formats/v2.md` (component table, meaning of the modes) and
 
 ## Left to the builder
 
-Where the shared forms live and what they are called, and the exact layout and
-controls.
+Where the shared components live and what they are called, and the exact layout
+and controls.
