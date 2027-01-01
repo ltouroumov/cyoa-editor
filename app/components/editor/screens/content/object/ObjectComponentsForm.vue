@@ -1,38 +1,23 @@
 <template>
-  <div class="flex flex-col gap-2">
-    <div class="grid grid-cols-2 gap-2 auto-rows-auto">
-      <div
-        v-for="entry in entries"
-        :key="entry.type"
-        class="flex flex-row gap-1 items-start has-[.col-span-2]:col-span-2"
-      >
-        <div class="flex flex-col grow min-w-0">
-          <component :is="entry.form" v-if="entry.form" v-model="object" />
-          <div v-else class="border border-surface-700 rounded p-2">
-            <div class="text-md text-primary font-bold">{{ entry.label }}</div>
-            <div class="text-muted-color italic">No editor yet</div>
-          </div>
-        </div>
+  <div class="grid grid-cols-2 gap-2 auto-rows-auto">
+    <div
+      v-for="entry in entries"
+      :key="entry.type"
+      class="flex flex-col gap-2 min-w-0 border border-surface-700 rounded p-2 has-[.col-span-2]:col-span-2"
+    >
+      <div class="flex flex-row justify-between items-center gap-2 min-h-8">
+        <div class="text-md text-primary font-bold">{{ entry.label }}</div>
         <IconButton
           v-if="!entry.fixed"
           severity="secondary"
           icon="iconify solar--trash-bin-trash-line-duotone"
-          class="shrink-0"
+          :pt="{ button: { variant: 'text', fluid: false } }"
           :aria-label="`Remove ${entry.label}`"
           @click="removeComponent(entry.type, $event)"
         />
       </div>
-    </div>
-    <div v-if="addable.length > 0">
-      <Button
-        severity="secondary"
-        size="small"
-        icon="iconify solar--add-circle-line-duotone"
-        label="Add component"
-        :fluid="false"
-        @click="menu?.toggle($event)"
-      />
-      <Menu ref="menu" :model="menuItems" popup />
+      <component :is="entry.form" v-if="entry.form" v-model="object" />
+      <div v-else class="text-muted-color italic">No editor yet</div>
     </div>
   </div>
 </template>
@@ -42,12 +27,7 @@ import { uniq } from 'ramda';
 import type { Component } from 'vue';
 
 import IconButton from '~/components/utils/IconButton.vue';
-import {
-  COMPONENT_CATALOG,
-  addableComponents,
-  attachComponent,
-  detachComponent,
-} from '~/lib/editor/components';
+import { COMPONENT_CATALOG, detachComponent } from '~/lib/editor/components';
 import type {
   AddonObject,
   ChoiceObject,
@@ -66,7 +46,6 @@ const props = defineProps<{
 }>();
 
 const $confirm = useConfirm();
-const menu = ref<{ toggle(event: Event): void }>();
 
 const entries = computed(() => {
   const types = uniq([
@@ -80,16 +59,6 @@ const entries = computed(() => {
     fixed: COMPONENT_CATALOG[type].fixed,
   }));
 });
-
-const addable = computed(() =>
-  addableComponents(object.value.type, object.value.components),
-);
-const menuItems = computed(() =>
-  addable.value.map((type) => ({
-    label: COMPONENT_CATALOG[type].label,
-    command: () => attachComponent(object.value.components, type),
-  })),
-);
 
 const removeComponent = (type: ComponentType, event: Event) => {
   $confirm.require({

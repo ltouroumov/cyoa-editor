@@ -1,7 +1,7 @@
 <template>
-  <div ref="box" class="col-span-2 border border-surface-700 rounded p-2">
+  <div ref="box" class="col-span-2">
     <EditCondition
-      title="Visible When"
+      headless
       :condition="condition"
       :compact="true"
       @update="onUpdate($event)"

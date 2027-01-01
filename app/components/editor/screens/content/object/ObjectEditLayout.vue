@@ -21,8 +21,11 @@
         </div>
         <div class="flex flex-row gap-2">
           <div class="flex flex-col flex-2">
-            <div class="border-b border-surface-700 pb-1 mb-2">
+            <div
+              class="border-b border-surface-700 pb-1 mb-2 flex flex-row justify-between items-center"
+            >
               <div class="text-xl font-bold text-primary">Components</div>
+              <slot name="components-actions" />
             </div>
             <slot name="components" />
           </div>

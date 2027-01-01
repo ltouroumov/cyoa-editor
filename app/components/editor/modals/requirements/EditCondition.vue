@@ -1,6 +1,6 @@
 <template>
   <div class="flex flex-col gap-2">
-    <div class="flex flex-row items-center gap-2">
+    <div v-if="!headless" class="flex flex-row items-center gap-2">
       <span class="font-bold text-primary text-md flex-1">
         {{ title }}
       </span>
@@ -49,7 +49,9 @@ import type { ConditionTerm } from '~/lib/types/v2/condition';
 const { showAddConditionModal } = useAddConditionModal();
 
 const $props = defineProps<{
-  title: string;
+  title?: string;
+  /** Without the title row, for a holder that has its own. */
+  headless?: boolean;
   condition?: ConditionTerm;
   compact?: boolean;
 }>();
