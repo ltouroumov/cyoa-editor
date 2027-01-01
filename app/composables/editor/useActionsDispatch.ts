@@ -58,21 +58,9 @@ export function useActionsDispatch() {
   const actions = computed((): ActionItem[] => {
     switch (editorStore.root) {
       case 'content':
-        if (isEmpty(editorStore.stack)) {
-          return [
-            {
-              label: 'New Page',
-              icon: 'iconify solar--add-circle-line-duotone',
-              severity: 'secondary',
-              command: () => {
-                projectWriter.addObject(ObjectType.page, '@root');
-              },
-            },
-          ];
-        } else {
-          const top = last(editorStore.stack);
-          return dispatchContentScreen(top);
-        }
+        // The Pages screen has its own buttons, one for each section.
+        if (isEmpty(editorStore.stack)) return [];
+        return dispatchContentScreen(last(editorStore.stack));
       default:
         return [];
     }
