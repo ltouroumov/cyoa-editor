@@ -21,7 +21,7 @@
           height="3rem"
           animation="none"
         />
-        <ChoiceImage
+        <ObjectImage
           v-if="object.header?.image"
           :media-id="object.header.image"
           width="5rem"
@@ -34,7 +34,7 @@
 <script setup lang="ts">
 import { isNil } from 'ramda';
 
-import ChoiceImage from '~/components/editor/screens/content/choice/ChoiceImage.vue';
+import ObjectImage from '~/components/editor/screens/content/object/ObjectImage.vue';
 import { useProjectStore } from '~/composables/editor/useProjectStore';
 import type { AnyObject } from '~/lib/types/v2/objects';
 

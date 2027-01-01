@@ -27,7 +27,7 @@
           height="3rem"
           animation="none"
         />
-        <ChoiceImage
+        <ObjectImage
           v-if="row.header?.image"
           :media-id="row.header.image"
           width="5rem"
@@ -52,7 +52,7 @@
 <script setup lang="ts">
 import { isNil } from 'ramda';
 
-import ChoiceImage from '~/components/editor/screens/content/choice/ChoiceImage.vue';
+import ObjectImage from '~/components/editor/screens/content/object/ObjectImage.vue';
 import RowMove from '~/components/editor/screens/content/row/RowMove.vue';
 import ReadOnlyArea from '~/components/editor/utils/ReadOnlyArea.vue';
 import { useEditorStore } from '~/composables/editor/useEditorStore';

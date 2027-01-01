@@ -1,56 +1,23 @@
 <template>
-  <div class="grid grid-cols-2 gap-2 auto-rows-auto">
-    <template v-for="component in components" :key="component.key">
-      <component :is="component.component" v-model="choice" />
-    </template>
-  </div>
+  <ObjectComponentsForm v-model="choice" :forms="forms" />
 </template>
 
 <script setup lang="ts">
-import { filter, isNotNil, map, values } from 'ramda';
-
-import ChoiceScoreForm from '~/components/editor/screens/content/choice/components/ChoiceScoreForm.vue';
+import ObjectComponentsForm from '~/components/editor/screens/content/object/ObjectComponentsForm.vue';
 import type { ChoiceObject } from '~/lib/types/v2/objects';
-import {
-  type BaseComponent,
-  ComponentType,
-} from '~/lib/types/v2/objects/components/choice';
+import { ComponentType } from '~/lib/types/v2/objects/components/choice';
 
 const choice = defineModel<ChoiceObject>({ required: true });
 
-const components = computed((): ChoiceComponent[] => {
-  return filter(
-    (c): c is ChoiceComponent => isNotNil(c),
-    map(
-      (c) => dispatchComponent(c as BaseComponent<ComponentType>),
-      values(choice.value.components),
-    ),
-  );
-});
-
-type ChoiceComponent = { key: ComponentType; component: any };
-function dispatchComponent(
-  component: BaseComponent<ComponentType>,
-): ChoiceComponent | undefined {
-  switch (component.type) {
-    case ComponentType.Requirements:
-      return {
-        key: component.type,
-        component: ChoiceRequirementsForm,
-      };
-    case ComponentType.Scores:
-      return {
-        key: component.type,
-        component: ChoiceScoreForm,
-      };
-    default:
-      return undefined;
-  }
-}
-
-const ChoiceRequirementsForm = defineAsyncComponent(
-  () => import('./components/ChoiceRequirementsForm.vue'),
-);
+const forms = {
+  [ComponentType.Visibility]: defineAsyncComponent(
+    () => import('./components/ChoiceVisibilityForm.vue'),
+  ),
+  [ComponentType.Requirements]: defineAsyncComponent(
+    () => import('./components/ChoiceRequirementsForm.vue'),
+  ),
+  [ComponentType.Scores]: defineAsyncComponent(
+    () => import('./components/ChoiceScoreForm.vue'),
+  ),
+};
 </script>
-
-<style scoped lang="scss"></style>

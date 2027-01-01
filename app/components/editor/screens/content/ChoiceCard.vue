@@ -28,7 +28,7 @@
           height="3rem"
           animation="none"
         />
-        <ChoiceImage
+        <ObjectImage
           v-if="choice.header?.image"
           :media-id="choice.header.image"
           width="5rem"
@@ -50,8 +50,8 @@
 import type { MenuItem } from 'primevue/menuitem';
 import { isNil } from 'ramda';
 
-import ChoiceImage from '~/components/editor/screens/content/choice/ChoiceImage.vue';
 import ChoiceMove from '~/components/editor/screens/content/choice/ChoiceMove.vue';
+import ObjectImage from '~/components/editor/screens/content/object/ObjectImage.vue';
 import ReadOnlyArea from '~/components/editor/utils/ReadOnlyArea.vue';
 import { useEditorStore } from '~/composables/editor/useEditorStore';
 import { useProjectClipboard } from '~/composables/editor/useProjectClipboard';

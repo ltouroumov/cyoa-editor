@@ -54,9 +54,7 @@ describe('importProject', () => {
       mode: 'manual',
     };
 
-    const read = await importProject(
-      JSON.parse(toProjectFile(data, details)),
-    );
+    const read = await importProject(JSON.parse(toProjectFile(data, details)));
 
     expect(
       (read.data.content.objects.x as AddonObject).components['selection-mode'],
