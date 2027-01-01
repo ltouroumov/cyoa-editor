@@ -19,6 +19,10 @@ import {
 import * as R from 'ramda';
 import { match } from 'ts-pattern';
 
+import {
+  normalizeProjectText,
+  normalizeSearchText,
+} from '~/lib/shared/searchText';
 import type {
   ConditionTerm,
   ObjAddon,
@@ -33,10 +37,6 @@ import type {
   WorkerSearchResult,
 } from '~/lib/types/viewer/search';
 import { extractReqIds } from '~/lib/viewer/conditions';
-import {
-  normalizeProjectText,
-  normalizeSearchText,
-} from '~/lib/viewer/search/norm';
 
 let project: Project | null = null;
 let objects: Record<string, ProjectObj> = {};

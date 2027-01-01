@@ -143,7 +143,9 @@ export const useProjectStore = defineStore('project-v2', () => {
   function getParents(objectId: string): string[] {
     const chain: string[] = [];
     for (let id: string | undefined = objectId; id !== '@root';) {
-      if (id === undefined || !objects.value.has(id)) return [];
+      // A file may hold a cycle, which never reaches `@root`.
+      if (id === undefined || chain.includes(id)) return [];
+      if (!objects.value.has(id)) return [];
       chain.push(id);
       id = parents.value.get(id);
     }

@@ -141,3 +141,4 @@ See [viewer-guide.md](viewer-guide.md) for details.
 | `usePoints`        | Point/score tracking                      |
 | `useSearch`        | Full-text search across choices           |
 | `useBuildNotes`    | User notes on builds                      |
+| `useProjectSearch` | Editor project search, run in a worker    |

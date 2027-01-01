@@ -77,9 +77,13 @@ const stripTags = (html: string): string =>
     BLOCK_TAG.test(name ?? '') ? ' ' : '',
   );
 
+/** A string from a project without its HTML. Files are not validated. */
+export const visibleText = (value: unknown): string =>
+  stripTags(String(value ?? ''));
+
 /**
  * The form in which a string from a project is compared: its visible text,
- * cleaned like a query. Project files are not validated, hence `unknown`.
+ * cleaned like a query.
  */
 export const normalizeProjectText = (value: unknown): string =>
-  normalizeSearchText(stripTags(String(value ?? '')));
+  normalizeSearchText(visibleText(value));

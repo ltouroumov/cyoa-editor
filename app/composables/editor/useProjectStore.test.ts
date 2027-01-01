@@ -40,3 +40,19 @@ it.each([
 
   expect(buildStackFromObjectId(store, 'a')).toEqual([]);
 });
+
+// A file may hold a cycle. The walk up must end, or opening a result hangs.
+it('finds no parents inside a cycle', () => {
+  const store = useProjectStore();
+  store.objects.set('a', { id: 'a', type: ObjectType.row } as any);
+  store.objects.set('b', { id: 'b', type: ObjectType.choice } as any);
+  store.children.set('a', [{ id: 'b' }]);
+  store.children.set('b', [{ id: 'a' }]);
+  let steps = 0;
+  vi.spyOn(store.objects, 'has').mockImplementation((id) => {
+    if (++steps > 100) throw new Error('the walk does not end');
+    return id === 'a' || id === 'b';
+  });
+
+  expect(store.getParents('b')).toEqual([]);
+});
