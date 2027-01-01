@@ -168,7 +168,7 @@ later.
 | Feature | Format | Editor | Viewer | Notes |
 |---|---|---|---|---|
 | Groups | `[Done]` | `[Missing]` | `[Missing]` | |
-| Group membership of choices and rows | `[Done]` | `[Missing]` | `[Missing]` | `groups` component |
+| Group membership of choices and rows | `[Done]` | `[Missing]` | `[Missing]` | `groups` can be attached; no form yet |
 | Backpack view rows, filtered by group | `[Done]` | `[Partial]` | `[Missing]` | The row edits like any other; the view's own settings do not |
 | Result rows (the same view on any page) | `[Done]` | `[Missing]` | `[Missing]` | |
 | Score subtotals in a view | `[Done]` | `[Missing]` | `[Missing]` | |
@@ -178,23 +178,23 @@ later.
 | Feature | Format | Editor | Viewer | Notes |
 |---|---|---|---|---|
 | Pick one or more choices | `[Done]` | `[Done]` | `[Missing]` | |
-| Display-only choices and info rows | `[Done]` | `[Partial]` | `[Missing]` | Rows: allowed choices "None". Choices: no control |
-| Multi-select with minimum and maximum | `[Done]` | `[Missing]` | `[Missing]` | |
-| Multi-select counted in a score | `[Done]` | `[Missing]` | `[Missing]` | `counterScoreId` |
+| Display-only choices and info rows | `[Done]` | `[Done]` | `[Missing]` | Rows: allowed choices "None". Choices: `display-only` component |
+| Multi-select with minimum and maximum | `[Done]` | `[Partial]` | `[Missing]` | `multi-select` can be attached; no form for the limits yet |
+| Multi-select counted in a score | `[Done]` | `[Missing]` | `[Missing]` | `counterScoreId`. Component can be attached; no form yet |
 | Limit of choices per row | `[Done]` | `[Done]` | `[Missing]` | |
 | Limit that depends on conditions | `[Done]` | `[Partial]` | `[Missing]` | Shown, not editable |
-| Choice that raises or lowers a row's limit | `[Done]` | `[Missing]` | `[Missing]` | `adjust-limit` |
-| Player uploads a picture | `[Done]` | `[Missing]` | `[Missing]` | |
+| Choice that raises or lowers a row's limit | `[Done]` | `[Missing]` | `[Missing]` | `adjust-limit` can be attached; no form yet |
+| Player uploads a picture | `[Done]` | `[Done]` | `[Missing]` | `image-upload` component |
 | Addons chosen automatically or by the player | `[Done]` | `[Done]` | `[Missing]` | `selection-mode` |
 
 ## Effects
 
 | Feature | Format | Editor | Viewer | Notes |
 |---|---|---|---|---|
-| Grant other choices | `[Done]` | `[Missing]` | `[Missing]` | |
-| Granted by a condition | `[Done]` | `[Missing]` | `[Missing]` | |
-| Exclude choices, rows or groups | `[Done]` | `[Missing]` | `[Missing]` | |
-| Multiply or divide a score | `[Done]` | `[Missing]` | `[Missing]` | |
+| Grant other choices | `[Done]` | `[Missing]` | `[Missing]` | Component can be attached; no form yet |
+| Granted by a condition | `[Done]` | `[Missing]` | `[Missing]` | Component can be attached; no form yet |
+| Exclude choices, rows or groups | `[Done]` | `[Missing]` | `[Missing]` | Component can be attached; no form yet |
+| Multiply or divide a score | `[Done]` | `[Missing]` | `[Missing]` | Component can be attached; no form yet |
 | Reset all picks when a choice is picked | `[Deferred]` | `[Deferred]` | `[Deferred]` | Effects only hold while their source is active; a `reset` button covers the need |
 
 ## Buttons
