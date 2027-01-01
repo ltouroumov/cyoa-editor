@@ -105,7 +105,7 @@ later.
 
 | Feature | Editor | Notes |
 |---|---|---|
-| Project search (Ctrl+K) | `[Partial]` | Objects only, by name and ID; styles and media are not searched |
+| Project search (Ctrl+K) | `[Done]` | Every kind of item, by name, ID or text; not requirement or score line captions |
 | Filter rows, choices, addons, styles, images | `[Done]` | On each list screen |
 | Pick a choice for a condition | `[Done]` | |
 | "Where is this used?" | `[Stub]` | "Uses" and link buttons on media |
