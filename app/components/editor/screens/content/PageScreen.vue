@@ -4,6 +4,20 @@
       <div class="grid grid-cols-form gap-2 items-center">
         <label class="font-bold" for="pageName">Name</label>
         <InputText v-model="page.name" fluid />
+        <label class="font-bold" for="pageType">Type</label>
+        <Select
+          v-model="page.pageType"
+          label-id="pageType"
+          :options="PAGE_TYPES"
+          option-label="label"
+          option-value="value"
+          :disabled="uses.length > 0"
+          fluid
+        />
+        <small v-if="uses.length > 0" class="col-span-2 text-muted-color">
+          Used in: {{ uses.map((use) => PLACES[use]).join(', ') }}. Remove it
+          there to change the type or delete the page.
+        </small>
       </div>
       <div>Layout</div>
       <div>Style</div>
@@ -55,7 +69,9 @@ import { filter, includes, isEmpty, toLower } from 'ramda';
 import ReadOnlyArea from '~/components/editor/utils/ReadOnlyArea.vue';
 import { useDraftObject } from '~/composables/editor/draft/useDraftObject';
 import { useProjectStore } from '~/composables/editor/useProjectStore';
+import { type PageUse, pageUses } from '~/lib/editor/pages';
 import { ObjectType } from '~/lib/types/v2/objects/base';
+import type { PageType } from '~/lib/types/v2/objects/page';
 
 const projectStore = useProjectStore();
 const props = defineProps<{
@@ -63,6 +79,18 @@ const props = defineProps<{
 }>();
 
 const page = useDraftObject(() => props.pageId, ObjectType.page);
+
+const PAGE_TYPES: { label: string; value: PageType }[] = [
+  { label: 'Main', value: 'main' },
+  { label: 'Special', value: 'special' },
+  { label: 'Backpack', value: 'backpack' },
+];
+const PLACES: Record<PageUse, string> = {
+  navigation: 'the navigation',
+  backpack: 'the backpack',
+  start: 'the start page',
+};
+const uses = computed(() => pageUses(projectStore.config, props.pageId));
 
 const children = computed(() => {
   const _search = search.value;
