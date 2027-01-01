@@ -83,4 +83,30 @@ describe('searchEntries', () => {
     expect(snippet).toHaveLength(121);
     expect(snippet!.endsWith('…')).toBe(true);
   });
+
+  // As the editor's rich-text field saves it: entities for spaces and quotes.
+  const saved =
+    '<p>The&nbsp;old&nbsp;knight&#39;s&nbsp;sword&nbsp;&amp;&nbsp;shield&nbsp;' +
+    'lie&nbsp;deep&nbsp;under&nbsp;the&nbsp;hill&nbsp;with&nbsp;a&nbsp;' +
+    '&quot;treasure&quot;.</p>';
+
+  it('reads the entities of saved rich text', () => {
+    const from = [entry('x', 'X', saved)];
+    for (const q of ["knight's", 'sword & shield', '"treasure"']) {
+      expect(search(q, 50, from).textCount).toBe(1);
+    }
+    for (const q of ['nbsp', '39', 'quot']) {
+      expect(search(q, 50, from).textCount).toBe(0);
+    }
+    expect(search('treasure', 50, from).text[0]!.snippet).toBe(
+      '…the hill with a "treasure".',
+    );
+  });
+
+  it('decodes each entity once, and keeps unknown ones', () => {
+    const from = [entry('x', 'X', '&amp;lt; &bogus; &#x110000; &#x41;bc')];
+    for (const q of ['&lt;', '&bogus;', '&#x110000;', 'abc']) {
+      expect(search(q, 50, from).textCount).toBe(1);
+    }
+  });
 });

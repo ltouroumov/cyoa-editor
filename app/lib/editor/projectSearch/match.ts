@@ -2,11 +2,8 @@ import type {
   SearchEntry,
   SearchKind,
 } from '~/lib/editor/projectSearch/entries';
-import {
-  normalizeProjectText,
-  normalizeSearchText,
-  visibleText,
-} from '~/lib/shared/searchText';
+import { plainText } from '~/lib/editor/projectSearch/plainText';
+import { normalizeSearchText } from '~/lib/shared/searchText';
 
 export type SearchHit = {
   id: string;
@@ -34,14 +31,16 @@ const WORDS_BEFORE = 4;
 const WORDS_AFTER = 10;
 const SNIPPET_LENGTH = 120;
 
+const clean = (value: string) => normalizeSearchText(plainText(value));
+
 export function indexEntries(entries: SearchEntry[]): IndexedEntry[] {
   return entries.map((entry) => {
-    const names = [...entry.names, entry.id].map(normalizeProjectText);
+    const names = [...entry.names, entry.id].map(clean);
     return {
       entry,
       names,
       allNames: names.join(' '),
-      allText: entry.text.map(normalizeProjectText).join(' '),
+      allText: entry.text.map(clean).join(' '),
     };
   });
 }
@@ -50,7 +49,7 @@ function snippet(text: string[], terms: string[]): string | undefined {
   for (const term of terms) {
     for (const field of text) {
       // A term has no spaces, so it lies within one word.
-      const words = visibleText(field).split(/\s+/).filter(Boolean);
+      const words = plainText(field).split(/\s+/).filter(Boolean);
       const at = words.findIndex((w) => normalizeSearchText(w).includes(term));
       if (at < 0) continue;
 
@@ -71,7 +70,7 @@ function snippet(text: string[], terms: string[]): string | undefined {
 const toHit = ({ entry: { id, kind, label } }: IndexedEntry): SearchHit => ({
   id,
   kind,
-  label: visibleText(label).trim() || id,
+  label: plainText(label).trim() || id,
 });
 
 /**
