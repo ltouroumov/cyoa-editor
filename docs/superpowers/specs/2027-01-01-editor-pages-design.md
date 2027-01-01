@@ -97,7 +97,11 @@ page nor children is allowed, as a heading still being filled.
 
 The editor has no users, so projects saved in the old shape are not converted:
 delete test projects and import them again from V1 JSON. Earlier V2 downloads
-no longer import. `upgradeProject` gets no new steps.
+no longer import.
+
+`lib/import/upgrade.ts` is removed, keeping only the refusal of files from a
+newer `formatVersion`. `CLAUDE.md` records that the format has no users yet, so
+later changes need no migration either.
 
 New projects and V1 imports produce the new shape: the Default page is the
 start page and the only entry, and the backpack page is the only tab.

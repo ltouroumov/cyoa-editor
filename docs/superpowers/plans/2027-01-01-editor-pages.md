@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- `formatVersion` stays `2`. `upgradeProject` gets no new steps; old-shape projects need not load.
+- `formatVersion` stays `2`. No upgrade or migration code; old-shape projects need not load.
 - No new dependencies.
 - Logic goes in `app/lib`; composables and stores only wrap it. Editor code never imports viewer code.
 - Edits to `config` return new objects and never mutate: `DefaultProjectConfig` is shared with the store.
@@ -20,25 +20,64 @@
 - A page is used at most once in the navigation and at most once as a tab; there is always at least one tab.
 - A page in use (navigation, tab or start page) keeps its type and cannot be deleted.
 - Not in scope: moving rows between pages, showing the navbar to players, sub-choices, backpack view settings, page layout and styles.
-- Baseline, which every task keeps: `yarn test` passes (805 tests), `yarn lint` has 0 errors, `yarn check` has 0 errors.
+- Baseline, which every task keeps: `yarn test` passes (805 tests before Task 1 removes the upgrade's), `yarn lint` has 0 errors, `yarn check` has 0 errors.
 - Commit messages end with the session's `Co-Authored-By` line. Work on branch `feat/editor-pages`.
 
 ## Review Focus
 
-- A navigation entry or tab whose page is missing (a hand-edited file passes the schema): the screen shows the ID and stays usable. Test in Task 3.
-- A heading given a blank or whitespace label: refused, never shown as an empty row. Test in Task 3.
-- Dropping an entry onto itself or inside its own sub-entries: nothing changes, nothing is lost. Test in Task 3.
-- Removing the start page's entry: it stays the start page, so stays locked and starred. Test in Task 3.
-- A backpack width cleared, zero or negative: the width is removed. Test in Task 3.
+- A navigation entry or tab whose page is missing (a hand-edited file passes the schema): the screen shows the ID and stays usable. Test in Task 4.
+- A heading given a blank or whitespace label: refused, never shown as an empty row. Test in Task 4.
+- Dropping an entry onto itself or inside its own sub-entries: nothing changes, nothing is lost. Test in Task 4.
+- Removing the start page's entry: it stays the start page, so stays locked and starred. Test in Task 4.
+- A backpack width cleared, zero or negative: the width is removed. Test in Task 4.
 
 ---
 
-### Task 1: The new format
+### Task 1: Remove the upgrade
+
+**Files:**
+- Delete: `app/lib/import/upgrade.ts`, `app/lib/import/upgrade.test.ts`
+- Create: `app/lib/import/formatVersion.ts`, `app/lib/import/formatVersion.test.ts`
+- Modify: `app/lib/import/project.ts`, `app/lib/editor/library.ts`, `app/lib/editor/maintenance.ts`, `app/lib/editor/library.test.ts`, `docs/formats/v2.md`, `docs/data-formats.md`
+
+**Interfaces (Produces):**
+
+```ts
+/** Throws `ImportError` for data from a newer editor. */
+export function assertSupportedVersion(data: unknown): void;
+```
+
+- [ ] **Step 1: Write the failing test**
+
+```ts
+it('refuses a project from a newer version', () => {
+  expect(() => assertSupportedVersion({ formatVersion: 3 })).toThrow(ImportError);
+  expect(() => assertSupportedVersion({ formatVersion: 3 })).toThrow(/newer version/);
+});
+
+it.each([{ formatVersion: 2 }, {}, null])('accepts %o', (data) => {
+  expect(() => assertSupportedVersion(data)).not.toThrow();
+});
+```
+
+- [ ] **Step 2: Run** `yarn test formatVersion` — Expected: FAIL, module missing.
+
+- [ ] **Step 3: Implement** it against `FORMAT_VERSION`, with the message `This project was made with a newer version of the editor.`
+
+- [ ] **Step 4: Remove the upgrade.** `project.ts` (`readV2File`) and `library.ts` (`readData`) call `assertSupportedVersion` and use the data as it is; in `readData` the `ImportError` must still reach the caller. `maintenance.ts` counts what it reads. Delete both upgrade files. In `library.test.ts`, delete the two tests that expect an old shape to be upgraded: `exports a file that imports again, upgraded from an old shape` and `restores compressed data in an older shape`. In `v2.md` drop "projects without it are upgraded when read", and in `data-formats.md` "after upgrading an older `formatVersion`".
+
+- [ ] **Step 5: Verify** — `yarn test && yarn check && yarn lint` pass, and `grep -rn "upgradeProject" app` finds nothing.
+
+- [ ] **Step 6: Commit** — `refactor(editor): drop the upgrade of old projects`
+
+---
+
+### Task 2: The new format
 
 **Files:**
 - Create: `app/lib/editor/pages.ts`, `app/lib/editor/pages.test.ts`
 - Modify: `app/lib/types/v2/objects/page.ts`, `app/lib/types/v2/index.ts`, `app/lib/editor/defaults.ts`, `app/lib/editor/tree.ts`, `app/lib/editor/versionData.ts`, `app/lib/import/schema/v2-format.ts`, `app/lib/import/validate.ts`, `app/lib/import/v1/{context,index,backpack}.ts`
-- Test: `app/lib/editor/{defaults,tree}.test.ts`, `app/lib/import/{validate,upgrade}.test.ts`, `app/lib/import/v1/backpack.test.ts`
+- Test: `app/lib/editor/{defaults,tree}.test.ts`, `app/lib/import/validate.test.ts`, `app/lib/import/v1/backpack.test.ts`
 
 **Interfaces (Produces):**
 
@@ -129,8 +168,7 @@ Expected: FAIL in the files above (`pages.ts` missing, old shapes returned).
 - `defaults.ts`: the values the tests give. `context.ts` starts from the same `pages` and `backpack` as the defaults; `v1/index.ts` uses `BACKPACK_PAGE_ID` for the `@root` child.
 - `versionData.ts` `countContent`: skip pages whose `pageType` is `'backpack'` instead of comparing with `config.backpack.page`.
 - `v2-format.ts`: the page variant requires `pageType: z.enum(['main', 'special', 'backpack'])`; `NavigationEntry` needs `z.lazy` with an explicit `z.ZodType<NavigationEntry>`, as `ConditionTermSchema` does; `config` follows the types. The type check at the bottom of the file must still hold.
-- `validate.ts`: the existing "Unknown page" check covers `pages.start`, `navigationPageIds(...)` and every tab's page. Rules come in Task 2.
-- `upgrade.ts` is not changed. In `upgrade.test.ts`, delete the `V2ProjectSchema` and `validateProject` assertions and their imports: old data no longer upgrades to a loadable project.
+- `validate.ts`: the existing "Unknown page" check covers `pages.start`, `navigationPageIds(...)` and every tab's page. Rules come in Task 3.
 
 - [ ] **Step 4: Verify**
 
@@ -141,11 +179,11 @@ Expected: all tests pass, no errors.
 
 ---
 
-### Task 2: Validation rules
+### Task 3: Validation rules
 
 **Files:** Modify `app/lib/import/validate.ts`; test `app/lib/import/validate.test.ts`
 
-**Interfaces:** Consumes Task 1's types and `navigationPageIds`. Produces no new names.
+**Interfaces:** Consumes Task 2's types and `navigationPageIds`. Produces no new names.
 
 - [ ] **Step 1: Write the failing tests**, added to the `errors` table (`['name', expected id, mutate]`):
 
@@ -186,7 +224,7 @@ And one accepting case: a navigation entry `{ id: 'h', label: 'Empty' }` yields 
 
 ---
 
-### Task 3: Layout edits
+### Task 4: Layout edits
 
 **Files:** Modify `app/lib/editor/pages.ts`, `app/lib/editor/pages.test.ts`
 
@@ -224,7 +262,7 @@ export function setTabLabel(tabs, pageId: string, label: string): BackpackTab[];
 export function withBackpackWidth(backpack: ProjectBackpack, width: number | null | undefined): ProjectBackpack;
 ```
 
-- [ ] **Step 1: Write the failing tests**, with `const nav = config.pages.navigation` from Task 1's fixture:
+- [ ] **Step 1: Write the failing tests**, with `const nav = config.pages.navigation` from Task 2's fixture:
 
 ```ts
 it('falls back to the page name, then the page ID', () => {
@@ -298,14 +336,14 @@ it('does not mutate what it edits', () => {
 
 ---
 
-### Task 4: Writing to the store, and the page's type
+### Task 5: Writing to the store, and the page's type
 
 **Files:**
 - Create: `app/composables/editor/useProjectLayout.ts`
 - Modify: `app/components/editor/screens/content/PageScreen.vue`
 
 **Interfaces:**
-- Consumes: Task 3's functions; `useProjectWriter().addObject`, `createObject`, `createId`, `projectStore.markDirty`.
+- Consumes: Task 4's functions; `useProjectWriter().addObject`, `createObject`, `createId`, `projectStore.markDirty`.
 - Produces: `useProjectLayout()` returning
 
 ```ts
@@ -337,7 +375,7 @@ setBackpackWidth(width: number | null | undefined): void;
 
 ---
 
-### Task 5: The Navigation section
+### Task 6: The Navigation section
 
 **Files:**
 - Create in `app/components/editor/screens/content/layout/`: `NavigationSection.vue`, `PageRow.vue`, `EntryLabelDialog.vue`, `PagePickerDialog.vue`
@@ -346,7 +384,7 @@ setBackpackWidth(width: number | null | undefined): void;
 
 **Interfaces:**
 - Consumes: `useProjectLayout()`, `pagesOfType`, `entryTitle`, `navigationPageIds`.
-- Produces: `PageRow` with props `{ pageId: string; menuItems?: MenuItem[] }` and a default slot for trailing buttons: the page's name (click pushes `{ type: 'edit-page', pageId }`), `★` if it is the start page, and `CardMenu`. `CardMenu` gains an optional `extraItems?: MenuItem[]` prop, listed before its own. Task 6 uses both.
+- Produces: `PageRow` with props `{ pageId: string; menuItems?: MenuItem[] }` and a default slot for trailing buttons: the page's name (click pushes `{ type: 'edit-page', pageId }`), `★` if it is the start page, and `CardMenu`. `CardMenu` gains an optional `extraItems?: MenuItem[]` prop, listed before its own. Task 7 uses both.
 
 - [ ] **Step 1: Build the section**, as the spec's sketch:
   - Header `Navigation`, buttons `+ Page` and `+ Heading`.
@@ -364,17 +402,17 @@ setBackpackWidth(width: number | null | undefined): void;
 
 ---
 
-### Task 6: Special pages and the backpack
+### Task 7: Special pages and the backpack
 
 **Files:**
 - Create in `app/components/editor/screens/content/layout/`: `SpecialPagesSection.vue`, `BackpackSection.vue`
 - Modify: `ContentScreen.vue`
 
-**Interfaces:** Consumes Task 5's `PageRow` and `EntryLabelDialog`, and Task 4's composable.
+**Interfaces:** Consumes Task 6's `PageRow` and `EntryLabelDialog`, and Task 5's composable.
 
 - [ ] **Step 1: Special pages.** Header `Special pages`, button `+ Page`, one `PageRow` per Special page.
 
-- [ ] **Step 2: Backpack.** Header `Backpack`, an `InputNumber` for the width (`min` 1, empty for the default) and `+ Tab`. Tabs in a flat draggable `Tree` wired to `moveTab` as in Task 5. Each shows its label or page name, opens its page on click, and has a menu with **Rename label** and **Remove from backpack** (disabled for the only tab). Unplaced Backpack pages are listed below as `PageRow` with **Add as tab**. The label dialog accepts blank here, which restores the page name.
+- [ ] **Step 2: Backpack.** Header `Backpack`, an `InputNumber` for the width (`min` 1, empty for the default) and `+ Tab`. Tabs in a flat draggable `Tree` wired to `moveTab` as in Task 6. Each shows its label or page name, opens its page on click, and has a menu with **Rename label** and **Remove from backpack** (disabled for the only tab). Unplaced Backpack pages are listed below as `PageRow` with **Add as tab**. The label dialog accepts blank here, which restores the page name.
 
 - [ ] **Step 3: Verify** — `yarn test && yarn check && yarn lint` pass. With `yarn dev`: add a tab (its page holds one `Backpack` row), reorder and rename tabs, remove one and add it back, set and clear the width, change a new page to Special on its screen and see it move sections, download the project and import it again with the same layout. In a second browser tab (read-only) nothing can be changed and pages still open.
 
@@ -382,7 +420,7 @@ setBackpackWidth(width: number | null | undefined): void;
 
 ---
 
-### Task 7: Documentation
+### Task 8: Documentation
 
 **Files:** Modify `docs/formats/v2.md`, `docs/v2-features.md`, `docs/data-formats.md`
 
