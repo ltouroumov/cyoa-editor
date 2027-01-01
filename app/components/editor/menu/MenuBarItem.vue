@@ -1,64 +1,71 @@
 <template>
   <li
+    ref="root"
     class="menu-item relative"
-    :class="{ 'has-drop': isNotNil(item.menu), active: showMenu }"
+    :class="{ active: showMenu, current: item.active }"
   >
-    <div class="item-content">
-      <a class="item-link" @click="item.command?.call(item)">
-        <span class="item-icon" :class="item.icon"></span>
-        <span class="item-label">{{ item.label }}</span>
-      </a>
-    </div>
-    <div v-if="item.menu" class="item-drop">
-      <a ref="menuToggle" class="item-link" @click="toggleMenu()">
-        <span
-          class="iconify solar--menu-dots-bold-duotone size-4 text-muted-color"
-        ></span>
-      </a>
-    </div>
+    <button
+      type="button"
+      class="item-link"
+      :aria-expanded="item.menu ? showMenu : undefined"
+      @click="onClick()"
+    >
+      <span class="item-icon hidden sm:inline-block" :class="item.icon"></span>
+      <span class="item-label">{{ item.label }}</span>
+      <span
+        v-if="item.menu"
+        class="iconify solar--alt-arrow-down-line-duotone size-4 text-muted-color"
+      ></span>
+    </button>
     <div
       v-if="item.menu"
-      class="absolute top-full left-0 z-100 pt-1"
+      class="absolute top-full right-0 z-100 pt-1 md:right-auto md:left-0"
       :class="{ visible: showMenu, invisible: !showMenu }"
     >
-      <Menu ref="menu" :model="item.menu" />
+      <Menu :model="entries" />
     </div>
   </li>
 </template>
 
 <script setup lang="ts">
-import { isNotNil } from 'ramda';
+import type { MenuItem } from 'primevue/menuitem';
 
 import type { MenuBarItemData } from '~/lib/types/editor/menu';
 
-defineProps<{ item: MenuBarItemData }>();
+const props = defineProps<{ item: MenuBarItemData }>();
 
-const menu = ref();
-const menuToggle = ref();
+const root = ref();
 const showMenu = ref<boolean>(false);
 
-const toggleMenu = () => {
-  showMenu.value = !showMenu.value;
+const onClick = () => {
+  if (props.item.menu) {
+    showMenu.value = !showMenu.value;
+  } else {
+    props.item.command?.();
+  }
 };
 
-const stopMenuClickOutside = onClickOutside(
-  menu,
-  () => {
-    if (!showMenu.value) return;
-    showMenu.value = false;
-  },
-  { ignore: [menuToggle] },
+/** Choosing an entry closes the menu. */
+const entries = computed((): MenuItem[] =>
+  (props.item.menu ?? []).map((entry) => ({
+    ...entry,
+    items: undefined,
+    command: () => {
+      showMenu.value = false;
+      entry.command?.();
+    },
+  })),
 );
 
-onUnmounted(() => {
-  stopMenuClickOutside();
+// The whole item, so that opening another menu closes this one.
+onClickOutside(root, () => {
+  showMenu.value = false;
 });
 </script>
 
 <style scoped lang="scss">
 .menu-item {
   display: flex;
-  flex-direction: row;
 
   color: var(--p-menubar-item-color);
   border-radius: var(--p-menubar-item-border-radius);
@@ -75,54 +82,14 @@ onUnmounted(() => {
   background: var(--p-menubar-item-focus-background);
 }
 
-.item-content,
-.item-drop {
-  transition:
-    background var(--p-menubar-transition-duration),
-    color var(--p-menubar-transition-duration);
-
-  color: var(--p-menubar-item-color);
-  border-radius: var(--p-menubar-item-border-radius);
-}
-.item-drop {
-  border-left: 1px solid var(--color-surface-800);
-}
-
-.menu-item.has-drop > .item-content {
-  border-top-right-radius: 0;
-  border-bottom-right-radius: 0;
-}
-.menu-item.has-drop > .item-drop {
-  border-top-left-radius: 0;
-  border-bottom-left-radius: 0;
-}
-
-.item-content:hover,
-.item-drop:hover {
-  color: var(--p-menubar-item-focus-color);
-  background: var(--color-surface-700);
-}
-
 .item-link {
   cursor: pointer;
   display: flex;
   align-items: center;
-  text-decoration: none;
-  overflow: hidden;
-  position: relative;
-  color: inherit;
+  border-radius: var(--p-menubar-item-border-radius);
   padding: var(--p-menubar-item-padding);
   gap: var(--p-menubar-item-gap);
   user-select: none;
-  outline: 0 none;
-}
-
-.menu-item.has-drop > .item-content > .item-link {
-  padding-right: 0.5rem;
-}
-
-.menu-item.has-drop > .item-drop > .item-link {
-  padding-left: 0.5rem;
 }
 
 .item-icon {
@@ -131,5 +98,19 @@ onUnmounted(() => {
 
 .item-label {
   line-height: 1;
+}
+
+.menu-item.current {
+  border-color: var(--p-primary-color);
+
+  > .item-link,
+  > .item-link > .item-icon {
+    color: var(--p-primary-color);
+  }
+}
+
+:deep(.section-active .p-menu-item-label),
+:deep(.section-active .p-menu-item-icon) {
+  color: var(--p-primary-color);
 }
 </style>
