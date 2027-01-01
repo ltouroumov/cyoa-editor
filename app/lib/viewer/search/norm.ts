@@ -8,12 +8,16 @@ const sanitizeChars: Array<[string, '-' | "'" | '"']> = Object.entries({
   '\uFE58': '\u002D', // '﹘'
   '\uFE63': '\u002D', // '﹣'
   '\uFF0D': '\u002D', // '－'
+  '\u2014': '\u002D', // '—'
+  '\u2015': '\u002D', // '―'
+  '\u2212': '\u002D', // '−'
 
   // SINGLE QUOTES (U+0027)
   // '\u003C': '\u0027', // '<'
   // '\u003E': '\u0027', // '>'
   '\u2018': '\u0027', // '‘'
   '\u2019': '\u0027', // '’'
+  '\u02BC': '\u0027', // 'ʼ'
   '\u201A': '\u0027', // '‚'
   '\u201B': '\u0027', // '‛'
   '\u2039': '\u0027', // '‹'
@@ -54,3 +58,28 @@ export const sanitizeString = (query: string) => {
 /** Strips combining diacritical marks after NFD decomposition. */
 export const foldDiacritics = (s: string): string =>
   s.normalize('NFD').replace(/\p{M}/gu, '');
+
+/** The form in which a search query is compared. */
+export const normalizeSearchText = (value: string): string =>
+  foldDiacritics(
+    sanitizeString(value).replace(/\s+/g, ' ').trim().toLowerCase(),
+  );
+
+// Comments come first, so that the tags inside them go with them. As in a
+// browser, a quote only opens a value after `=`. The lookahead ends the tag name,
+// which keeps unclosed tags from backtracking badly.
+const HTML_TAG =
+  /<!--[\s\S]*?-->|<![^>]*>|<\/?([a-zA-Z][^\s/>]*)(?=[\s/>])(?:=\s*"[^"]*"|=\s*'[^']*'|=(?!\s*["'])|[^>=])*>/g;
+const BLOCK_TAG = /^(br|p|div|li|ul|ol|h[1-6]|table|tr|td|th)$/i;
+
+const stripTags = (html: string): string =>
+  html.replace(HTML_TAG, (_tag, name?: string) =>
+    BLOCK_TAG.test(name ?? '') ? ' ' : '',
+  );
+
+/**
+ * The form in which a string from a project is compared: its visible text,
+ * cleaned like a query. Project files are not validated, hence `unknown`.
+ */
+export const normalizeProjectText = (value: unknown): string =>
+  normalizeSearchText(stripTags(String(value ?? '')));
