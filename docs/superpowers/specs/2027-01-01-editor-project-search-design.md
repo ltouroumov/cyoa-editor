@@ -49,7 +49,8 @@ Every item is also found by its ID.
 
 - The query is split into words, and all must appear, in any order.
 - Strings are cleaned as in the viewer: quotes, apostrophes, dashes,
-  whitespace, case, diacritics, and HTML in project strings.
+  whitespace, case, diacritics, and HTML in project strings, whose entities are
+  also decoded: the editor's rich-text field saves spaces and quotes as such.
 - A **name match** has every word in the name fields or ID. A **text match** is
   any other item that has every word across its name and text. An item is
   listed once.
