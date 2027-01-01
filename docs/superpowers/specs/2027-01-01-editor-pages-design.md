@@ -141,6 +141,10 @@ Backpack                           width [1200]    [+ Tab]
   from navbar, set as start page. Page pickers list only unused pages of the
   fitting type. Removing an entry moves its children up a level.
 - Removing from the navbar or the tabs keeps the page.
+- An entry losing its page keeps the page's name as its label, so that a heading
+  is never blank.
+- The start page is marked ★ wherever it is listed, and can also be set from a
+  Main page's menu, as it need not be in the navbar.
 - The width field is empty for the default width.
 - Everything is disabled in a read-only tab.
 
