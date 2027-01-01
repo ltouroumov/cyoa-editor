@@ -33,16 +33,31 @@ are a familiar pattern.
 | | Words | Stub | `words` |
 | Design | Styles | Existing | `styles` |
 | | Images | Existing Media screen | `media` |
-| Settings | Project details | Opens the existing dialog | none |
-| | Pages & backpack | Stub | `page-settings` |
-| | Default styles | Stub | `default-styles` |
 
-- Content goes straight to the pages. The other three labels only open their
+- Content goes straight to the pages. Logic and Design only open their
   menu; one menu is open at a time, and choosing an entry or clicking outside
   closes it. This replaces the separate "…" button.
 - The menu holding the current section is highlighted, and so is the entry.
 - The drawer (project details, history, import, saving, close), search and
   clipboard stay as they are.
+
+There is no Settings menu, so that nothing has two places to be set:
+
+- **Default styles** belong to the Styles screen, which already highlights them.
+- **Pages and backpack settings** belong to the Pages screen.
+- **Project details** stays in the drawer.
+
+None of these change in this work.
+
+## Later: the Pages screen
+
+Ideas to start from when it is worked on; the layout is still open.
+
+- **Navigation:** editing the project's navbar, for multiple pages.
+- **Main pages:** the ones in the navigation.
+- **Special pages:** used for things like sub-choices.
+- **Backpack:** possibly with several tabs. `config.backpack` names a single
+  page today, so this may need a format change.
 
 ## Stub screens
 
@@ -62,9 +77,7 @@ They are reached from inside content, not from the menu.
 
 ## Decided by Claude, check these
 
-- The group names (Logic, Design, Settings) and "Images" for Media.
-- Project details appears under Settings but opens the dialog it already has,
-  rather than a stub that duplicates it. It is disabled when read-only.
+- The group names (Logic, Design) and "Images" for Media.
 - Existing roots keep their names, so current URLs still work.
 - A URL with an unknown root opens Content.
 
