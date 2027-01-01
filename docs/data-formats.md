@@ -49,7 +49,7 @@ entities is renamed on one of them, its references updated.
 | point type `activatedId` | `activeWhen` | |
 | `belowZeroNotAllowed` | `minValue: 0` | |
 | `positiveColor`, `negativeColor` | a `score` style with `gain` and `cost` colours | |
-| addon `requireds`, `image` | `visibility`, `header.image` | |
+| addon `requireds`, `image` | `visibility`, `requirements`, `header.image` | `selection-mode` is `auto` |
 | `imageSourceTooltip` | image `metadata.source` | |
 | `points`, `pointCompare` | `compare` | |
 
@@ -106,4 +106,3 @@ The editor lists what could not be carried over as it was.
 | `backpack-choices` | A backpack row's own choices, never shown, were left out |
 | `backpack-condition` | A backpack row's requirements, ignored by V1, now apply |
 | `result-row-choices` | A result row's own choices are now ordinary choices |
-| `addon-labels` | Text on an addon's requirements was left out |

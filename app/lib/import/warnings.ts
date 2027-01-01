@@ -9,8 +9,7 @@ export type WarningCode =
   | 'backpack-duplicate'
   | 'backpack-choices'
   | 'backpack-condition'
-  | 'result-row-choices'
-  | 'addon-labels';
+  | 'result-row-choices';
 
 /** Something an import could not carry over as it was. */
 export type ImportWarning = {

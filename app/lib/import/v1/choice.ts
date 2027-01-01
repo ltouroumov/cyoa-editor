@@ -18,6 +18,7 @@ import {
   type ComponentMap,
   ComponentType,
   type MultiSelectComponent,
+  type RequirementsComponent,
 } from '~/lib/types/v2/objects/components/choice';
 import { ConditionMode } from '~/lib/types/v2/objects/components/condition';
 import type { ChoiceHeader } from '~/lib/types/v2/objects/components/header';
@@ -53,7 +54,13 @@ export function convertAddon(ctx: ImportContext, addon: ObjAddon): AddonObject {
   const image = ctx.addImage(addon, addon.title);
   if (image) header.image = image;
 
-  const components: ComponentMap = {};
+  // V1 selects an addon by itself, and shows it on the same condition.
+  const components: ComponentMap = {
+    [ComponentType.SelectionMode]: {
+      type: ComponentType.SelectionMode,
+      mode: 'auto',
+    },
+  };
   const condition = toConditionTerm(addon.requireds, ctx.refs);
   if (condition !== undefined) {
     components[ComponentType.Visibility] = {
@@ -61,17 +68,9 @@ export function convertAddon(ctx: ImportContext, addon: ObjAddon): AddonObject {
       condition,
     };
   }
-
-  if (
-    addon.requireds.some(
-      (term) => term.showRequired && (term.beforeText || term.afterText),
-    )
-  ) {
-    ctx.warn({
-      code: 'addon-labels',
-      objectId: ctx.ids.of(addon),
-      message: `The addon "${addon.title}" had text on its requirements. It was left out.`,
-    });
+  const requirements = convertRequirements(ctx, addon.requireds);
+  if (requirements !== undefined) {
+    components[ComponentType.Requirements] = requirements;
   }
 
   return {
@@ -114,15 +113,9 @@ function convertComponents(ctx: ImportContext, obj: ProjectObj): ComponentMap {
     components[ComponentType.Scores] = { type: ComponentType.Scores, scores };
   }
 
-  const requirements = obj.requireds
-    .map((term) => convertRequirement(term, ctx.refs, ctx.text))
-    .filter(isNotNil);
-  if (requirements.length > 0) {
-    components[ComponentType.Requirements] = {
-      type: ComponentType.Requirements,
-      requirements,
-      mode: ConditionMode.all,
-    };
+  const requirements = convertRequirements(ctx, obj.requireds);
+  if (requirements !== undefined) {
+    components[ComponentType.Requirements] = requirements;
   }
 
   if (obj.isSelectableMultiple) {
@@ -158,6 +151,22 @@ function convertComponents(ctx: ImportContext, obj: ProjectObj): ComponentMap {
   }
 
   return { ...components, ...convertEffects(ctx, obj) };
+}
+
+function convertRequirements(
+  ctx: ImportContext,
+  terms: ProjectObj['requireds'],
+): RequirementsComponent | undefined {
+  const requirements = terms
+    .map((term) => convertRequirement(term, ctx.refs, ctx.text))
+    .filter(isNotNil);
+  if (requirements.length === 0) return undefined;
+
+  return {
+    type: ComponentType.Requirements,
+    requirements,
+    mode: ConditionMode.all,
+  };
 }
 
 function convertMultiSelect(

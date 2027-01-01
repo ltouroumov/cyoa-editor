@@ -1,41 +1,19 @@
 <template>
-  <ReadOnlyArea>
-    <Fluid>
-      <div class="flex flex-col gap-2 items-stretch">
-        <div class="flex flex-row gap-2">
-          <IftaLabel class="grow">
-            <InputText v-model.lazy="choice.name" />
-            <label>Name</label>
-          </IftaLabel>
-          <IftaLabel>
-            <InputText v-model="choice.id" disabled />
-            <label>ID</label>
-          </IftaLabel>
-        </div>
-
-        <div class="flex flex-col">
-          <div class="border-b border-surface-700 pb-1 mb-2">
-            <div class="text-xl font-bold text-primary">Header</div>
-          </div>
-          <ChoiceHeaderForm v-model="choice" />
-        </div>
-        <div class="flex flex-row gap-2">
-          <div class="flex flex-col flex-2">
-            <div class="border-b border-surface-700 pb-1 mb-2">
-              <div class="text-xl font-bold text-primary">Components</div>
-            </div>
-            <ChoiceComponentsForm v-model="choice" />
-          </div>
-          <div class="flex flex-col flex-1">
-            <div class="border-b border-surface-700 pb-1 mb-2">
-              <div class="text-xl font-bold text-primary">Choice Styles</div>
-            </div>
-            <ChoiceStyleForm v-model="choice" />
-          </div>
-        </div>
-      </div>
-    </Fluid>
-  </ReadOnlyArea>
+  <ObjectEditLayout
+    :id="choice.id"
+    v-model:name="choice.name"
+    style-title="Choice Styles"
+  >
+    <template #header>
+      <ChoiceHeaderForm v-model="choice" />
+    </template>
+    <template #components>
+      <ChoiceComponentsForm v-model="choice" />
+    </template>
+    <template #styles>
+      <ChoiceStyleForm v-model="choice" />
+    </template>
+  </ObjectEditLayout>
   <DataView
     :value="children"
     data-key="id"
@@ -76,7 +54,9 @@
 import { filter, includes, isEmpty, toLower } from 'ramda';
 
 import ChoiceComponentsForm from '~/components/editor/screens/content/choice/ChoiceComponentsForm.vue';
-import ReadOnlyArea from '~/components/editor/utils/ReadOnlyArea.vue';
+import ChoiceHeaderForm from '~/components/editor/screens/content/choice/ChoiceHeaderForm.vue';
+import ChoiceStyleForm from '~/components/editor/screens/content/choice/ChoiceStyleForm.vue';
+import ObjectEditLayout from '~/components/editor/screens/content/object/ObjectEditLayout.vue';
 import { useDraftObject } from '~/composables/editor/draft/useDraftObject';
 import { useProjectStore } from '~/composables/editor/useProjectStore';
 import { ObjectType } from '~/lib/types/v2/objects/base';

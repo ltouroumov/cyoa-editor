@@ -25,7 +25,7 @@
           height="3rem"
           animation="none"
         />
-        <ChoiceImage
+        <ObjectImage
           v-if="addon.header?.image"
           :media-id="addon.header.image"
           width="5rem"
@@ -45,7 +45,7 @@
 import { isNil } from 'ramda';
 
 import AddonMove from '~/components/editor/screens/content/addon/AddonMove.vue';
-import ChoiceImage from '~/components/editor/screens/content/choice/ChoiceImage.vue';
+import ObjectImage from '~/components/editor/screens/content/object/ObjectImage.vue';
 import ReadOnlyArea from '~/components/editor/utils/ReadOnlyArea.vue';
 import { useEditorStore } from '~/composables/editor/useEditorStore';
 import { useProjectStore } from '~/composables/editor/useProjectStore';

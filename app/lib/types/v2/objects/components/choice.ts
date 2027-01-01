@@ -24,6 +24,7 @@ export enum ComponentType {
   RollScore = 'roll-score',
   Toggle = 'toggle',
   Reset = 'reset',
+  SelectionMode = 'selection-mode',
 }
 
 /** What a button can do. It has exactly one of these. */
@@ -45,6 +46,14 @@ export interface VisibilityComponent extends BaseComponent<ComponentType.Visibil
 export interface RequirementsComponent extends BaseComponent<ComponentType.Requirements> {
   requirements: ObjectCondition[];
   mode: ConditionMode;
+}
+
+/** `auto`: active whenever its requirements are met. */
+export type SelectionMode = 'auto' | 'manual';
+
+/** Of an addon. Absent: `auto`. */
+export interface SelectionModeComponent extends BaseComponent<ComponentType.SelectionMode> {
+  mode: SelectionMode;
 }
 
 export interface MultiSelectComponent extends BaseComponent<ComponentType.MultiSelect> {
@@ -149,4 +158,5 @@ export type ComponentMap = Partial<{
   [ComponentType.RollScore]: RollScoreComponent;
   [ComponentType.Toggle]: ToggleComponent;
   [ComponentType.Reset]: ResetComponent;
+  [ComponentType.SelectionMode]: SelectionModeComponent;
 }>;
