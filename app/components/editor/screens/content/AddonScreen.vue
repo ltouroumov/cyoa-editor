@@ -7,9 +7,6 @@
     <template #header>
       <AddonHeaderForm v-model="addon" />
     </template>
-    <template #selection>
-      <AddonSelectionForm v-model="addon" />
-    </template>
     <template #components>
       <AddonComponentsForm v-model="addon" />
     </template>
@@ -22,7 +19,6 @@
 <script setup lang="ts">
 import AddonComponentsForm from '~/components/editor/screens/content/addon/AddonComponentsForm.vue';
 import AddonHeaderForm from '~/components/editor/screens/content/addon/AddonHeaderForm.vue';
-import AddonSelectionForm from '~/components/editor/screens/content/addon/AddonSelectionForm.vue';
 import AddonStyleForm from '~/components/editor/screens/content/addon/AddonStyleForm.vue';
 import ObjectEditLayout from '~/components/editor/screens/content/object/ObjectEditLayout.vue';
 import { useDraftObject } from '~/composables/editor/draft/useDraftObject';

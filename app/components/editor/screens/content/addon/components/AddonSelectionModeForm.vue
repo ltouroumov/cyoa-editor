@@ -1,13 +1,16 @@
 <template>
-  <SelectButton
-    v-model="mode"
-    :options="Modes"
-    option-label="label"
-    option-value="value"
-    :allow-empty="false"
-    :fluid="false"
-    class="self-start"
-  />
+  <div class="flex flex-col gap-2 border border-surface-700 rounded p-2">
+    <div class="text-md text-primary font-bold">Selection Mode</div>
+    <SelectButton
+      v-model="mode"
+      :options="Modes"
+      option-label="label"
+      option-value="value"
+      :allow-empty="false"
+      :fluid="false"
+      class="self-start"
+    />
+  </div>
 </template>
 
 <script setup lang="ts">

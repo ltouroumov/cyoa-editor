@@ -69,7 +69,7 @@ condition. The two copies are independent; editing one leaves the other.
 Name [Burning Hands      ]   ID [a_x1]
 
 Header      (image) Title [...]  Text [...]
-Selection   (o) Automatic   ( ) Player toggles
+Selection mode  (o) Automatic   ( ) Player toggles
 Visibility  Fire Magic is selected                 [remove]
 Requirements                        Scores
   Required all: Fire Magic            Cost 2 CP
@@ -79,7 +79,8 @@ Addon styles  [ ... ]
 
 - The header, style, score and requirement forms are the choice screen's, made
   to work with both object types. The style list offers `addon` styles.
-- The selection mode is always shown.
+- Every feature of an object is a component, in the editor too: the selection
+  mode sits with the other components. It is always shown.
 - Visibility, requirements and scores are shown only when the addon has the
   component. A new addon therefore shows none of them until components can be
   added.

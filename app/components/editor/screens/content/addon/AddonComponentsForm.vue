@@ -1,5 +1,9 @@
 <template>
-  <ObjectComponentsForm v-model="addon" :forms="forms" />
+  <ObjectComponentsForm
+    v-model="addon"
+    :forms="forms"
+    :always="[ComponentType.SelectionMode]"
+  />
 </template>
 
 <script setup lang="ts">
@@ -10,6 +14,9 @@ import { ComponentType } from '~/lib/types/v2/objects/components/choice';
 const addon = defineModel<AddonObject>({ required: true });
 
 const forms = {
+  [ComponentType.SelectionMode]: defineAsyncComponent(
+    () => import('./components/AddonSelectionModeForm.vue'),
+  ),
   [ComponentType.Visibility]: defineAsyncComponent(
     () => import('./components/AddonVisibilityForm.vue'),
   ),
