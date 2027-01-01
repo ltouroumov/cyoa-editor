@@ -58,6 +58,12 @@
               <RowStyleForm v-model="row" />
             </div>
           </div>
+          <div class="flex flex-col">
+            <div class="border-b border-surface-700 pb-1 mb-2">
+              <div class="text-xl font-bold text-primary">Components</div>
+            </div>
+            <RowComponentsForm v-model="row" />
+          </div>
         </div>
       </Fluid>
     </div>
@@ -65,6 +71,7 @@
 </template>
 
 <script setup lang="ts">
+import RowComponentsForm from '~/components/editor/screens/content/row/RowComponentsForm.vue';
 import RowRequirementsForm from '~/components/editor/screens/content/row/RowRequirementsForm.vue';
 import ReadOnlyArea from '~/components/editor/utils/ReadOnlyArea.vue';
 import { useDraftObject } from '~/composables/editor/draft/useDraftObject';
